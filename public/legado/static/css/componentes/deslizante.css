@@ -1,0 +1,76 @@
+/* Controle deslizante: um número numa faixa, arrastando o botão, tocando na régua ou pelo teclado (as setas, PageUp,
+   PageDown, Home e End). Uso: a macro deslizante() de templates/componentes/_campos.html; o comportamento fica em
+   js/componentes/deslizante.js. A cor vem das variáveis abaixo, que cada tela pode trocar (os apps dos bancos põem a
+   cor do banco): --deslizante-cor (o cheio e a borda do botão), --deslizante-trilho e --deslizante-botao. */
+
+.deslizante {
+  --deslizante-cor: var(--cor-marca);
+  --deslizante-trilho: var(--cor-borda);
+  --deslizante-botao: #ffffff;
+
+  position: relative;
+}
+
+.deslizante__trilho {
+  position: relative;
+  height: 28px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: var(--raio-pilula);
+}
+
+.deslizante__trilho::before {
+  content: "";
+  position: absolute;
+  inset: 11px 0 auto;
+  height: 6px;
+  background: var(--deslizante-trilho);
+  border-radius: var(--raio-pilula);
+}
+
+.deslizante__cheio {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  width: 0;
+  height: 6px;
+  background: var(--deslizante-cor);
+  border-radius: var(--raio-pilula);
+}
+
+.deslizante__botao {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  background: var(--deslizante-botao);
+  border: 2px solid var(--deslizante-cor);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+}
+
+.deslizante__trilho:focus-visible {
+  outline: none;
+}
+
+.deslizante__trilho:focus-visible .deslizante__botao {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--deslizante-cor) 30%, transparent);
+}
+
+.deslizante__trilho[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Os limites embaixo: o mínimo à esquerda e o máximo à direita. */
+.deslizante__limites {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-suave);
+}

@@ -1,0 +1,406 @@
+/* A Vitrine e os bens (templates/jogo/mercado_vitrine.html, mercado_produto.html, mercado_classificados.html,
+   mercado_anuncio.html, vida_bens.html e carteira_bem.html): a grade dos produtos, com a imagem em 4 por 3, a
+   página de um produto, de um anúncio e de um bem, e o total dos bens. */
+
+/* A barra dos filtros: as categorias à esquerda e, com Tudo ou Imóveis, o estado dos imóveis à direita, com o rótulo.
+   As pílulas daqui não levam a margem negativa das páginas embaixo do título (jogo.css, .paginas): com ela, a fileira
+   dos estados subia e colava na das categorias (15/10/2026, a pedido do usuário). */
+.vitrine-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-5);
+  padding: var(--espaco-2);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+}
+
+.vitrine-filtros .paginas {
+  margin-top: 0;
+}
+
+.vitrine-filtros .paginas--filtro .paginas__pagina {
+  padding: 6px 14px;
+  font-size: var(--texto-sm);
+  border-color: transparent;
+}
+
+.vitrine-filtros .paginas--filtro .paginas__pagina:hover {
+  border-color: var(--cor-borda);
+}
+
+.vitrine-filtros .paginas--filtro .paginas__pagina[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, transparent);
+}
+
+.vitrine-filtros__estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.vitrine-filtros__rotulo {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+/* No celular, sem a moldura: as categorias numa linha que rola de lado e o estado embaixo. */
+@media (max-width: 600px) {
+  .vitrine-filtros {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .vitrine-filtros .paginas--filtro {
+    flex-wrap: nowrap;
+  }
+
+  .vitrine-filtros .paginas--filtro .paginas__pagina {
+    border-color: var(--cor-borda);
+  }
+}
+
+/* ================================================================ a grade */
+.vitrine-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vitrine-cartao {
+  min-width: 0;
+}
+
+/* A imagem fica no tamanho dela (4 por 3) em todo cartão; a sobra de altura da fileira vai para o corpo. */
+.vitrine-cartao__link {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  transition: border-color var(--duracao-2), transform var(--duracao-2);
+}
+
+.vitrine-cartao__link:hover {
+  border-color: var(--cor-borda-forte);
+  transform: translateY(-2px);
+}
+
+/* O cartão que não leva a lugar nenhum (os bens da empresa) não sobe no mouse: não parece clicável. */
+div.vitrine-cartao__link:hover {
+  border-color: var(--cor-borda);
+  transform: none;
+}
+
+.vitrine-cartao__link:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.vitrine-cartao__imagem {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--cor-superficie-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.vitrine-cartao__selo {
+  position: absolute;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  padding: 2px var(--espaco-2);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-inverso-texto);
+  background: var(--cor-marca);
+  border-radius: var(--raio-pilula);
+}
+
+.vitrine-cartao__corpo {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--espaco-3);
+}
+
+.vitrine-cartao__titulo {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vitrine-cartao__detalhe {
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vitrine-cartao__preco {
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-md);
+  font-weight: 600;
+}
+
+.vitrine-cartao__rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  margin-top: var(--espaco-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.vitrine-cartao__rodape span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ================================================================ a imagem */
+.vitrine-imagem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vitrine-imagem--vazia {
+  display: grid;
+  place-items: center;
+  color: var(--cor-texto-suave);
+}
+
+.vitrine-imagem--grande {
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+
+/* ================================================================ a página de um produto, anúncio ou bem */
+.vitrine-produto {
+  overflow: hidden;
+  padding: 0;
+}
+
+.vitrine-produto__imagem {
+  background: var(--cor-superficie-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.vitrine-produto__corpo {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+}
+
+.vitrine-produto__corpo .rotulo {
+  margin: 0;
+}
+
+.vitrine-produto__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.vitrine-produto__descricao {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.vitrine-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+/* A loja do jogador: a marca da empresa ao lado do nome. */
+.vitrine-dados__loja {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.vitrine-dados dt {
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.vitrine-dados dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.vitrine-vendedor {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  color: inherit;
+  text-decoration: none;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.vitrine-vendedor span {
+  display: grid;
+}
+
+.vitrine-vendedor small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.vitrine-foto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* ================================================================ o preço e o total */
+.vitrine-preco {
+  margin: 0;
+  font-size: var(--texto-xl);
+  font-weight: 700;
+}
+
+.vitrine-saldo {
+  margin: var(--espaco-2) 0 var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.vitrine-saldo--falta {
+  color: var(--cor-erro);
+}
+
+.vitrine-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+  padding: var(--espaco-4);
+}
+
+.vitrine-total .rotulo {
+  margin: 0 0 var(--espaco-1);
+}
+
+.vitrine-vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+}
+
+.vitrine-vazio p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+/* ================================================================ a página Loja da empresa */
+.vitrine-loja__produto {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.vitrine-loja__imagem {
+  display: block;
+  width: 64px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.vitrine-loja__produto .linhas__lateral {
+  display: grid;
+  justify-items: end;
+  gap: var(--espaco-1);
+}
+
+.vitrine-loja__produto--fora {
+  opacity: 0.6;
+}
+
+/* O suspenso: a imagem apagada, com a etiqueta ao lado do preço e o Voltar à venda em destaque. */
+.vitrine-loja__produto--suspenso .vitrine-loja__imagem {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+
+.vitrine-loja__preco {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.vitrine-loja__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.vitrine-loja__acoes form {
+  margin: 0;
+}
+
+/* No celular, o preço e os botões descem para uma linha só deles, embaixo do produto (a linha é flex, pela .linhas). */
+@media (max-width: 600px) {
+  .linhas > li.vitrine-loja__produto {
+    flex-wrap: wrap;
+  }
+
+  .vitrine-loja__produto .linhas__lateral {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+  }
+}
+
+/* O cartão Comprar: o preço, o "Pagar com" e o botão, com o respiro do formulário entre eles. */
+.vitrine-compra {
+  margin-top: var(--espaco-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-cartao__link,
+  .vitrine-cartao__link:hover {
+    transition: none;
+    transform: none;
+  }
+}

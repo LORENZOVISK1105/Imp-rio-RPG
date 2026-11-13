@@ -1,0 +1,1687 @@
+/* Estados (templates/prototipo/estados.html): mapa, resumo dos governos e, por aba, governo,
+   secretarias, orçamento, ITCMD, repasses e bancada. Peças comuns em jogo.css. */
+
+/* ================================================================ mapa e resumo */
+.estados__mapa {
+  max-width: 340px;
+  margin-inline: auto;
+}
+
+.estados__mapa .mapa-brasil {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.estados__mapa .mapa-brasil__uf {
+  fill: var(--cor-realce);
+  stroke: var(--cor-superficie);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.estados__mapa .mapa-brasil__uf--destaque {
+  fill: var(--cor-do-partido);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--duracao-3) var(--curva-padrao), filter var(--duracao-3);
+}
+
+.estados__mapa .mapa-brasil__uf--destaque:hover {
+  opacity: 0.85;
+}
+
+.estados__uf--p1 { --cor-do-partido: var(--cor-partido-1); }
+.estados__uf--p2 { --cor-do-partido: var(--cor-partido-2); }
+.estados__uf--p3 { --cor-do-partido: var(--cor-partido-3); }
+.estados__uf--p4 { --cor-do-partido: var(--cor-partido-4); }
+.estados__uf--p5 { --cor-do-partido: var(--cor-partido-5); }
+.estados__uf--p6 { --cor-do-partido: var(--cor-partido-6); }
+.estados__uf--p7 { --cor-do-partido: var(--cor-partido-7); }
+.estados__uf--p8 { --cor-do-partido: var(--cor-partido-8); }
+
+.estados__mapa .estados__uf--ativa {
+  opacity: 1;
+  stroke: var(--cor-texto);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--cor-grafite) 30%, transparent));
+}
+
+.estados__mapa .mapa-brasil__sigla {
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--cor-off-white);
+  stroke: color-mix(in srgb, var(--cor-grafite) 70%, transparent);
+  stroke-width: 4px;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.estados__mapa-nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.estados__resumo {
+  background: transparent;
+}
+
+.estados__resumo .tabela td {
+  vertical-align: middle;
+}
+
+.estados__uf-sigla {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  margin-right: 6px;
+  padding: 2px 6px;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+}
+
+.estados__resumo .tabela__principal {
+  white-space: nowrap;
+}
+
+.estados__resumo .pessoa__texto b,
+.estados__resumo .pessoa__texto small {
+  overflow: visible;
+  white-space: normal;
+}
+
+.estados__forte {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+/* ================================================================ abas e painel */
+.estados__abas {
+  margin-top: var(--espaco-2);
+}
+
+.estados__abas .abas__aba .mono {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-marca);
+}
+
+.estados__painel {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.js .estados__painel:not([hidden]) {
+  animation: estados-entrar var(--duracao-3) var(--curva-saida);
+}
+
+@keyframes estados-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.estados__chapa {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5);
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--cor-do-partido) 14%, transparent), transparent 60%),
+    var(--cor-superficie);
+}
+
+.estados__chapa-uf {
+  position: absolute;
+  left: 56%;
+  bottom: -0.28em;
+  font-family: var(--fonte-titulo);
+  font-size: 9rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: color-mix(in srgb, var(--cor-do-partido) 12%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.estados__chapa-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-5) var(--espaco-7);
+}
+
+.estados__titular {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.estados__titular > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.estados__titular b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.estados__chapa-aprovacao {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+}
+
+.estados__chapa-aprovacao p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.estados__chapa-aprovacao b {
+  font-size: var(--titulo-md);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* ================================================================ secretarias */
+.estados__secretarias {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estados__secretaria {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.estados__secretaria--vaga {
+  background:
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--cor-erro) 5%, transparent) 0 8px, transparent 8px 16px),
+    var(--cor-superficie);
+  border: 1px dashed color-mix(in srgb, var(--cor-erro) 55%, var(--cor-borda));
+}
+
+.estados__secretaria-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: 24px;
+}
+
+.estados__secretaria h3 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+}
+
+.estados__secretaria-areas {
+  margin: -6px 0 0;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.estados__secretaria .pessoa__texto b,
+.estados__secretaria .pessoa__texto small {
+  white-space: normal;
+}
+
+.estados__vaga {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.estados__vaga-marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--cor-erro);
+  border: 2px dashed color-mix(in srgb, var(--cor-erro) 70%, transparent);
+  border-radius: 50%;
+}
+
+.estados__vaga-marca .icone {
+  width: 15px;
+  height: 15px;
+}
+
+.estados__vaga b {
+  color: var(--cor-erro);
+}
+
+/* ================================================================ orçamento */
+.estados__orcamento {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estados__orcamento-linha {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.estados__orcamento-nome {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.estados__orcamento-barra {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border-radius: var(--raio-1);
+}
+
+.estados__orcamento-fundo {
+  fill: transparent;
+}
+
+.estados__orcamento-previsto {
+  fill: var(--cor-marca-suave);
+}
+
+.estados__orcamento-executado {
+  fill: var(--cor-marca);
+}
+
+.estados__orcamento-valor {
+  display: grid;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.estados__orcamento-valor small {
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.estados__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding-top: var(--espaco-3);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.estados__legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.estados__amostra {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.estados__amostra--executado { background: var(--cor-marca); }
+.estados__amostra--previsto { background: var(--cor-marca-suave); }
+
+.estados__legenda-icms {
+  margin-left: auto;
+}
+
+/* ================================================================ bancada */
+.estados__bancada-barra {
+  display: block;
+  width: 100%;
+  height: 18px;
+  border-radius: var(--raio-1);
+  overflow: hidden;
+}
+
+.estados__bancada-parte {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.estados__bancada {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estados__bancada li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.estados__bancada b {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.estados__bancada-base .selo-partido {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.estados__bancada-nota {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.estados__destaques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-6);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ ITCMD e dispositivos */
+.estados__itcmd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.estados__itcmd-valor {
+  margin: 0;
+  font-size: var(--titulo-md);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.estados__faixa {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.estados__faixa svg {
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+
+.estados__faixa-trilho {
+  fill: var(--cor-realce);
+}
+
+.estados__faixa-cheio {
+  fill: var(--cor-marca);
+}
+
+.estados__faixa-marca {
+  position: absolute;
+  top: 1px;
+  left: var(--posicao, 0%);
+  width: 14px;
+  height: 14px;
+  background: var(--cor-superficie);
+  border: 3px solid var(--cor-marca);
+  border-radius: 50%;
+  box-shadow: var(--sombra-1);
+  transform: translateX(-50%);
+  transition: left var(--duracao-4) var(--curva-saida);
+}
+
+.estados__faixa-rotulos {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.estados__itcmd-nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.estados__dispositivos dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--espaco-3);
+}
+
+.estados__dispositivos dd .mono {
+  font-weight: 600;
+}
+
+.estados__dispositivos small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ larguras */
+@media (max-width: 1100px) {
+  .estados__secretarias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estados__bancada {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .estados__mapa {
+    max-width: 260px;
+  }
+
+  .estados__secretarias {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .estados__bancada {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .estados__secretarias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estados__bancada {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .estados__chapa {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--espaco-4);
+  }
+
+  .estados__chapa-aprovacao {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .estados__chapa-uf {
+    left: auto;
+    right: -0.04em;
+    top: -0.2em;
+    bottom: auto;
+    font-size: 6rem;
+  }
+
+  .estados__orcamento-linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--espaco-2) var(--espaco-3);
+  }
+
+  .estados__orcamento-barra {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .estados__legenda-icms {
+    margin-left: 0;
+  }
+
+  .estados__abas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .estados__abas .abas__aba .mono {
+    font-size: var(--texto-sm);
+  }
+
+  .estados__aba-nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ================================================================ as páginas do jogo (templates/jogo/estados.html e estado*.html) */
+/* O mapa com zoom (componentes/_mapa_com_zoom.html) ao lado da lista dos governos e das prefeituras; no celular, o
+   mapa em cima e a lista embaixo. */
+.estados-mapa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+.estados-mapa__mapa {
+  padding: var(--espaco-4);
+}
+
+/* O cartão é grade: sem a largura, a margem automática encolhe o mapa ao tamanho padrão do SVG. */
+.estados-mapa__zoom {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* Os botões do zoom no canto vazio do mapa, embaixo, à esquerda: à direita ficam o litoral e os nomes das cidades. */
+.estados-mapa__zoom .mapa-com-zoom__controles {
+  right: auto;
+  left: var(--espaco-2);
+}
+
+/* O desenho de baixo: os 27 estados, e os do jogo saem dele (a camada de cima os desenha, na divisa fina). As linhas
+   ficam da mesma largura em qualquer zoom (css/componentes/mapa-com-zoom.css). */
+.estados-mapa__brasil .mapa-brasil__uf {
+  fill: var(--cor-realce);
+  stroke: var(--cor-superficie);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+.estados-mapa__brasil .estados-mapa__coberto {
+  visibility: hidden;
+}
+
+/* Os estados do jogo, na divisa do mapa da apuração, na cor do partido de quem governa; o governo provisório, em
+   cinza. O estado aceso vai para a frente dos vizinhos (js/paginas/jogo-estados.js). */
+.estados-mapa__uf {
+  fill: color-mix(in srgb, var(--cor-do-partido) 55%, var(--cor-superficie));
+  stroke: var(--cor-superficie);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  cursor: pointer;
+  pointer-events: visiblePainted;
+  transition: fill var(--duracao-3) var(--curva-padrao);
+}
+
+.estados-mapa__uf[data-partido="0"],
+.estados-mapa__divisa[data-partido="0"],
+.estados-mapa__pino[data-partido="0"],
+.estados-mosaico__estado[data-partido="0"],
+.estados-mosaico__cidade[data-partido="0"],
+.estados-mosaico__ponto[data-partido="0"],
+.estados-ficha[data-partido="0"],
+.estados-ficha__cidade[data-partido="0"] {
+  --cor-do-partido: var(--cor-texto-suave);
+}
+
+.estados-mapa__uf:hover {
+  fill: color-mix(in srgb, var(--cor-do-partido) 80%, var(--cor-superficie));
+}
+
+.estados-mapa__uf.estados-mapa__uf--ativa {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-texto);
+  stroke-width: 2px;
+}
+
+/* De perto, as divisas dos outros municípios do estado, apagadas, na cor das divisas dos estados, buscadas só quando
+   o zoom chega lá. */
+.estados-mapa__municipios-do-estado {
+  fill: none;
+  stroke: var(--cor-superficie);
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-3) var(--curva-padrao);
+}
+
+.estados-mapa--perto .estados-mapa__municipios-do-estado {
+  opacity: 0.55;
+}
+
+/* Lá pelos 8 vezes, a divisa da cidade, cheia na cor do partido do prefeito e com o contorno forte. Antes, ela não
+   aparece nem pega o ponteiro. */
+.estados-mapa__divisa {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-texto);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-3) var(--curva-padrao), stroke-width var(--duracao-2) var(--curva-padrao);
+}
+
+.estados-mapa--cidades .estados-mapa__divisa {
+  opacity: 1;
+  pointer-events: visiblePainted;
+}
+
+.estados-mapa__divisa.estados-mapa__divisa--ativa {
+  stroke-width: 3px;
+}
+
+/* A sigla de cada estado do jogo e o ponto de cada cidade, com o nome: desenhados em px num grupo que desfaz o zoom
+   (--px-do-mapa), do mesmo tamanho em qualquer zoom. */
+.estados-mapa__sigla text {
+  transform: scale(var(--px-do-mapa));
+  font-family: var(--fonte-titulo);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--cor-off-white);
+  stroke: color-mix(in srgb, var(--cor-grafite) 70%, transparent);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  transition: opacity var(--duracao-2) var(--curva-padrao);
+}
+
+/* A sigla que o nome de uma cidade cobre sai, e volta quando ele sai de cima dela. */
+.estados-mapa__sigla--coberta text {
+  opacity: 0;
+}
+
+.estados-mapa__marca {
+  transform: scale(var(--px-do-mapa));
+}
+
+.estados-mapa__pino {
+  cursor: pointer;
+}
+
+/* A área do toque, maior que o ponto, só no toque: com o mouse, ela tomaria o clique do ponto da cidade vizinha (São
+   Paulo e Campinas ficam a 10 px no mapa inteiro). O nome também leva à cidade. */
+.estados-mapa__alvo {
+  fill: transparent;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .estados-mapa__alvo {
+    pointer-events: visiblePainted;
+  }
+}
+
+.estados-mapa__ponto {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-superficie);
+  stroke-width: 1.5px;
+  pointer-events: visiblePainted;
+  transition: transform var(--duracao-2) var(--curva-saida), opacity var(--duracao-3) var(--curva-padrao);
+}
+
+.estados-mapa__pino--ativo .estados-mapa__ponto {
+  transform: scale(1.35);
+}
+
+.estados-mapa__rotulo {
+  font-family: var(--fonte-texto);
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--cor-texto);
+  stroke: var(--cor-superficie);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  dominant-baseline: central;
+  pointer-events: visiblePainted;
+  transition: fill var(--duracao-2) var(--curva-padrao);
+}
+
+.estados-mapa__pino--ativo .estados-mapa__rotulo {
+  fill: var(--cor-marca);
+}
+
+/* A linha fina do nome que saiu do lado do ponto até ele. */
+.estados-mapa__linha {
+  fill: none;
+  stroke: var(--cor-texto-secundario);
+  stroke-width: 1px;
+  pointer-events: none;
+}
+
+/* De perto, a divisa da cidade toma o lugar do ponto, e o nome vai para o meio dela. */
+.estados-mapa--cidades .estados-mapa__ponto,
+.estados-mapa--cidades .estados-mapa__alvo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* O anel da cidade de quem olha, que pulsa devagar (parado com "menos movimento"). */
+.estados-mapa__anel {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2px;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: estados-anel 2.4s var(--curva-saida) infinite;
+}
+
+@keyframes estados-anel {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+
+/* No computador, o mapa fica à vista enquanto o painel rola. */
+@media (min-width: 901px) {
+  .estados-mapa__mapa {
+    position: sticky;
+    top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+  }
+}
+
+/* ================================================================ o painel ao lado do mapa */
+/* No alto, os próximos marcos das eleições; depois, a escolha do Brasil inteiro ou de um estado; no Brasil inteiro, o
+   mosaico; com um estado escolhido, a ficha dele (js/paginas/jogo-estados.js). */
+.estados-painel {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.estados-painel__visao[hidden],
+.estados-ficha[hidden] {
+  display: none;
+}
+
+/* Os próximos marcos: a ação do momento, que leva às Eleições. */
+.estados-painel__marcos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(120deg, var(--cor-marca-suave), var(--cor-superficie) 72%);
+  transition: box-shadow var(--duracao-2) var(--curva-padrao);
+}
+
+.estados-painel__marcos:hover {
+  box-shadow: var(--sombra-2);
+}
+
+.estados-painel__marcos:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.estados-painel__urna {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-marca-forte);
+  background: var(--cor-superficie);
+  border-radius: var(--raio-2);
+  box-shadow: 0 0 0 1px var(--cor-borda);
+}
+
+.estados-painel__urna .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.estados-painel__lista-de-marcos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--espaco-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estados-painel__marco {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.estados-painel__marco + .estados-painel__marco {
+  padding-left: var(--espaco-4);
+  border-left: 1px solid var(--cor-borda);
+}
+
+.estados-painel__marco .rotulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estados-painel__marco b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.estados-painel__quando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.estados-painel__falta {
+  padding: 1px 8px;
+  font-weight: 650;
+  color: var(--cor-marca-forte);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-pilula);
+}
+
+.estados-painel__marco--proximo .estados-painel__falta {
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+}
+
+.estados-painel__seta {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-suave);
+}
+
+/* A escolha do estado, como a troca rápida das páginas do estado. */
+.estados-painel__escolha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  gap: var(--espaco-1);
+  max-width: 100%;
+  padding: 4px;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.estados-painel__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
+  font: inherit;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  background: none;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: background-color var(--duracao-2), color var(--duracao-2), box-shadow var(--duracao-2);
+}
+
+.estados-painel__chip .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.estados-painel__chip .estados__bandeira {
+  border-radius: 2px;
+}
+
+.estados-painel__chip:hover {
+  color: var(--cor-texto);
+}
+
+.estados-painel__chip[aria-pressed="true"] {
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--cor-borda);
+}
+
+.estados-painel__chip:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+/* Onde quem olha mora. */
+.estados-painel__voce {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-marca-forte);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-pilula);
+}
+
+.estados-painel__voce .icone {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------------------------------------------------------------- o mosaico do Brasil inteiro */
+/* Um quadro por estado: a faixa na cor do partido de quem governa, o nome e quem governa (o quadro todo leva à ficha),
+   a aprovação na barra e as duas prefeituras, cada uma com o ponto na cor do partido do prefeito. */
+.estados-mosaico {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estados-mosaico__estado {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  overflow: hidden;
+  transition: box-shadow var(--duracao-2) var(--curva-padrao), border-color var(--duracao-2) var(--curva-padrao);
+}
+
+.estados-mosaico__estado::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--cor-do-partido);
+}
+
+.estados-mosaico__estado:hover,
+.estados-mosaico__estado.estados-mosaico__estado--realce {
+  border-color: var(--cor-borda-forte);
+  box-shadow: var(--sombra-2);
+}
+
+.estados-mosaico__alto {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* O quadro inteiro leva à ficha; as prefeituras ficam por cima, com o endereço delas. */
+.estados-mosaico__alto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.estados-mosaico__alto:focus-visible {
+  outline: none;
+}
+
+.estados-mosaico__alto:focus-visible::after {
+  border-radius: inherit;
+  box-shadow: inset var(--anel-foco);
+}
+
+.estados-mosaico__nome {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Onde quem olha mora, no canto do quadro, sem apertar o nome de quem governa. */
+.estados-mosaico__alto .estados-painel__voce {
+  position: absolute;
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+}
+
+.estados-mosaico__alto:has(.estados-painel__voce) .estados-mosaico__nome b {
+  padding-right: 4.5rem;
+}
+
+.estados-mosaico__nome b {
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estados-mosaico__nome small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.estados-mosaico__aprovacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.estados-mosaico__aprovacao > b {
+  font-size: var(--texto-xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.estados-mosaico__aprovacao .barra {
+  height: 8px;
+}
+
+.estados-mosaico__aprovacao .etiqueta {
+  grid-column: 3;
+}
+
+.estados-mosaico__cidades {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--espaco-2) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.estados-mosaico__cidade {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-inline: calc(-1 * var(--espaco-2));
+  padding: 6px var(--espaco-2);
+  font-size: var(--texto-sm);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--raio-1);
+  transition: background-color var(--duracao-2) var(--curva-padrao);
+}
+
+.estados-mosaico__cidade:hover,
+.estados-mosaico__cidade.estados-mosaico__cidade--realce {
+  background: var(--cor-superficie-suave);
+}
+
+.estados-mosaico__cidade:focus-visible {
+  outline: 2px solid var(--cor-marca);
+  outline-offset: -2px;
+}
+
+.estados-mosaico__ponto {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--cor-do-partido);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 3px var(--cor-borda-forte);
+}
+
+.estados-mosaico__cidade-nome {
+  overflow: hidden;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estados-mosaico__cidade .mono {
+  font-size: var(--texto-xs);
+  font-weight: 650;
+  color: var(--cor-texto-secundario);
+}
+
+/* O resumo, no último quadro: quantos governos e quantas prefeituras têm alguém eleito. */
+.estados-mosaico__resumo {
+  display: grid;
+  align-content: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+}
+
+.estados-mosaico__resumo .rotulo {
+  margin: 0;
+}
+
+.estados-mosaico__conta {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.estados-mosaico__conta b {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+}
+
+.estados-mosaico__legenda {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ---------------------------------------------------------------- a ficha do estado escolhido */
+.estados-ficha {
+  position: relative;
+  display: grid;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5);
+  overflow: hidden;
+}
+
+.estados-ficha::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--cor-do-partido);
+}
+
+/* A ficha recebe o foco quando o mosaico a escolhe, para o teclado seguir dali: sem o anel, que ficaria na ficha
+   inteira. */
+.estados-ficha:focus {
+  outline: none;
+}
+
+.estados-ficha--entrando {
+  animation: estados-ficha-entra var(--duracao-4) var(--curva-saida) both;
+}
+
+@keyframes estados-ficha-entra {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.estados-ficha__alto {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.estados-ficha__alto .estados__bandeira {
+  border-radius: 5px;
+}
+
+.estados-ficha__titulo {
+  min-width: 0;
+}
+
+.estados-ficha__titulo h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.85rem);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.estados-ficha__titulo p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.estados-ficha__titulo a {
+  font-weight: 620;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.estados-ficha__titulo a:hover {
+  text-decoration: underline;
+}
+
+/* A aprovação: o número grande, a curva dos últimos ticks na cor do partido e a barra. */
+.estados-ficha__aprovacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "numero curva" "barra barra";
+  align-items: end;
+  gap: var(--espaco-3) var(--espaco-5);
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-3);
+}
+
+.estados-ficha__aprovacao-numero {
+  grid-area: numero;
+}
+
+.estados-ficha__aprovacao-numero .rotulo {
+  margin: 0 0 var(--espaco-1);
+}
+
+.estados-ficha__grande {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.estados-ficha__curva {
+  grid-area: curva;
+  min-width: 0;
+}
+
+.estados-ficha__curva .linha-da-serie {
+  height: 48px;
+}
+
+.estados-ficha__curva .linha-da-serie__linha,
+.estados-ficha__linha .linha-da-serie__linha {
+  stroke: color-mix(in srgb, var(--cor-do-partido) 85%, var(--cor-texto));
+}
+
+.estados-ficha__curva .linha-da-serie__area,
+.estados-ficha__linha .linha-da-serie__area {
+  fill: color-mix(in srgb, var(--cor-do-partido) 16%, transparent);
+}
+
+.estados-ficha__aprovacao > .barra {
+  grid-area: barra;
+  height: 8px;
+}
+
+/* Os números da economia: o de hoje, a variação desde o tick anterior e a linha pequena. */
+.estados-ficha__numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.estados-ficha__numero {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.estados-ficha__numero dt {
+  margin: 0;
+}
+
+.estados-ficha__numero dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+}
+
+.estados-ficha__numero dd > b {
+  font-size: var(--texto-lg);
+  font-weight: 650;
+}
+
+.estados-ficha__linha .linha-da-serie {
+  height: 24px;
+  margin-top: var(--espaco-1);
+}
+
+/* As prefeituras do estado: um quadro por cidade, com o filete na cor do partido do prefeito. */
+.estados-ficha__cidades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O estado com uma prefeitura só (o Rio de Janeiro): o quadro dela na linha inteira. */
+.estados-ficha__cidades > li:only-child {
+  grid-column: 1 / -1;
+}
+
+.estados-ficha__cidade {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  padding: var(--espaco-4);
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-do-partido);
+  border-radius: var(--raio-2);
+  transition: background-color var(--duracao-2) var(--curva-padrao), box-shadow var(--duracao-2) var(--curva-padrao);
+}
+
+.estados-ficha__cidade:hover,
+.estados-ficha__cidade.estados-ficha__cidade--realce {
+  background: var(--cor-superficie-suave);
+  box-shadow: var(--sombra-1);
+}
+
+.estados-ficha__cidade:focus-visible {
+  outline: 2px solid var(--cor-marca);
+  outline-offset: 2px;
+}
+
+.estados-ficha__cidade > b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.estados-ficha__cidade small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.estados-ficha__cidade-aprovacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+  font-size: var(--texto-sm);
+}
+
+.estados-ficha__cidade .estados-painel__voce {
+  position: absolute;
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+}
+
+/* O pé: as cadeiras do estado no Congresso e os atalhos para as páginas dele. */
+.estados-ficha__pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.estados-ficha__cadeiras {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.estados-ficha__cadeiras b {
+  color: var(--cor-texto);
+}
+
+.estados-ficha__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+}
+
+.estados-ficha__atalhos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  transition: color var(--duracao-2), border-color var(--duracao-2);
+}
+
+.estados-ficha__atalhos a:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.estados-ficha__atalhos a:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.estados-ficha__atalhos .icone {
+  width: 15px;
+  height: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estados-mapa__anel {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .estados-ficha--entrando {
+    animation: none;
+  }
+}
+
+.estados__bandeira {
+  display: block;
+  flex: none;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--cor-borda);
+}
+
+/* A troca rápida de estado, no alto das páginas do estado: fica na mesma aba. */
+.estados__troca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  padding: 4px;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.estados__troca-uf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-2), color var(--duracao-2);
+}
+
+.estados__troca-uf:hover {
+  color: var(--cor-texto);
+}
+
+.estados__troca-uf[aria-current="page"] {
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--cor-borda);
+}
+
+.estados__troca-uf:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.estados__troca-uf .estados__bandeira {
+  border-radius: 2px;
+}
+
+/* Na coluna estreita dos dados, o governador e o vice um embaixo do outro. */
+.estados__chapa-empilhada {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.estados__legenda-do-grafico {
+  margin: var(--espaco-2) 0 calc(-1 * var(--espaco-2));
+}
+
+@media (max-width: 900px) {
+  .estados-mapa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estados-mapa__mapa {
+    padding: var(--espaco-3);
+  }
+}
+
+@media (max-width: 600px) {
+  .estados-mosaico,
+  .estados-ficha__cidades {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estados-ficha__numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .estados-painel__marcos {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--espaco-4);
+  }
+
+  .estados-painel__urna {
+    display: none;
+  }
+
+  .estados-ficha {
+    padding: var(--espaco-4);
+  }
+
+  .estados-ficha__alto {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .estados-ficha__alto > .botao {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .estados-ficha__grande {
+    font-size: 2.2rem;
+  }
+
+  /* No mapa do celular, os nomes e as siglas um pouco menores: o Sudeste inteiro cabe em poucos px. */
+  .estados-mapa__rotulo {
+    font-size: 10px;
+  }
+
+  .estados-mapa__sigla text {
+    font-size: 11px;
+  }
+
+  .estados__troca-uf {
+    padding: 5px 9px 5px 6px;
+  }
+}
+
+/* A bancada do estado (estado_bancada.html): a barra das cadeiras, na cor de cada partido, e a base do governo
+   (`estados__bancada-governo`: a `estados__bancada-base` é a do partido da coalizão, no protótipo). A barra é a do
+   protótipo, com a da Casa do governo; só a do jogo tem as duas classes. */
+.governo__casa-barra.estados__bancada-barra {
+  height: 16px;
+}
+
+.estados__bancada-governo {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.estados__bancada-governo b {
+  color: var(--cor-texto);
+}
+
+/* A faixa de um dispositivo do estado (estado_decretos.html): a barra até o valor de hoje, com a faixa embaixo. Na
+   lista dos decretos, para não mudar a faixa do protótipo. */
+.governo__para-decretar .estados__faixa {
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  margin-top: var(--espaco-1);
+}
+
+/* A recuperação fiscal do estado (estado_recuperacao.html, 26/10/2026): no alto, a situação do regime, com a linha de
+   apoio e a ação de quem governa lado a lado; no celular, um embaixo do outro. */
+.estados__regime {
+  margin-bottom: var(--espaco-5);
+}
+
+.estados__regime-corpo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}

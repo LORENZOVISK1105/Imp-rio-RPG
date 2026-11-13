@@ -1,0 +1,583 @@
+/* A agenda e as viagens (templates/jogo/vida_hoje.html, vida_agenda.html, perfil_agenda.html e justica_registros.html,
+   com as peças de jogo/_agenda.html; o desenho aprovado em 18/10/2026: prints-vida-pessoal/hoje.png, agenda.png,
+   novo-compromisso.png, viajar.png e pf-registros.png, com o código de prints-vida-pessoal/fonte/static/vida.css e
+   vida-telas.css). As peças com os nomes do desenho: a marca da Anil, a rota no
+   mapa, o pop-up de viajar com o cartão de embarque, a semana e o dia em horas, os próximos, o pop-up de novo
+   compromisso e a portaria. Sobre jogo-vida.css. */
+
+/* ---------------------------------------------------------------- o cartão de embarque (a Anil e os tipos de
+   compromisso, com as cores deles, ficam em jogo-vida.css, que a agenda do gabinete também carrega) */
+:root {
+  /* o cartão de embarque é um papel: claro nos dois temas, como a certidão */
+  --embarque-tinta: #13183a;
+  --embarque-tinta-suave: #4a5180;
+  --embarque-rotulo: #5a6190;
+  --embarque-papel: #f4f6ff;
+  --embarque-papel-fundo: #e3e7fb;
+  --embarque-tracejado: #9aa3d6;
+  --embarque-divisao: #c3c9ea;
+  --embarque-aviao: #3346b8;
+  --embarque-aviao-fundo: #e9ecfc;
+}
+
+/* ---------------------------------------------------------------- a marca da Anil */
+.vida-marca--anil { background: linear-gradient(140deg, #4d63d9, #2a3a9e); }
+
+.vida-icone-suave { color: var(--cor-texto-suave); }
+
+.vida-botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.vida-botoes form { margin: 0; }
+
+/* O cartão dos convites, aonde o sino leva: o alto não fica embaixo da barra. */
+.vida-ancora { scroll-margin-top: calc(var(--altura-topo) + var(--espaco-4)); }
+
+/* ---------------------------------------------------------------- a rota da viagem no mapa da Hoje */
+.vida-mapa__voo {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 3.5;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+/* ---------------------------------------------------------------- viajar e o cartão de embarque */
+.vida-viajar__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: var(--espaco-5);
+  align-items: start;
+}
+
+.vida-viajar__escolhas {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.vida-viajar__escolhas .rotulo { margin: 0; }
+
+.vida-viajar__meios {
+  grid-template-columns: 1fr;
+}
+
+.vida-viajar__meios .opcao__icone .vida-marca { width: 28px; height: 28px; }
+
+.vida-viajar__nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+/* A aeronave da garagem (a V8): a carona só aparece no destino dela, e quem vai junto, só com a aeronave própria. */
+.vida-viajar__meios .opcao[hidden],
+.vida-viajar__convidados[hidden] { display: none; }
+.vida-viajar__convidar .escolha__lista { max-height: 200px; grid-auto-rows: max-content; }
+.js .vida-viajar__convidar:not([data-aberta]) { display: none; }
+.vida-viajar__embarque { display: grid; align-content: start; gap: var(--espaco-3); }
+.vida-viajar__embarque .rotulo { margin: 0; }
+
+.embarque {
+  position: relative;
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  color: var(--embarque-tinta);
+  background:
+    radial-gradient(circle at 0 62%, var(--cor-superficie) 10px, transparent 11px),
+    radial-gradient(circle at 100% 62%, var(--cor-superficie) 10px, transparent 11px),
+    linear-gradient(160deg, var(--embarque-papel), var(--embarque-papel-fundo));
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-2);
+}
+
+.embarque__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.embarque__cia {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  letter-spacing: -0.01em;
+}
+
+.embarque__tipo { margin: 0 0 0 auto; color: var(--embarque-tinta-suave); }
+
+.embarque__rota {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.embarque__ponta { display: grid; gap: 2px; }
+.embarque__ponta b { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: 0.02em; }
+.embarque__ponta small { font-size: var(--texto-xs); color: var(--embarque-tinta-suave); }
+.embarque__ponta--fim { text-align: right; }
+
+.embarque__trajeto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--embarque-aviao);
+}
+
+.embarque__trajeto::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed var(--embarque-tracejado);
+}
+
+.embarque__trajeto .icone {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  background: var(--embarque-aviao-fundo);
+  transform: rotate(90deg);
+}
+
+.embarque__dados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding-top: var(--espaco-4);
+  border-top: 2px dashed var(--embarque-divisao);
+}
+
+.embarque__dados div { display: grid; gap: 2px; }
+.embarque__dados div:first-child { grid-column: 1 / -1; }
+.embarque__dados dt { font-family: var(--fonte-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--embarque-rotulo); }
+.embarque__dados dd { margin: 0; font-weight: 650; font-size: var(--texto-md); }
+
+/* O táxi aéreo não é da Anil: a marca fica sem a cor dela. */
+.embarque--taxi .vida-marca--anil { background: var(--embarque-tinta-suave); }
+
+.embarque__codigo {
+  height: 46px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, var(--embarque-tinta) 0 2px, transparent 2px 4px, var(--embarque-tinta) 4px 5px, transparent 5px 9px, var(--embarque-tinta) 9px 12px, transparent 12px 14px);
+  opacity: 0.85;
+}
+
+/* ---------------------------------------------------------------- a semana */
+.agenda-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.agenda-semana__dia {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--espaco-3) var(--espaco-2);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.agenda-semana__dia:hover { border-color: var(--cor-borda-forte); }
+.agenda-semana__dia:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+.agenda-semana__dia .rotulo { margin: 0; }
+.agenda-semana__dia b { font-size: var(--texto-xl); font-weight: 600; }
+
+.agenda-semana__dia[aria-current] {
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  border-color: var(--cor-acao);
+}
+
+.agenda-semana__dia[aria-current] .rotulo { color: inherit; }
+
+.agenda-semana__marcas {
+  display: flex;
+  gap: 3px;
+  min-height: 6px;
+}
+
+.agenda-semana__marcas i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cor-marca);
+}
+
+.agenda-semana__dia[aria-current] .agenda-semana__marcas i { background: currentColor; }
+
+/* ---------------------------------------------------------------- o dia em horas */
+/* A grade anda de meia em meia hora (34 px cada): a hora, o bloco e a linha de agora vão na linha deles pela classe
+   agenda-l-N (a primeira) e agenda-v-N (quantas), sem estilo no HTML. */
+.agenda-dia {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  grid-auto-rows: 34px;
+  column-gap: var(--espaco-3);
+}
+
+.agenda-dia__hora {
+  grid-column: 1;
+  align-self: start;
+  margin-top: -8px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.agenda-dia__hora.agenda-l-1 { margin-top: 0; }
+
+.agenda-dia__linhas {
+  grid-column: 2;
+  display: grid;
+  grid-auto-rows: 68px;
+}
+
+.agenda-dia__linhas i { border-top: 1px solid var(--cor-borda); }
+
+.agenda-bloco {
+  z-index: 1;
+  grid-column: 2;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin: 2px 0;
+  padding: 6px var(--espaco-3);
+  overflow: hidden;
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--vida-cor) 14%, var(--cor-superficie));
+  border-left: 3px solid var(--vida-cor);
+  border-radius: var(--raio-2);
+}
+
+.agenda-bloco b { font-size: var(--texto-sm); }
+
+.agenda-bloco small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.agenda-bloco small .icone { flex: none; width: 13px; height: 13px; }
+.agenda-bloco__hora { font-size: var(--texto-2xs); color: var(--vida-cor); }
+.agenda-bloco--refeicao { --vida-cor: var(--cor-ouro); }
+.agenda-bloco--audiencia { --vida-cor: var(--cor-info); }
+.agenda-bloco--reuniao { --vida-cor: var(--cor-marca); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-marca) 40%, transparent); }
+.agenda-bloco--viagem { --vida-cor: var(--vida-anil); }
+.agenda-bloco--visita { --vida-cor: var(--vida-morada); }
+.agenda-bloco--encontro { --vida-cor: var(--vida-rosa); }
+.agenda-bloco--evento { --vida-cor: var(--cor-alerta); }
+.agenda-bloco--feito { opacity: 0.6; }
+/* O convite que espera a resposta: o contorno tracejado, sem o fundo. */
+.agenda-bloco--pendente {
+  background: var(--cor-superficie);
+  border-left-style: dashed;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vida-cor) 35%, transparent);
+}
+.agenda-bloco--curto { display: flex; align-items: center; gap: var(--espaco-3); padding-block: 4px; }
+.agenda-bloco--curto .agenda-bloco__hora { flex: none; white-space: nowrap; }
+.agenda-bloco--curto b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A sala de reunião (a V5): o "Entrar na sala" do compromisso com a sala aberta e, depois, o "Ata", à direita. */
+.agenda-bloco--com-acao { position: relative; padding-right: 168px; }
+.agenda-bloco__acao { position: absolute; top: 50%; right: var(--espaco-3); transform: translateY(-50%); }
+.agenda-bloco--curto .agenda-bloco__acao { position: static; flex: none; margin-left: auto; transform: none; }
+.agenda-bloco--curto.agenda-bloco--com-acao { padding-right: var(--espaco-3); }
+
+.agenda-dia__agora {
+  position: relative;
+  z-index: 0;
+  grid-column: 2;
+  align-self: center;
+  height: 2px;
+  margin-left: -6px;
+  background: var(--cor-erro);
+  pointer-events: none;
+}
+
+.agenda-dia__agora::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-erro);
+}
+
+/* A linha de cada peça e quantas meias horas ela ocupa (o dia inteiro cabe em 48). */
+.agenda-l-1 { grid-row-start: 1; } .agenda-l-2 { grid-row-start: 2; } .agenda-l-3 { grid-row-start: 3; }
+.agenda-l-4 { grid-row-start: 4; } .agenda-l-5 { grid-row-start: 5; } .agenda-l-6 { grid-row-start: 6; }
+.agenda-l-7 { grid-row-start: 7; } .agenda-l-8 { grid-row-start: 8; } .agenda-l-9 { grid-row-start: 9; }
+.agenda-l-10 { grid-row-start: 10; } .agenda-l-11 { grid-row-start: 11; } .agenda-l-12 { grid-row-start: 12; }
+.agenda-l-13 { grid-row-start: 13; } .agenda-l-14 { grid-row-start: 14; } .agenda-l-15 { grid-row-start: 15; }
+.agenda-l-16 { grid-row-start: 16; } .agenda-l-17 { grid-row-start: 17; } .agenda-l-18 { grid-row-start: 18; }
+.agenda-l-19 { grid-row-start: 19; } .agenda-l-20 { grid-row-start: 20; } .agenda-l-21 { grid-row-start: 21; }
+.agenda-l-22 { grid-row-start: 22; } .agenda-l-23 { grid-row-start: 23; } .agenda-l-24 { grid-row-start: 24; }
+.agenda-l-25 { grid-row-start: 25; } .agenda-l-26 { grid-row-start: 26; } .agenda-l-27 { grid-row-start: 27; }
+.agenda-l-28 { grid-row-start: 28; } .agenda-l-29 { grid-row-start: 29; } .agenda-l-30 { grid-row-start: 30; }
+.agenda-l-31 { grid-row-start: 31; } .agenda-l-32 { grid-row-start: 32; } .agenda-l-33 { grid-row-start: 33; }
+.agenda-l-34 { grid-row-start: 34; } .agenda-l-35 { grid-row-start: 35; } .agenda-l-36 { grid-row-start: 36; }
+.agenda-l-37 { grid-row-start: 37; } .agenda-l-38 { grid-row-start: 38; } .agenda-l-39 { grid-row-start: 39; }
+.agenda-l-40 { grid-row-start: 40; } .agenda-l-41 { grid-row-start: 41; } .agenda-l-42 { grid-row-start: 42; }
+.agenda-l-43 { grid-row-start: 43; } .agenda-l-44 { grid-row-start: 44; } .agenda-l-45 { grid-row-start: 45; }
+.agenda-l-46 { grid-row-start: 46; } .agenda-l-47 { grid-row-start: 47; } .agenda-l-48 { grid-row-start: 48; }
+.agenda-v-1 { grid-row-end: span 1; } .agenda-v-2 { grid-row-end: span 2; } .agenda-v-3 { grid-row-end: span 3; }
+.agenda-v-4 { grid-row-end: span 4; } .agenda-v-5 { grid-row-end: span 5; } .agenda-v-6 { grid-row-end: span 6; }
+.agenda-v-7 { grid-row-end: span 7; } .agenda-v-8 { grid-row-end: span 8; } .agenda-v-9 { grid-row-end: span 9; }
+.agenda-v-10 { grid-row-end: span 10; } .agenda-v-11 { grid-row-end: span 11; } .agenda-v-12 { grid-row-end: span 12; }
+.agenda-v-13 { grid-row-end: span 13; } .agenda-v-14 { grid-row-end: span 14; } .agenda-v-15 { grid-row-end: span 15; }
+.agenda-v-16 { grid-row-end: span 16; } .agenda-v-17 { grid-row-end: span 17; } .agenda-v-18 { grid-row-end: span 18; }
+.agenda-v-19 { grid-row-end: span 19; } .agenda-v-20 { grid-row-end: span 20; } .agenda-v-21 { grid-row-end: span 21; }
+.agenda-v-22 { grid-row-end: span 22; } .agenda-v-23 { grid-row-end: span 23; } .agenda-v-24 { grid-row-end: span 24; }
+.agenda-v-25 { grid-row-end: span 25; } .agenda-v-26 { grid-row-end: span 26; } .agenda-v-27 { grid-row-end: span 27; }
+.agenda-v-28 { grid-row-end: span 28; } .agenda-v-29 { grid-row-end: span 29; } .agenda-v-30 { grid-row-end: span 30; }
+.agenda-v-31 { grid-row-end: span 31; } .agenda-v-32 { grid-row-end: span 32; } .agenda-v-33 { grid-row-end: span 33; }
+.agenda-v-34 { grid-row-end: span 34; } .agenda-v-35 { grid-row-end: span 35; } .agenda-v-36 { grid-row-end: span 36; }
+.agenda-v-37 { grid-row-end: span 37; } .agenda-v-38 { grid-row-end: span 38; } .agenda-v-39 { grid-row-end: span 39; }
+.agenda-v-40 { grid-row-end: span 40; } .agenda-v-41 { grid-row-end: span 41; } .agenda-v-42 { grid-row-end: span 42; }
+.agenda-v-43 { grid-row-end: span 43; } .agenda-v-44 { grid-row-end: span 44; } .agenda-v-45 { grid-row-end: span 45; }
+.agenda-v-46 { grid-row-end: span 46; } .agenda-v-47 { grid-row-end: span 47; } .agenda-v-48 { grid-row-end: span 48; }
+
+/* ---------------------------------------------------------------- os próximos */
+.agenda-data {
+  display: grid;
+  justify-items: center;
+  flex: none;
+  width: 44px;
+  padding: 4px 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  background: var(--cor-superficie-suave);
+}
+
+.agenda-data b { font-size: var(--texto-md); line-height: 1.1; }
+.agenda-data small { font-size: var(--texto-2xs); text-transform: uppercase; color: var(--cor-texto-suave); }
+.agenda-responder { flex: none; text-decoration: none; }
+.agenda-proximos--passados .agenda-data { opacity: 0.7; }
+
+/* ---------------------------------------------------------------- o compromisso que abre o pop-up dele */
+/* O botão (na Hoje, o link) cobre a peça inteira: o bloco do dia, a linha dos próximos e a da Hoje. O botão da sala e
+   o "Responder" ficam por cima dele. */
+.agenda-abre { position: relative; }
+
+.agenda-abre__botao {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-2);
+  cursor: pointer;
+}
+
+.agenda-abre__botao:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+.agenda-abre .agenda-bloco__acao,
+.agenda-abre .agenda-responder,
+.agenda-abre .vida-dia__acao { z-index: 2; }
+.agenda-abre .agenda-responder,
+.agenda-abre .vida-dia__acao,
+.agenda-bloco--curto.agenda-abre .agenda-bloco__acao { position: relative; }
+.agenda-bloco.agenda-abre:hover { background: color-mix(in srgb, var(--vida-cor) 22%, var(--cor-superficie)); }
+.agenda-bloco--pendente.agenda-abre:hover { background: color-mix(in srgb, var(--vida-cor) 8%, var(--cor-superficie)); }
+.linhas > li.agenda-abre:hover .linhas__principal b,
+.vida-dia__item.agenda-abre:hover .vida-dia__corpo b { color: var(--cor-acao); }
+
+/* ---------------------------------------------------------------- o pop-up do compromisso */
+.compromisso-dialogo { width: min(460px, calc(100vw - 32px)); }
+
+.compromisso-dialogo__corpo {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.compromisso-dialogo__situacao { font-size: var(--texto-sm); }
+.compromisso-dialogo__pauta { display: grid; gap: 4px; }
+.compromisso-dialogo__pauta .rotulo { margin: 0; }
+.compromisso-dialogo__pauta p:last-child { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+.compromisso-dialogo__linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.compromisso-dialogo__linha .icone { flex: none; width: 15px; height: 15px; }
+.compromisso-dialogo .dialogo__rodape form { margin: 0; }
+/* O que desfaz fica à esquerda, longe do Editar e do Aceitar. */
+.compromisso-dialogo .dialogo__rodape > form:first-child:has(.botao--perigo) { margin-right: auto; }
+
+/* ---------------------------------------------------------------- os dois pop-ups */
+/* O formulário fica entre o pop-up e as partes dele: em coluna, para o corpo rolar e o rodapé ficar à vista. */
+.novo-compromisso > form,
+.vida-viajar > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ---------------------------------------------------------------- o novo compromisso */
+.novo-compromisso { width: min(1040px, calc(100vw - 32px)); max-width: none; max-height: min(94vh, 880px); }
+
+.novo-compromisso__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--espaco-6);
+}
+
+.novo-compromisso__coluna { display: grid; align-content: start; gap: var(--espaco-4); }
+
+.novo-compromisso__tipos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.novo-compromisso__tipo .opcao__corpo { padding: var(--espaco-3); gap: 6px; }
+
+.novo-compromisso__tipo .opcao__icone {
+  color: var(--vida-cor);
+  background: color-mix(in srgb, var(--vida-cor) 14%, transparent);
+}
+
+.novo-compromisso__tipo .opcao__titulo { font-size: var(--texto-sm); }
+.novo-compromisso__lugares .escolha__lista { max-height: 300px; }
+/* A lista que rola não aperta as linhas: no celular, a etiqueta desce para baixo do nome e precisa da altura dela. */
+.novo-compromisso .escolha__lista { grid-auto-rows: max-content; }
+.novo-compromisso__lugares .escolha__etiqueta { font-size: var(--texto-2xs); }
+.novo-compromisso__quando { grid-template-columns: 1.2fr 0.8fr 1fr; gap: var(--espaco-4); }
+.novo-compromisso__quando [data-campo$="hora"] .campo__entrada { font-family: var(--fonte-mono); }
+
+/* O lugar oficial onde a pessoa não despacha: aparece, mas não se escolhe. */
+.escolha__opcao--fechada { cursor: not-allowed; }
+.escolha__opcao--fechada .escolha__texto,
+.escolha__opcao--fechada .vida-quadrado { opacity: 0.6; }
+.escolha__opcao--fechada:hover { background: none; }
+
+.novo-compromisso__pessoas,
+.vida-viajar__pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A lista de quem convidar: com o JS, abre no "Convidar"; sem ele, fica à vista. */
+.novo-compromisso__convidar .escolha__lista { max-height: 240px; }
+.js .novo-compromisso__convidar:not([data-aberta]) { display: none; }
+
+.vida-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 4px 6px 4px 4px;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.vida-chip .retrato { width: 26px; height: 26px; border-radius: 50%; }
+.vida-chip .retrato__iniciais { font-size: 10px; }
+.vida-chip small { color: var(--cor-texto-suave); font-weight: 400; }
+
+.vida-chip__tirar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--cor-texto-suave);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.vida-chip__tirar:hover { color: var(--cor-texto); }
+.vida-chip__tirar:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+.vida-chip__tirar .icone { width: 14px; height: 14px; }
+
+/* Reservada ou pública: um rádio com a cara da aba escolhida (aria-pressed), com o rádio escondido dentro dela. */
+.novo-compromisso__visibilidade .abas__aba { position: relative; cursor: pointer; }
+
+.novo-compromisso__visibilidade .abas__aba:has(input:checked) {
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--cor-borda);
+}
+
+.novo-compromisso__visibilidade .abas__aba:has(input:focus-visible) { box-shadow: var(--anel-foco); }
+.novo-compromisso__visibilidade .icone { width: 15px; height: 15px; }
+
+/* ---------------------------------------------------------------- a página dos registros: a portaria e a vida */
+.pf-portaria td,
+.pf-portaria th { white-space: nowrap; }
+.pf-portaria__alvo td { background: color-mix(in srgb, var(--cor-alerta) 12%, transparent); }
+.pf-portaria__alvo td:first-child { box-shadow: inset 3px 0 0 var(--cor-alerta); }
+.pf-portaria__volume {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+}
+.pf-requisicao { display: grid; gap: var(--espaco-3); }
+.pf-requisicao .botao { justify-self: start; }
+
+/* A agenda do investigado, que a quebra de sigilo trouxe (a V8): o dia e a hora na coluna da hora. */
+.vida-dia--compacto .vida-dia__item { grid-template-columns: 52px 18px minmax(0, 1fr); }
+.vida-dia--compacto .vida-dia__hora { font-size: var(--texto-xs); line-height: 1.35; }
+.pf-captacao { display: flex; align-items: center; gap: 6px; }
+.pf-captacao .icone { flex: none; width: 15px; height: 15px; }
+
+/* ---------------------------------------------------------------- responsivo */
+@media (max-width: 1100px) {
+  .novo-compromisso__corpo { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .vida-viajar__corpo { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  /* No celular, a folha do sistema, de ponta a ponta. */
+  .novo-compromisso { width: 100vw; max-height: 92vh; }
+  .vida-botoes { flex-direction: column; }
+  .agenda-semana { grid-template-columns: repeat(7, minmax(44px, 1fr)); overflow-x: auto; }
+  .novo-compromisso__tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .novo-compromisso__quando { grid-template-columns: 1fr 1fr; }
+  .novo-compromisso__quando > :first-child { grid-column: 1 / -1; }
+  .agenda-bloco--com-acao { padding-right: var(--espaco-3); }
+  .agenda-bloco__acao { position: static; justify-self: start; margin-top: 4px; transform: none; }
+  .agenda-abre .agenda-bloco__acao { position: relative; }
+  /* No celular, a folha do sistema, de ponta a ponta, como o novo compromisso. */
+  .compromisso-dialogo { width: 100vw; }
+}
+
+/* A conversa captada (a V8, jogo/justica_conversa.html): as mensagens da sala, dentro do cartão, e o link da reunião
+   gravada nos Registros. */
+.pf-conversa.sala__mensagens { padding: 0; overflow: visible; }
+.pf-conversa__link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pf-conversa__link:hover { color: var(--cor-marca); }

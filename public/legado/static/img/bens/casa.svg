@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="csBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f7"/><stop offset="1" stop-color="#e2f4ec"/></linearGradient>
+<radialGradient id="csSh"><stop offset="0" stop-color="#21405a" stop-opacity=".3"/><stop offset="1" stop-color="#21405a" stop-opacity="0"/></radialGradient>
+<linearGradient id="csGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d7396"/><stop offset="1" stop-color="#9dc1db"/></linearGradient>
+<linearGradient id="csRf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d96b50"/><stop offset="1" stop-color="#b6513c"/></linearGradient>
+<g id="csWi"><rect width="34" height="30" rx="1" fill="#fff"/><rect x="3" y="3" width="28" height="24" fill="url(#csGl)"/><rect x="16" y="3" width="2" height="24" fill="#fff"/><rect x="3" y="14" width="28" height="2" fill="#fff"/></g>
+</defs>
+<rect width="400" height="300" fill="url(#csBg)"/>
+<ellipse cx="200" cy="252" rx="165" ry="13" fill="url(#csSh)"/>
+<rect x="58" y="242" width="284" height="12" rx="6" fill="#8fd09f"/>
+<rect x="58" y="249" width="284" height="5" rx="2.5" fill="#79bf8c"/>
+<rect x="234" y="80" width="16" height="40" fill="#a64d3a"/>
+<rect x="231" y="76" width="22" height="7" rx="1" fill="#8b3f30"/>
+<rect x="268" y="186" width="54" height="58" fill="#efe6d6"/>
+<rect x="264" y="180" width="62" height="8" rx="1" fill="#b6513c"/>
+<rect x="278" y="200" width="36" height="44" fill="#e2d8c6"/>
+<rect x="278" y="210" width="36" height="1.5" fill="#cfc3ae"/>
+<rect x="278" y="221" width="36" height="1.5" fill="#cfc3ae"/>
+<rect x="278" y="232" width="36" height="1.5" fill="#cfc3ae"/>
+<rect x="130" y="128" width="140" height="116" fill="#fbf6ec"/>
+<path d="M134 136 200 84l66 52z" fill="#fbf6ec"/>
+<rect x="130" y="136" width="140" height="5" fill="#000" opacity=".06"/>
+<path d="M112 136 200 66l88 70h-22l-66-52-66 52z" fill="url(#csRf)"/>
+<circle cx="200" cy="114" r="11" fill="#fff"/>
+<circle cx="200" cy="114" r="8" fill="url(#csGl)"/>
+<use href="#csWi" x="148" y="148"/>
+<use href="#csWi" x="218" y="148"/>
+<use href="#csWi" x="146" y="198"/>
+<use href="#csWi" x="220" y="198"/>
+<rect x="178" y="188" width="44" height="5" rx="1" fill="#b6513c"/>
+<rect x="184" y="194" width="32" height="50" fill="#fff"/>
+<rect x="187" y="197" width="26" height="47" fill="#8a5a3a"/>
+<rect x="190" y="201" width="20" height="18" rx="1" fill="#7a4e31"/>
+<circle cx="208" cy="224" r="1.8" fill="#f2c94c"/>
+<rect x="130" y="240" width="140" height="4" fill="#e4dccd"/>
+<path d="M190 244h20l6 10h-32z" fill="#eadfcd"/>
+<ellipse cx="160" cy="240" rx="20" ry="9" fill="#5aa97c"/>
+<ellipse cx="240" cy="240" rx="20" ry="9" fill="#5aa97c"/>
+<circle cx="150" cy="236" r="2.4" fill="#f48fb1"/><circle cx="159" cy="233" r="2.4" fill="#ffd166"/><circle cx="168" cy="236" r="2.4" fill="#f48fb1"/>
+<circle cx="232" cy="236" r="2.4" fill="#ffd166"/><circle cx="241" cy="233" r="2.4" fill="#f48fb1"/><circle cx="250" cy="236" r="2.4" fill="#ffd166"/>
+<rect x="91" y="200" width="6" height="46" rx="2" fill="#8a6a4e"/>
+<circle cx="94" cy="186" r="28" fill="#59a77b"/>
+<circle cx="87" cy="178" r="18" fill="#7cc69b"/>
+<ellipse cx="334" cy="244" rx="12" ry="7" fill="#4e9a6f"/>
+</svg>

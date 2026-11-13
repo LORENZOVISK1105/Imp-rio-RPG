@@ -1,0 +1,211 @@
+/* A página Guardados da Vida (docs/11, "O Dinheiro Sujo"; o desenho aprovado: a prancha "Vida, Guardados" do canvas da
+   DLC Dinheiro Sujo, com as medidas dela): no alto, o cartão do que a pessoa leva e o dos totais, lado a lado; a grade
+   dos lugares, três por linha, com as linhas do que guardam, as barras e o pé; à direita, o Mover com o que fica
+   depois e o esconderijo novo, em botões compactos. O resto é das peças do jogo e da Vida (jogo.css e jogo-vida.css). */
+
+.guardados-onde {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.guardados-onde .icone { width: 14px; height: 14px; }
+
+/* A página: a coluna do Mover com 380 px, como a da prancha, e a principal com o resto. */
+.guardados-pagina { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+
+/* ---------------------------------------------------------------- o alto: o que se leva e os totais */
+.guardados-alto {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+.guardados-carrego {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.guardados-carrego__icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: 16px;
+}
+
+.guardados-carrego__icone .icone { width: 26px; height: 26px; }
+.guardados-carrego__corpo { display: grid; gap: 6px; min-width: 0; }
+.guardados-carrego__corpo .rotulo { margin: 0; }
+.guardados-carrego__valor {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.guardados-carrego__barra { height: 8px; }
+.guardados-carrego__barra > span { background: var(--cor-ouro); }
+.guardados-carrego__detalhe { margin: 0; font-size: 12.5px; color: var(--cor-texto-suave); }
+.guardados-carrego__acoes { display: grid; gap: 8px; }
+
+/* Lado a lado quando cabe, como a prancha; o total de sete dígitos desce para a linha de baixo, sem invadir o outro. */
+.guardados-totais {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 14px 20px;
+  padding: 16px 20px;
+}
+
+.guardados-totais p { display: grid; flex: 1 1 auto; gap: 2px; margin: 0; }
+.guardados-totais b { font-size: 18px; font-weight: 600; white-space: nowrap; }
+.guardados-totais small { font-size: 12px; color: var(--cor-texto-suave); }
+
+/* ---------------------------------------------------------------- os lugares */
+/* Duas colunas até 1600 px e três daí para cima: a 1440 px, as três da prancha embrulham o nome e o valor. */
+.guardados-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guardados-lugar { gap: 0; }
+.guardados-lugar--longe { opacity: 0.62; }
+.guardados-lugar__topo { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 10px; }
+
+.guardados-lugar__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: 12px;
+}
+
+.guardados-lugar__icone--fora { color: var(--cor-texto-suave); background: var(--cor-superficie-suave); }
+.guardados-lugar__nome { display: grid; min-width: 0; }
+.guardados-lugar__nome b { font-size: 15px; font-weight: 650; line-height: 1.3; }
+.guardados-lugar__nome small { font-size: 12.5px; color: var(--cor-texto-suave); }
+.guardados-lugar__corpo { display: grid; gap: 4px; padding: 0 18px 12px; }
+
+/* As linhas da prancha: o nome à esquerda, o valor em mono à direita, com a borda entre elas. */
+.guardados-linhas { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.guardados-linhas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.guardados-linhas li:first-child { border-top: 0; }
+.guardados-linhas span { min-width: 0; color: var(--cor-texto-secundario); }
+.guardados-linhas b { font-size: 13.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+.guardados-linhas .guardados-vazio { font-family: inherit; font-weight: 400; color: var(--cor-texto-suave); }
+.guardados-lugar__espaco { display: grid; gap: 6px; padding: 8px 0 2px; }
+
+.guardados-lugar__legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+}
+
+.guardados-lugar__obra {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.guardados-lugar__obra .icone { width: 14px; height: 14px; }
+
+.guardados-lugar__pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 10px 18px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ---------------------------------------------------------------- o Mover e o esconderijo novo */
+.guardados-conta {
+  display: grid;
+  padding: 12px 16px;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 14px;
+}
+
+.guardados-conta__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.guardados-conta__linha + .guardados-conta__linha { border-top: 1px solid var(--cor-borda); }
+.guardados-conta__linha span { color: var(--cor-texto-secundario); }
+.guardados-conta__linha b { font-weight: 600; white-space: nowrap; }
+
+/* As obras em botões compactos, uma por linha, como na prancha. */
+.guardados-obras .opcoes { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.guardados-obras .opcao__corpo { gap: 2px; padding: 10px 12px; }
+.guardados-obras .opcao__topo { position: absolute; top: 10px; right: 12px; }
+.guardados-obras .opcao { position: relative; }
+.guardados-obras .opcao__titulo { font-size: 13.5px; }
+.guardados-obras .opcao__descricao { font-size: 12px; }
+.guardados-nota { margin: 0; font-size: 12.5px; color: var(--cor-texto-suave); }
+
+@media (min-width: 1600px) {
+  .guardados-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1100px) {
+  .guardados-pagina { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .guardados-alto { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .guardados-grade { grid-template-columns: minmax(0, 1fr); }
+  .guardados-carrego { grid-template-columns: 48px minmax(0, 1fr); }
+  .guardados-carrego__icone { width: 48px; height: 48px; }
+  .guardados-carrego__acoes { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

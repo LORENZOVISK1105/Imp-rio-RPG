@@ -1,0 +1,693 @@
+/* O debate no jogo (docs/08, "O debate no jogo"): a página Debate, a página Anúncios e o telão (templates/jogo/
+   _debate.html), a tela de TV do desenho aprovado, escura nos dois temas, com as cores da paleta da marca. A cor de
+   cada partido chega pelo estado ao vivo, em --cor. */
+
+/* ------------------------------------------------------------------ as páginas */
+.debate {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--espaco-5);
+  align-items: start;
+  margin-top: var(--espaco-5);
+}
+.debate__acoes, .debate__botoes { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }
+.debate__acoes { margin: var(--espaco-4) 0 0; }
+.debate__botoes { margin-top: var(--espaco-3); }
+.debate__nota { margin: var(--espaco-2) 0; color: var(--cor-texto-secundario); font-size: var(--texto-sm); }
+.debate__resposta { margin: 0 0 var(--espaco-2); }
+.debate__onde { display: flex; align-items: center; gap: var(--espaco-2); margin: var(--espaco-4) 0 0; }
+.debate__onde--longe { color: var(--cor-alerta); }
+.debate__pool { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }
+.debate__emissora { display: inline-flex; align-items: center; gap: var(--espaco-2); font-weight: 600; }
+.debate__emissora img { width: 28px; height: 28px; object-fit: contain; }
+.debate__hashtag { min-width: 0; overflow-wrap: anywhere; }
+.debate__blocos { display: grid; gap: var(--espaco-2); margin: var(--espaco-4) 0 0; padding: 0; list-style: none; }
+.debate__blocos b {
+  display: inline-block;
+  min-width: 6.5em;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-marca);
+}
+.debate__convidados { display: grid; gap: var(--espaco-3); margin: 0; padding: 0; list-style: none; }
+.debate__convidado { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--espaco-3); align-items: center; }
+.debate__convidado--fora { opacity: 0.55; }
+.debate__convidado-texto { display: grid; min-width: 0; }
+.debate__convidado-texto b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.debate__convidado-texto small { color: var(--cor-texto-secundario); }
+.debate__espacos {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--espaco-4);
+}
+.debate__oferecimento { margin: 0 0 var(--espaco-3); }
+.debate__previa { display: block; width: 100%; border-radius: var(--raio-3); overflow: hidden; }
+.debate__meus { display: grid; gap: var(--espaco-3); margin: var(--espaco-4) 0 0; padding: 0; list-style: none; }
+.debate__meus li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); }
+.debate__motivo { flex-basis: 100%; color: var(--cor-erro); }
+.debate__lance { margin-top: var(--espaco-4); }
+.debate__arquivo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); margin: var(--espaco-3) 0; }
+.debate__arquivo-nome { color: var(--cor-texto-secundario); overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ o telão
+   A tela de TV do desenho aprovado (18/10/2026): um palco de 1920 x 1080 em px, que o jogo-debate.js encolhe para a
+   largura da moldura (--escala) e, em tela cheia, centraliza na janela (--x e --y). As cores são as da paleta da marca,
+   iguais nos dois temas; a de cada partido chega pelo estado ao vivo, em --cor. */
+.telao {
+  --telao-texto: var(--cor-off-white);
+  --telao-suave: color-mix(in srgb, var(--cor-off-white) 72%, transparent);
+  --telao-apagado: color-mix(in srgb, var(--cor-off-white) 50%, transparent);
+  --telao-linha: color-mix(in srgb, var(--cor-off-white) 14%, transparent);
+  --telao-luz: color-mix(in srgb, var(--cor-verde-principal) 14%, var(--cor-off-white));
+  --telao-vivo: var(--cor-inverso-nao);
+  --telao-fundo:
+    radial-gradient(110% 85% at 50% 30%, var(--cor-verde-profundo) 0%,
+      color-mix(in srgb, var(--cor-verde-profundo) 30%, var(--cor-grafite)) 38%, var(--cor-grafite) 72%,
+      color-mix(in srgb, var(--cor-grafite) 40%, #000) 100%);
+  container: telao / inline-size;
+  position: relative;
+  margin-top: var(--espaco-5);
+  color: var(--telao-texto);
+}
+.telao [hidden] { display: none !important; }
+.telao__tela {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--raio-4);
+  background: var(--telao-fundo);
+  box-shadow: var(--sombra-2);
+}
+.telao__cena {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--telao-fundo);
+  transform-origin: 0 0;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--escala, 0.5));
+  font-family: var(--fonte-texto);
+  line-height: 1.2;
+}
+.telao__luzes span {
+  position: absolute;
+  top: -160px;
+  width: 300px;
+  height: 1500px;
+  transform-origin: 50% 0;
+  filter: blur(30px);
+  mix-blend-mode: screen;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--telao-luz) 20%, transparent),
+    color-mix(in srgb, var(--telao-luz) 6%, transparent) 45%, transparent);
+}
+.telao__luzes span:nth-child(1) { left: 0; rotate: 24deg; opacity: 0.5; }
+.telao__luzes span:nth-child(2) { left: 350px; rotate: 13deg; opacity: 0.7; }
+.telao__luzes span:nth-child(3) { left: 670px; rotate: 4deg; opacity: 0.5; }
+.telao__luzes span:nth-child(4) { left: 950px; rotate: -4deg; opacity: 0.7; }
+.telao__luzes span:nth-child(5) { left: 1270px; rotate: -13deg; opacity: 0.5; }
+.telao__luzes span:nth-child(6) { left: 1620px; rotate: -24deg; opacity: 0.7; }
+.telao__piso {
+  position: absolute;
+  left: 50%;
+  top: 760px;
+  width: 4200px;
+  height: 1300px;
+  margin-left: -2100px;
+  transform-origin: 50% 0;
+  transform: perspective(900px) rotateX(74deg);
+  opacity: 0.7;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--cor-verde-principal) 28%, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, color-mix(in srgb, var(--cor-verde-principal) 28%, transparent) 2px, transparent 2px);
+  background-size: 140px 140px;
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 55%, transparent);
+}
+.telao__vinheta {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+
+/* o alto: ao vivo, o debate, o lugar, o pool e o relógio */
+.telao__topo { position: absolute; left: 64px; right: 64px; top: 44px; display: flex; align-items: center; gap: 22px; }
+.telao__vivo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px 10px 16px;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in srgb, var(--telao-vivo) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--telao-vivo) 45%, transparent);
+  font: 600 20px var(--fonte-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.telao__ponto {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--telao-vivo);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--telao-vivo) 25%, transparent);
+}
+.telao__titulo {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 620px;
+  overflow: hidden;
+  font: 700 30px var(--fonte-titulo);
+  letter-spacing: -0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.telao__separador { flex: none; width: 1px; height: 28px; background: color-mix(in srgb, var(--cor-off-white) 25%, transparent); }
+.telao__rotulo {
+  overflow: hidden;
+  font: 500 18px var(--fonte-mono);
+  letter-spacing: 0.2em;
+  color: var(--telao-suave);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.telao__topo > .telao__rotulo { flex: 1 1 auto; min-width: 0; }
+.telao__rotulo--claro { max-width: 280px; color: var(--telao-texto); }
+.telao__direita { display: flex; flex: none; align-items: center; gap: 22px; margin-left: auto; }
+.telao__logo { width: 52px; height: 52px; object-fit: contain; }
+.telao__relogio { font: 600 26px var(--fonte-mono); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+
+/* o bloco e o tema */
+.telao__bloco { position: absolute; left: 0; right: 0; top: 132px; text-align: center; }
+.telao__bloco-rotulo {
+  margin: 0;
+  font: 600 24px var(--fonte-mono);
+  letter-spacing: 0.24em;
+  color: var(--cor-verde-principal);
+  text-transform: uppercase;
+}
+/* o nome do debate (antes e depois dele) pode ser comprido: quebra em duas linhas, longe das bordas */
+.telao__bloco-titulo {
+  max-width: 1500px;
+  margin: 10px auto 0;
+  font: 700 54px var(--fonte-titulo);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.telao__tema {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 8px 18px;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in srgb, var(--cor-off-white) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--telao-linha);
+  font: 500 22px var(--fonte-texto);
+  color: var(--telao-suave);
+}
+.telao__tema b { color: var(--telao-texto); font-weight: 600; }
+
+/* os púlpitos: até 6 com 250 px; mais que isso, cabem na largura */
+.telao__fila {
+  --largura: min(250px, calc((1792px - 46px * (var(--pulpitos, 5) - 1)) / var(--pulpitos, 5)));
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 46px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.telao__pulpito {
+  --cor-clara: color-mix(in srgb, var(--cor, var(--cor-verde-principal)) 55%, var(--cor-off-white));
+  position: relative;
+  width: var(--largura);
+  text-align: center;
+  transition: transform var(--duracao-3) var(--curva-saida);
+}
+.telao__foto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 250 / 312;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--cor-grafite);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5), inset 0 0 0 1px var(--telao-linha);
+  transition: filter var(--duracao-3) var(--curva-padrao), box-shadow var(--duracao-3) var(--curva-padrao);
+}
+.telao__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.telao__foto::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--cor); }
+.telao__iniciais {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 80px var(--fonte-titulo);
+  color: var(--telao-suave);
+}
+/* o nome passa um pouco da foto, como no desenho, mas nunca chega ao vizinho: o resto vira reticências */
+.telao__nome {
+  display: block;
+  width: calc(100% + 24px);
+  margin: 18px 0 0 -12px;
+  overflow: hidden;
+  font: 700 calc(var(--largura) / 10) var(--fonte-titulo);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.telao__partido {
+  display: block;
+  margin-top: 6px;
+  font: 500 17px var(--fonte-mono);
+  letter-spacing: 0.16em;
+  color: var(--telao-suave);
+  text-transform: uppercase;
+}
+.telao__partido::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+.telao__ausente {
+  display: block;
+  margin-top: 8px;
+  font: 600 15px var(--fonte-mono);
+  letter-spacing: 0.16em;
+  color: var(--cor-inverso-alerta);
+  text-transform: uppercase;
+}
+.telao__pulpito--apagado .telao__foto { filter: brightness(0.42) saturate(0.7); }
+.telao__pulpito--apagado .telao__nome, .telao__pulpito--apagado .telao__partido { opacity: 0.5; }
+.telao__pulpito--vazio .telao__foto { filter: grayscale(1) brightness(0.45); }
+.telao__pulpito--vazio .telao__nome, .telao__pulpito--vazio .telao__partido { opacity: 0.5; }
+.telao__pulpito--fala { z-index: 2; transform: translateY(-26px) scale(1.12); }
+.telao__pulpito--fala .telao__foto { box-shadow: 0 0 0 4px var(--cor-clara), 0 0 70px 6px var(--cor), 0 30px 80px rgb(0 0 0 / 0.5); }
+.telao__pulpito--alvo .telao__foto {
+  filter: none;
+  box-shadow: 0 0 0 3px var(--cor-off-white), 0 0 50px color-mix(in srgb, var(--cor-off-white) 35%, transparent);
+}
+.telao__pulpito--alvo .telao__nome, .telao__pulpito--alvo .telao__partido { opacity: 1; }
+.telao__selo {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor);
+  color: var(--cor-off-white);
+  font: 600 15px var(--fonte-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.telao__cone {
+  position: absolute;
+  top: -480px;
+  left: 50%;
+  width: 520px;
+  height: 900px;
+  margin-left: -260px;
+  filter: blur(16px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.telao__cone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--telao-luz) 55%, transparent),
+    color-mix(in srgb, var(--telao-luz) 12%, transparent) 52%, transparent);
+}
+
+/* a seta de quem pergunta para quem responde */
+.telao__setas {
+  --cor-clara: color-mix(in srgb, var(--cor, var(--cor-verde-principal)) 55%, var(--cor-off-white));
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+  pointer-events: none;
+}
+.telao__seta { fill: none; stroke: var(--cor-clara); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 10px var(--cor)); }
+.telao__ponta { fill: var(--cor-clara); }
+
+/* o intervalo, com o anúncio do espaço */
+.telao__intervalo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 128px;
+  bottom: 120px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 22px;
+  text-align: center;
+}
+.telao__anuncio {
+  display: grid;
+  place-items: center;
+  width: 1180px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--cor-grafite);
+  box-shadow: inset 0 0 0 1px var(--telao-linha), 0 40px 120px rgb(0 0 0 / 0.6);
+}
+.telao__anuncio img, .telao__anuncio video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.telao__anuncio-espera { font: 700 54px var(--fonte-titulo); letter-spacing: -0.035em; }
+.telao__oferecimento { margin: 0; font: 500 26px var(--fonte-texto); color: var(--telao-suave); }
+.telao__oferecimento b { color: var(--telao-texto); font-family: var(--fonte-titulo); letter-spacing: -0.02em; }
+
+/* a tarja de quem fala, com o cronômetro */
+.telao__tarja {
+  position: absolute;
+  left: 50%;
+  top: 826px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 1792px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 22px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--cor-grafite) 82%, transparent);
+  box-shadow: inset 0 0 0 1px var(--telao-linha), 0 20px 60px rgb(0 0 0 / 0.45);
+}
+.telao__tarja-conteudo { display: flex; align-items: center; gap: 22px; min-width: 0; overflow: hidden; }
+.telao__tarja-conteudo > * { flex: none; }
+.telao__tarja-conteudo > .telao__tarja-texto { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.telao__tarja-conteudo > .telao__tarja-texto--passos { flex-shrink: 6; }
+.telao__tarja-logo { width: 44px; height: 44px; object-fit: contain; }
+.telao__tarja-texto { font: 500 26px var(--fonte-texto); color: var(--telao-suave); }
+.telao__tarja-texto b { color: var(--telao-texto); font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: -0.02em; }
+.telao__acao {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--cor, var(--cor-verde-principal));
+  color: var(--cor-off-white);
+  font: 600 18px var(--fonte-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.telao__acao--pool { background: color-mix(in srgb, var(--cor-off-white) 14%, transparent); }
+.telao__cronometro { position: relative; flex: none; display: grid; place-items: center; width: 96px; height: 96px; }
+.telao__cronometro svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.telao__anel-fundo { fill: color-mix(in srgb, var(--cor-grafite) 85%, transparent); stroke: var(--telao-linha); }
+.telao__anel { fill: none; stroke: var(--cor-verde-principal); stroke-linecap: round; }
+.telao__cronometro--fim .telao__anel { stroke: var(--telao-vivo); }
+.telao__tempo { position: relative; display: grid; justify-items: center; line-height: 1; }
+.telao__tempo b { font: 800 28px var(--fonte-titulo); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.telao__tempo small { margin-top: 2px; font: 500 10px var(--fonte-mono); letter-spacing: 0.14em; color: var(--telao-suave); text-transform: uppercase; }
+
+/* a faixa do Blue */
+.telao__blue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 64px;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.65) 40%);
+}
+.telao__hashtag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-blue-passaro);
+  color: var(--cor-off-white);
+  font: 700 22px var(--fonte-texto);
+}
+.telao__passaro { width: 30px; height: 22px; fill: var(--cor-off-white); }
+.telao__passaro .marca-blue__olho { fill: var(--cor-blue-passaro); }
+.telao__posts {
+  display: flex;
+  gap: 18px;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+.telao__post {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  max-width: 900px;
+  overflow: hidden;
+  padding: 10px 18px 10px 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--cor-off-white) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-off-white) 10%, transparent);
+  font: 500 20px var(--fonte-texto);
+  color: var(--telao-texto);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.telao__post-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-off-white) 16%, transparent);
+  font: 700 16px var(--fonte-texto);
+}
+.telao__post-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.telao__post b, .telao__post-arroba { flex: none; }
+.telao__post b { font-weight: 700; }
+.telao__post-arroba { color: var(--telao-apagado); }
+.telao__post-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.telao__post em, .telao-cel__post em { color: color-mix(in srgb, var(--cor-blue-passaro) 70%, var(--cor-off-white)); font-style: normal; }
+
+/* ------------------------------------------------------------------ o telão no celular
+   O desenho próprio do celular: quem fala grande, com o cronômetro; os outros numa fila de retratos; os posts. */
+.telao__celular {
+  display: none;
+  overflow: hidden;
+  padding-bottom: 18px;
+  border-radius: var(--raio-4);
+  background: radial-gradient(120% 60% at 50% 20%, var(--cor-verde-profundo),
+    color-mix(in srgb, var(--cor-grafite) 60%, #000) 70%);
+  font-family: var(--fonte-texto);
+}
+@container telao (max-width: 699px) {
+  .telao:not(.telao--previa) .telao__tela { display: none; }
+  .telao:not(.telao--previa) .telao__celular { display: block; }
+}
+.telao-cel__topo { display: flex; align-items: center; gap: 10px; padding: 18px 18px 10px; }
+.telao-cel__topo .telao__vivo { gap: 8px; padding: 6px 12px 6px 10px; font-size: 13px; }
+.telao-cel__topo .telao__ponto { width: 10px; height: 10px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--telao-vivo) 25%, transparent); }
+.telao-cel__titulo {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font: 700 18px var(--fonte-titulo);
+  letter-spacing: -0.03em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.telao-cel__bloco { padding: 4px 18px 0; }
+.telao-cel__bloco .telao__bloco-rotulo { font-size: 13px; }
+.telao-cel__bloco .telao__bloco-titulo { margin-top: 4px; font-size: 24px; line-height: 1.15; }
+.telao-cel__bloco .telao__tema { margin-top: 10px; padding: 4px 12px; font-size: 13px; }
+.telao-cel__palco {
+  --cor-clara: color-mix(in srgb, var(--cor, var(--cor-verde-principal)) 55%, var(--cor-off-white));
+  position: relative;
+  height: 330px;
+  margin: 18px 18px 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--cor-grafite);
+  box-shadow: 0 0 0 3px var(--cor-clara), 0 0 50px var(--cor, var(--cor-verde-principal));
+}
+.telao-cel__palco--neutro { box-shadow: inset 0 0 0 1px var(--telao-linha); }
+/* no intervalo, o anúncio limpo, no formato dele, e o oferecimento embaixo do cartão */
+.telao-cel__palco--anuncio { height: auto; aspect-ratio: 16 / 9; }
+.telao-cel__palco--anuncio::after { display: none; }
+.telao-cel__oferecimento { margin: 10px 18px 6px; color: var(--telao-suave); font-size: 14px; }
+.telao-cel__oferecimento b { color: var(--telao-texto); font-family: var(--fonte-titulo); }
+.telao-cel__imagem { position: absolute; inset: 0; display: grid; place-items: center; }
+.telao-cel__imagem img, .telao-cel__imagem video { width: 100%; height: 100%; object-fit: cover; }
+.telao-cel__imagem--logo img { width: 45%; height: auto; object-fit: contain; }
+/* sem foto, as iniciais ficam no alto do cartão, longe do nome e da fala, que ficam embaixo */
+.telao-cel__imagem .telao__iniciais { inset: 0 0 auto 0; height: 58%; font-size: 64px; }
+.telao-cel__imagem--anuncio img, .telao-cel__imagem--anuncio video { object-fit: contain; }
+.telao-cel__palco::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgb(0 0 0 / 0.75));
+  pointer-events: none;
+}
+.telao-cel__quem { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; }
+.telao-cel__quem small {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor, var(--cor-verde-principal));
+  font: 600 12px var(--fonte-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.telao-cel__quem b { display: block; margin-top: 8px; font: 700 26px var(--fonte-titulo); letter-spacing: -0.03em; }
+.telao-cel__quem span { font: 500 13px var(--fonte-mono); letter-spacing: 0.14em; color: var(--telao-suave); text-transform: uppercase; }
+.telao-cel__tempo { position: absolute; right: 14px; top: 14px; z-index: 1; width: 86px; height: 86px; }
+.telao-cel__tempo .telao__tempo b { font-size: 24px; }
+.telao-cel__tempo .telao__tempo small { font-size: 9px; }
+.telao-cel__fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  gap: 14px 8px;
+  margin: 0;
+  padding: 16px 18px 0;
+  list-style: none;
+}
+.telao-cel__pessoa {
+  display: grid;
+  justify-items: center;
+  font: 600 11px var(--fonte-mono);
+  letter-spacing: 0.08em;
+  color: var(--telao-suave);
+  text-align: center;
+  text-transform: uppercase;
+}
+.telao-cel__retrato {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cor-grafite);
+  box-shadow: 0 0 0 2px var(--cor);
+  font: 700 18px var(--fonte-titulo);
+}
+.telao-cel__retrato img { width: 100%; height: 100%; object-fit: cover; }
+.telao-cel__pessoa--apagada .telao-cel__retrato { filter: brightness(0.6); }
+.telao-cel__pessoa--vazia .telao-cel__retrato { filter: grayscale(1) brightness(0.5); }
+.telao-cel__pessoa--alvo .telao-cel__retrato { filter: none; box-shadow: 0 0 0 3px var(--cor-off-white); }
+.telao-cel__blue { display: grid; gap: 8px; margin: 18px 18px 0; }
+.telao-cel__blue .telao__hashtag { justify-self: start; gap: 8px; padding: 6px 12px; font-size: 14px; }
+.telao-cel__blue .telao__passaro { width: 22px; height: 16px; }
+.telao-cel__posts { display: grid; gap: 8px; }
+.telao-cel__post {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 2px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--cor-off-white) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-off-white) 10%, transparent);
+  color: var(--telao-texto);
+  font-size: 13px;
+  text-decoration: none;
+}
+.telao-cel__post .telao__post-avatar { grid-row: span 2; align-self: start; width: 30px; height: 30px; font-size: 12px; }
+.telao-cel__linha1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.telao-cel__linha1 span { color: var(--telao-apagado); }
+.telao-cel__linha2 { grid-column: 2; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ a página em tela cheia */
+.corpo-telao { background: var(--cor-grafite); }
+.conteudo--telao { padding: 0; }
+.telao--cheio { margin: 0; }
+.telao--cheio .telao__tela { aspect-ratio: auto; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+.telao--cheio .telao__celular { min-height: 100vh; min-height: 100dvh; padding-bottom: 96px; border-radius: 0; }
+.telao__voltar {
+  position: fixed;
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background: color-mix(in srgb, var(--cor-grafite) 85%, transparent);
+  color: var(--cor-off-white);
+  font-size: var(--texto-xs);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--duracao-3) var(--curva-padrao);
+}
+/* O "Sair" aparece com o mouse e some parado, para não entrar na transmissão; no celular, fica no canto. */
+.corpo-telao--mexendo .telao__voltar { opacity: 0.6; }
+.telao__voltar:hover, .telao__voltar:focus-visible { opacity: 1; }
+.telao-ouvir { display: none; }
+@media (max-width: 699px) {
+  .telao__voltar { opacity: 0.6; }
+  .telao--cheio .telao-cel__topo { padding-right: 96px; }
+  .telao-ouvir {
+    position: fixed;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-verde-principal);
+    color: var(--cor-grafite);
+    font: 700 16px var(--fonte-texto);
+    text-decoration: none;
+  }
+}
+.telao__sem-script { margin: 0; padding: var(--espaco-5); color: var(--cor-texto-secundario); }
+
+/* o botão da música: o ícone do som tocando ou parado */
+.telao-som[aria-pressed="true"] .telao-som__mudo, .telao-som[aria-pressed="false"] .telao-som__ligado { display: none; }
+.telao-som[hidden] { display: none; }
+.telao-som--cheio {
+  right: calc(var(--espaco-3) + 84px);
+  border: 0;
+  background: var(--cor-verde-profundo);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-off-white) 25%, transparent);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--texto-xs);
+}
+.telao-som--cheio[aria-pressed="false"] { opacity: 1; }
+@media (max-width: 699px) {
+  .telao-som--cheio { top: auto; bottom: 18px; right: 18px; justify-content: center; width: 52px; height: 52px; padding: 0; }
+  .telao-som--cheio .telao-som__texto { display: none; }
+  .telao-som--cheio:not([hidden]) ~ .telao-ouvir { right: 84px; }
+}

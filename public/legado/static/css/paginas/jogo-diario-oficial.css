@@ -1,0 +1,537 @@
+/* Diário Oficial (templates/jogo/diario_oficial.html e o protótipo, templates/prototipo/diario-oficial.html): a
+   folha de papel com os atos do dia, as seções, a busca e as últimas edições. O papel continua claro no tema escuro
+   (docs/17). */
+
+/* Cor de cada tipo de ato: a faixa do ato e a bolinha do índice. */
+.diario__ato,
+.diario__indice-item {
+  --cor-do-ato: var(--cor-borda-forte);
+}
+
+.diario__ato--lei,
+.diario__indice-item--lei { --cor-do-ato: var(--cor-voto-sim); }
+.diario__ato--veto,
+.diario__indice-item--veto { --cor-do-ato: var(--cor-voto-nao); }
+.diario__ato--decreto,
+.diario__indice-item--decreto { --cor-do-ato: var(--cor-da-paleta-6); }
+.diario__ato--mp,
+.diario__indice-item--mp { --cor-do-ato: var(--cor-voto-abstencao); }
+.diario__ato--nomeacao,
+.diario__indice-item--nomeacao { --cor-do-ato: var(--cor-da-paleta-7); }
+.diario__ato--tse,
+.diario__indice-item--tse { --cor-do-ato: var(--cor-da-paleta-5); }
+
+/* As seções do jogo (servicos/diario_oficial.py, SECOES). */
+.diario__ato--leis { --cor-do-ato: var(--cor-voto-sim); }
+.diario__ato--vetos { --cor-do-ato: var(--cor-voto-nao); }
+.diario__ato--decretos { --cor-do-ato: var(--cor-da-paleta-6); }
+.diario__ato--mps { --cor-do-ato: var(--cor-voto-abstencao); }
+.diario__ato--pessoal { --cor-do-ato: var(--cor-da-paleta-7); }
+.diario__ato--orcamento { --cor-do-ato: var(--cor-da-paleta-3); }
+.diario__ato--congresso { --cor-do-ato: var(--cor-da-paleta-1); }
+
+/* ================================================================ filtro e busca */
+.diario__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.diario__abas {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.diario__abas .mono {
+  margin-left: 4px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.diario__busca {
+  flex: 1;
+  max-width: 380px;
+  min-width: 240px;
+}
+
+.diario__busca .campo__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ================================================================ a folha */
+.diario__folha {
+  --cor-texto: var(--cor-grafite);
+  --cor-texto-secundario: color-mix(in srgb, var(--cor-grafite) 78%, var(--cor-papel));
+  --cor-texto-suave: color-mix(in srgb, var(--cor-grafite) 62%, var(--cor-papel));
+  --cor-borda: color-mix(in srgb, var(--cor-grafite) 16%, var(--cor-papel));
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-self: start;
+  gap: var(--espaco-5);
+  min-width: 0;
+  padding: var(--espaco-6);
+  color: var(--cor-texto);
+  background:
+    linear-gradient(90deg, transparent calc(var(--espaco-6) - 14px), color-mix(in srgb, var(--cor-voto-nao) 18%, transparent) calc(var(--espaco-6) - 14px) calc(var(--espaco-6) - 13px), transparent calc(var(--espaco-6) - 13px)),
+    var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--cor-grafite) 6%, transparent),
+    6px 6px 0 -1px var(--cor-papel),
+    6px 6px 0 0 var(--cor-borda),
+    var(--sombra-2);
+}
+
+.diario__cabeca {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-3);
+  text-align: center;
+  border-bottom: 3px double var(--cor-texto);
+}
+
+.diario__sobre,
+.diario__linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.diario__titulo {
+  margin: 0;
+  padding-block: var(--espaco-2);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-block: 1px solid var(--cor-texto);
+}
+
+.diario__vazio {
+  margin: 0;
+  padding: var(--espaco-6) 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.diario__vazio[hidden],
+.diario__secao[hidden],
+.diario__ato[hidden] {
+  display: none;
+}
+
+.diario__secao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+.diario__secao-titulo {
+  margin: 0;
+  padding: 6px var(--espaco-3);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-papel);
+  background: var(--cor-grafite);
+}
+
+.diario__colunas {
+  columns: 2;
+  column-gap: var(--espaco-6);
+  column-rule: 1px solid var(--cor-borda);
+}
+
+.diario__ato {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-5);
+  padding-left: var(--espaco-3);
+  border-left: 3px solid var(--cor-do-ato);
+  break-inside: avoid;
+  animation: diario-entrar var(--duracao-3) var(--curva-saida);
+}
+
+@keyframes diario-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.diario__ato p {
+  margin: 0;
+}
+
+.diario__ato-tipo {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.diario__ato-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.diario__ementa {
+  padding-left: 15%;
+  font-size: var(--texto-sm);
+  font-style: italic;
+  hyphens: auto;
+  color: var(--cor-texto-secundario);
+}
+
+.diario__artigo {
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+  text-indent: var(--espaco-5);
+}
+
+.diario__anexo {
+  width: 100%;
+  font-size: var(--texto-xs);
+  border-collapse: collapse;
+}
+
+.diario__anexo caption {
+  padding-bottom: 4px;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.diario__anexo th,
+.diario__anexo td {
+  padding: 5px 6px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--cor-borda);
+}
+
+.diario__anexo thead th {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  background: color-mix(in srgb, var(--cor-grafite) 4%, transparent);
+}
+
+.diario__anexo tbody th {
+  font-weight: 600;
+}
+
+.diario__anexo td {
+  white-space: nowrap;
+}
+
+/* As leis e as MPs têm o anexo longo: uma coluna só, como o ato sozinho na seção. Os decretos e os vetos, curtos,
+   ficam em duas. O valor quebra a linha em vez de passar da coluna. */
+.diario__colunas--leis,
+.diario__colunas--mps,
+.diario__colunas--um {
+  columns: 1;
+}
+
+.diario__folha .diario__anexo td {
+  white-space: normal;
+}
+
+.diario__origem {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.diario__assinaturas {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  padding-top: var(--espaco-2);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-align: right;
+}
+
+.diario__assinaturas span {
+  padding-top: 2px;
+  border-top: 1px solid var(--cor-texto-suave);
+}
+
+.diario__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-3);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+  border-top: 3px double var(--cor-texto);
+}
+
+/* O carimbo, levemente torto, como se fosse batido na folha. */
+.diario__carimbo {
+  padding: 4px 12px;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cor-voto-sim);
+  border: 2px solid currentColor;
+  border-radius: var(--raio-1);
+  opacity: 0.75;
+  transform: rotate(-6deg);
+}
+
+:root[data-tema="escuro"] .diario__carimbo {
+  color: var(--cor-verde-profundo);
+}
+
+.diario__grade {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
+}
+
+/* ================================================================ lateral */
+.diario__indice-cor {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--cor-do-ato);
+  border-radius: 3px;
+}
+
+.diario__edicao {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--cor-grafite);
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-1);
+}
+
+/* ================================================================ o jogo */
+/* Os links da folha ficam na cor do texto, sublinhados ao passar. */
+.diario__folha a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.diario__folha a:hover,
+.diario__folha a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* As seções em linhas: as posses e as saídas, o orçamento, a tramitação e o TSE. */
+.diario__itens {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diario__item {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--espaco-3);
+  border-left: 3px solid var(--cor-do-ato);
+  animation: diario-entrar var(--duracao-3) var(--curva-saida);
+}
+
+.diario__item p {
+  margin: 0;
+}
+
+.diario__item-titulo {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* O dispositivo vetado na lei: fica fora, com o valor riscado. */
+.diario__vetado td,
+.diario__vetado th {
+  color: var(--cor-texto-suave);
+}
+
+.diario__vetado-marca {
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-voto-nao);
+}
+
+/* O texto da lei e da MP, fechado: a sanfona do sistema, menor, na cor do papel. */
+.diario__texto .sanfona__pergunta {
+  padding: var(--espaco-2) 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.diario__texto .sanfona__sinal {
+  width: 22px;
+  height: 22px;
+  border-color: var(--cor-borda);
+}
+
+.diario__texto .sanfona__sinal::before,
+.diario__texto .sanfona__sinal::after {
+  width: 9px;
+  margin-left: -4.5px;
+}
+
+.diario__texto .sanfona__resposta {
+  max-width: none;
+  padding: 0 0 var(--espaco-3);
+  color: var(--cor-texto);
+}
+
+.diario__vizinha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.diario__vizinha .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.diario__cabeca--busca {
+  text-align: left;
+}
+
+.diario__titulo-da-busca {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* A busca, na lateral: o campo e o botão lado a lado. */
+.pilha .diario__busca {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--espaco-2);
+  max-width: none;
+  min-width: 0;
+}
+
+.diario__busca .campo__entrada::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.diario__buscar.botao {
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+}
+
+a.diario__edicao {
+  text-decoration: none;
+}
+
+a.diario__edicao:hover,
+a.diario__edicao:focus-visible {
+  border-color: var(--cor-grafite);
+}
+
+/* ================================================================ cortes */
+@media (max-width: 1280px) {
+  .diario__colunas {
+    columns: 1;
+  }
+}
+
+@media (max-width: 1100px) {
+  .diario__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .diario__barra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diario__busca {
+    max-width: none;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .diario__folha {
+    padding: var(--espaco-5) var(--espaco-4);
+    background: var(--cor-papel);
+  }
+
+  .diario__busca {
+    max-width: none;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .diario__ementa {
+    padding-left: 8%;
+  }
+
+  .diario__anexo td {
+    white-space: normal;
+  }
+
+  .diario__sobre,
+  .diario__linha {
+    justify-content: center;
+  }
+}

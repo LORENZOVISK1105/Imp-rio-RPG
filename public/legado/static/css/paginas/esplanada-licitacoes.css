@@ -1,0 +1,45 @@
+/* As licitações na Esplanada (a E10): o que as Licitações do Governo, o módulo LIC da pasta e a página do edital pedem a
+   mais que o esplanada.css. Dentro da Esplanada, as cores são as variáveis --es-*; no pop-up de abrir o edital, que fica
+   fora dela, as do sistema (--cor-*), nos dois temas. */
+
+/* O avanço da obra contra o esperado: a barra e a marca do que já devia estar feito. */
+.es-avanco { position: relative; display: block; height: 8px; margin-bottom: 4px; background: var(--es-trilho); border-radius: 4px; }
+.es-avanco__cheio { position: absolute; inset: 0 auto 0 0; width: var(--largura, 0%); background: var(--es-ok); border-radius: 4px; }
+.es-avanco__cheio--alerta { background: var(--es-alerta); }
+.es-avanco__cheio--erro { background: var(--es-erro); }
+.es-avanco__esperado { position: absolute; top: -3px; bottom: -3px; left: var(--esquerda, 0%); width: 2px; background: var(--es-tinta); }
+
+/* O edital revogado ou sem efeito, apagado na lista. */
+.es-tabela tr.es-apagado td, .es-tabela tr.es-apagado td b { color: var(--es-texto-3); }
+
+/* Os órgãos de quem conduz: a verba de cada um. */
+.es-orgaos-lic td .es-botao { white-space: nowrap; }
+
+/* O papel do edital: as linhas do que ele pede. */
+.es-linhas { display: grid; margin: 0; }
+.es-linhas > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 14px; font-size: 13px; border-bottom: 1px solid var(--es-linha-2); }
+.es-linhas > div:last-child { border-bottom: 0; }
+.es-linhas dt { color: var(--es-texto-2); }
+.es-linhas dd { margin: 0; font-weight: 600; text-align: right; }
+.es-edital__objeto { padding: 12px 14px 4px; }
+.es-edital__objeto b { display: block; font-size: 15px; }
+.es-edital__objeto small { color: var(--es-texto-3); }
+
+/* A homologação: a vencedora e o botão, embaixo da classificação. */
+.es-homologar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 12px 14px; border-top: 1px solid var(--es-linha-2); }
+.es-homologar .campo { flex: 1 1 260px; margin: 0; }
+
+/* O valor estimado no pop-up de abrir o edital, com o livre do órgão. */
+.es-estimativa { display: grid; gap: 6px; margin: 4px 0 0; padding: 12px 14px; background: var(--cor-superficie-suave); border: 1px solid var(--cor-borda); border-radius: 12px; }
+.es-estimativa > div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.es-estimativa dt { color: var(--cor-texto-secundario); }
+.es-estimativa dd { margin: 0; font-family: var(--fonte-mono); font-weight: 600; }
+.es-estimativa dd.es-estimativa__acima { color: var(--cor-erro); }
+
+/* A vencedora: a seleção do sistema no tamanho dos controles da Esplanada. */
+.es-homologar .campo__rotulo { font-size: 12px; font-weight: 600; color: var(--es-texto-2); }
+.es-homologar .selecao__gatilho { min-height: 36px; padding: 6px 11px; font-size: 13.5px; font-weight: 500; color: var(--es-texto); background: var(--es-painel); border-color: var(--es-linha); border-radius: 8px; box-shadow: none; }
+
+/* O contrato na página do edital: o texto e o avanço, com a folga do quadro. */
+.es-contrato { gap: 10px; }
+.es-contrato .es-avanco { margin: 2px 0 6px; }

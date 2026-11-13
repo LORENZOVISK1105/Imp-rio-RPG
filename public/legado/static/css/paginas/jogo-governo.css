@@ -1,0 +1,1180 @@
+/* Governo: a tela do jogo (templates/jogo/governo.html) e o desenho no protótipo (templates/prototipo/governo.html):
+   chapa, aprovação, coalizão, ministérios, MPs, vetos, decretos, estatais, emendas e Selic. O convite, os ministros
+   com o retrato e os formulários são só do jogo. Peças comuns em jogo.css. */
+
+/* ================================================================ chapa e aprovação */
+.governo__chapa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.governo__titular {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-4);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--cor-do-partido) 12%, transparent), transparent 65%),
+    var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.governo__titular-texto {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+a.governo__titular {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--duracao-2), box-shadow var(--duracao-2);
+}
+
+a.governo__titular:hover {
+  border-color: var(--cor-borda-forte);
+  box-shadow: var(--sombra-1);
+}
+
+.governo__titular--vago {
+  background: var(--cor-superficie);
+  border-style: dashed;
+}
+
+.governo__titular-texto b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.governo__aprovacao {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-2);
+}
+
+.governo__aprovacao-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.governo__aprovacao-topo p {
+  margin: 0;
+}
+
+.governo__aprovacao-numero {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  font-size: var(--titulo-sm);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.governo__aprovacao-numero small {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--cor-texto-suave);
+}
+
+.governo__aprovacao-numero--menor {
+  font-size: var(--texto-xl);
+  color: var(--cor-voto-nao);
+}
+
+.governo__motivo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__motivo .icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  color: var(--cor-erro);
+}
+
+.governo__segmentos {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-4) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.governo__segmento {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 3rem 3rem;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.governo__segmento-valor {
+  font-weight: 600;
+  text-align: right;
+}
+
+.governo__variacao {
+  font-size: var(--texto-xs);
+  text-align: right;
+}
+
+.governo__variacao--alta { color: var(--cor-sucesso); }
+.governo__variacao--baixa { color: var(--cor-erro); }
+
+/* ================================================================ coalizão */
+.governo__hemiciclo {
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.governo__hemiciclo .hemiciclo__cadeira {
+  transition:
+    fill var(--duracao-3) var(--curva-padrao),
+    opacity var(--duracao-5) var(--curva-padrao),
+    transform var(--duracao-4) var(--curva-mola);
+}
+
+.governo__hemiciclo--pronto .governo__cadeira--oposicao {
+  opacity: 0.16;
+}
+
+.governo__base {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.governo__base li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__casa {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.governo__casa-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.governo__casa-conta {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.governo__casa-conta b {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.governo__casa-barra {
+  display: block;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+
+.governo__casa-fundo {
+  fill: var(--cor-realce);
+}
+
+.governo__casa-parte {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-superficie);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.governo__casa-linha {
+  stroke: var(--cor-texto);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.governo__casa-linha--pec {
+  stroke: var(--cor-texto-suave);
+  stroke-dasharray: 3 2;
+}
+
+.governo__casa-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-4);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__casa-legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.governo__traco {
+  width: 2px;
+  height: 12px;
+  background: var(--cor-texto);
+}
+
+.governo__traco--pec {
+  background: repeating-linear-gradient(var(--cor-texto-suave) 0 3px, transparent 3px 5px);
+}
+
+.governo__folga {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.governo__folga--sim { color: var(--cor-sucesso); }
+.governo__folga--nao { color: var(--cor-erro); }
+
+.governo__lideres {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ ministérios */
+/* No celular, as pastas viram carrossel que encosta na borda do cartão. */
+.governo__carrossel {
+  --margem-lateral: var(--espaco-4);
+}
+
+.governo__pastas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.governo__pasta {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  transition: border-color var(--duracao-2), box-shadow var(--duracao-2), transform var(--duracao-3) var(--curva-saida);
+}
+
+.governo__pasta:hover {
+  border-color: var(--cor-borda-forte);
+  box-shadow: var(--sombra-1);
+  transform: translateY(-2px);
+}
+
+/* A pasta vaga: só o contorno tracejado e a etiqueta "Vaga", sem pintar o cartão (docs/17, "Menos texto na tela"). */
+.governo__pasta--vaga {
+  background: transparent;
+  border: 1px dashed var(--cor-borda-forte);
+}
+
+.governo__vaga {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+/* As pastas direto na página, fora de um cartão (os ministérios e as secretarias): cada pasta é um cartão. */
+.governo__pastas--na-pagina .governo__pasta {
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.governo__pastas--na-pagina .governo__pasta--vaga {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* O nome longo ("Desenvolvimento Social") empurra a etiqueta para a linha de baixo, em vez de para fora do cartão. */
+.governo__pasta-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: 24px;
+}
+
+.governo__pasta-topo .etiqueta {
+  flex: none;
+}
+
+.governo__pasta-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+/* a estatal (17/10/2026): o nome leva à página dela no Mercado */
+.governo__pasta-nome a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.governo__pasta-nome a:hover { text-decoration: underline; }
+
+.governo__pasta-areas {
+  margin: -6px 0 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.02em;
+  color: var(--cor-texto-suave);
+}
+
+.governo__cadeira-vazia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.governo__cadeira-vazia .pessoa__texto b,
+.governo__cadeira-vazia .pessoa__texto small {
+  white-space: normal;
+}
+
+.governo__cadeira-vazia-marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--cor-erro);
+  border: 2px dashed color-mix(in srgb, var(--cor-erro) 70%, transparent);
+  border-radius: 50%;
+}
+
+.governo__cadeira-vazia-marca .icone {
+  width: 15px;
+  height: 15px;
+}
+
+.governo__cadeira-vazia b {
+  color: var(--cor-erro);
+}
+
+.governo__pasta-medida {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.governo__pasta-valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.governo__pasta-valor--baixa {
+  color: var(--cor-erro);
+}
+
+.governo__pasta-orcamento {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-top: var(--espaco-2);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ Orçamento */
+.governo__orcamento-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.governo__orcamento-total {
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+/* O detalhe do valor, embaixo dele: a regra fiscal do teto e o total das emendas parlamentares. */
+.governo__orcamento dd small {
+  display: block;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ MPs e vetos */
+.governo__mps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.governo__mp {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.governo__mp:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.governo__mp:last-child {
+  padding-bottom: 0;
+}
+
+.governo__mp-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.governo__sigla {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-marca);
+}
+
+.governo__mp-ementa {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.governo__mp--rejeitada .governo__mp-ementa {
+  color: var(--cor-texto-suave);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--cor-erro) 70%, transparent);
+}
+
+.governo__vigencia {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.governo__vigencia-dia {
+  height: 6px;
+  background: var(--cor-realce);
+  border-radius: var(--raio-pilula);
+}
+
+.governo__vigencia-dia--passou {
+  background: var(--cor-alerta);
+}
+
+.governo__mp--trancando .governo__vigencia-dia--passou {
+  background: var(--cor-erro);
+}
+
+.governo__vigencia-dia--hoje {
+  animation: pulsar 2s var(--curva-padrao) infinite;
+}
+
+/* Na lista das MPs (a página dos atos): a vigência embaixo da ementa, curta, e em vermelho quando já tranca a pauta. */
+.linhas__principal .governo__vigencia {
+  max-width: 240px;
+  margin-top: var(--espaco-1);
+}
+
+.governo__vigencia--trancando .governo__vigencia-dia--passou {
+  background: var(--cor-erro);
+}
+
+.governo__mp-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__caduca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.governo__caduca .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.governo__mp-nota {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-erro-suave);
+  border-left: 2px solid var(--cor-erro);
+  border-radius: 0 var(--raio-1) var(--raio-1) 0;
+}
+
+.governo__veto {
+  align-items: flex-start;
+}
+
+.governo__regra {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-2);
+}
+
+.governo__de-para {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--espaco-2);
+  padding: 1px 8px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-pilula);
+  white-space: nowrap;
+}
+
+.governo__de-para .icone {
+  width: 12px;
+  height: 12px;
+}
+
+/* ================================================================ estatais */
+.governo__tabela {
+  background: transparent;
+}
+
+.governo__tabela .tabela td {
+  vertical-align: middle;
+}
+
+.governo__tabela .pessoa__texto b,
+.governo__tabela .pessoa__texto small {
+  white-space: normal;
+}
+
+.governo__bolsa {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-info);
+  border: 1px solid color-mix(in srgb, var(--cor-info) 35%, transparent);
+  border-radius: var(--raio-1);
+  vertical-align: 2px;
+}
+
+.governo__resultado {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.governo__resultado--alta { color: var(--cor-sucesso); }
+.governo__resultado--baixa { color: var(--cor-erro); }
+
+/* ================================================================ emendas */
+.governo__emendas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--espaco-5);
+  align-items: center;
+}
+
+.governo__emendas-numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.governo__emendas-numeros p {
+  margin: 0;
+}
+
+.governo__emendas-valor {
+  display: grid;
+  margin-top: 4px;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.governo__emendas-valor small {
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.governo__emendas-barras {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.governo__emendas-linha {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.governo__emendas-linha .mono {
+  font-weight: 600;
+  text-align: right;
+}
+
+.governo__liberacoes {
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.governo__liberado {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+/* O nome de cada bancada na lista das emendas, com o liberado e o apoio ao lado. */
+.governo__subtitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: var(--espaco-4) 0 var(--espaco-2);
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.governo__subtitulo:first-child {
+  margin-top: 0;
+}
+
+.governo__subtitulo small {
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.governo__suas {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-ouro-suave);
+  border-radius: var(--raio-2);
+}
+
+.governo__suas .icone {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--cor-ouro);
+}
+
+/* ================================================================ Selic e poderes */
+.governo__selic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.governo__selic-valor {
+  margin: 0;
+  font-size: var(--titulo-md);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.governo__selic .etiqueta .icone {
+  width: 12px;
+  height: 12px;
+}
+
+.governo__poderes {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.governo__poderes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+
+.governo__poderes .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--cor-marca);
+}
+
+/* ================================================================ o jogo: o convite, os ministros e os formulários */
+.governo__convite {
+  margin-bottom: var(--espaco-5);
+}
+
+.governo__convite-texto,
+.governo__nota,
+.governo__depois {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+/* A denúncia por crime de responsabilidade, embaixo da chapa (templates/jogo/_impeachment.html). */
+.governo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+}
+
+/* A demissão de quem está no governo: a linha e o botão, lado a lado. */
+.governo__sair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.governo__depois a {
+  color: inherit;
+}
+
+.governo__avisos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.governo__avisos li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.governo__avisos .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--cor-alerta);
+}
+
+.governo__convite-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.governo__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--espaco-4);
+}
+
+/* O nome da opção é longo ("Beatriz Lima · Deputado federal · SP, que fica em licença"): sem a contenção, a largura
+   mínima do botão seria o texto inteiro, e a tela rolaria para o lado no celular. Com ela, o texto termina em "…". */
+.governo__campos .selecao__gatilho {
+  contain: inline-size;
+}
+
+.governo__convites {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.governo__ministro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.governo__ministro:hover b {
+  text-decoration: underline;
+}
+
+.governo__ministro-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.governo__ministro-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.governo__ministro-texto small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__exonerar {
+  justify-self: start;
+}
+
+/* Os decretos e a Selic: o cartão tem um id para o link voltar a ele depois de assinar. */
+/* "IPI: 10% → 12%": o ícone no meio do texto, numa linha só (o reset põe todo svg em bloco). */
+.governo__mudanca {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.governo__mudanca .icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--cor-texto-suave);
+}
+
+.governo__selic-valor small {
+  margin-left: var(--espaco-2);
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--cor-texto-suave);
+}
+
+.governo__ancora {
+  scroll-margin-top: var(--espaco-8);
+}
+
+/* Para onde vai o dinheiro (governo_orcamento.html): cada linha com o nome, a barra contra a maior e o valor. */
+.governo__destinos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.governo__destino {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.governo__destino-valor {
+  display: grid;
+  justify-items: end;
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.governo__destino-valor small {
+  color: var(--cor-texto-suave);
+}
+
+/* A linha sem barra (a das emendas, que vale por parlamentar): o valor ocupa o lugar da barra. */
+.governo__destino--sem-barra .governo__destino-valor {
+  grid-column: 2 / -1;
+}
+
+/* Na tela estreita, a barra desce para baixo do nome e do valor, de ponta a ponta. */
+@media (max-width: 600px) {
+  .governo__destino {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+
+  .governo__destino .barra {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+.governo__ato-lado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+/* A lista do que o ato faz, no pop-up de assinar. */
+.governo__lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-left: var(--espaco-5);
+  color: var(--cor-texto-secundario);
+}
+
+/* A justificativa do ato, no histórico: fecha por padrão, e abre com o texto inteiro. O sinal fica pequeno, ao lado
+   da palavra, e não no canto, como na sanfona das perguntas. */
+.governo__detalhe {
+  margin-top: var(--espaco-1);
+  border: 0;
+}
+
+.governo__detalhe .sanfona__pergunta {
+  justify-content: flex-start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-1) 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__detalhe .sanfona__sinal {
+  width: 18px;
+  height: 18px;
+}
+
+.governo__detalhe .sanfona__sinal::before,
+.governo__detalhe .sanfona__sinal::after {
+  width: 8px;
+  margin-left: -4px;
+}
+
+.governo__detalhe .sanfona__resposta {
+  padding: var(--espaco-2) 0 0;
+}
+
+.governo__para-decretar {
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.governo__justificativa {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border-left: 3px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  white-space: pre-line;
+}
+
+.cartao-jogo--escuro .governo__depois {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ larguras */
+@media (max-width: 1100px) {
+  .governo__emendas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .governo__chapa,
+  .governo__pastas,
+  .governo__base,
+  .governo__campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Os nomes das linhas do orçamento são longos: no celular, o nome e o valor dividem a largura. */
+  .governo__orcamento {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .governo__segmento {
+    grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem;
+  }
+
+  .governo__segmento .barra {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .governo__emendas-linha {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem;
+  }
+
+  .governo__de-para {
+    margin-left: 0;
+  }
+
+  .governo__folga {
+    margin-left: 0;
+  }
+}
+
+/* O banco que espera o Banco Central: negar e autorizar lado a lado (docs/11, "O mercado no jogo"). */
+.governo__decisao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* O decreto e a portaria como documento (docs/05, "Os decretos no jogo"): a lista dos documentos, com o que cada um
+muda, e a página de assinar, com o valor novo de cada dispositivo ao lado do nome. */
+.linhas.governo__documentos > li {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espaco-2);
+}
+
+.governo__documentos .linhas__principal {
+  gap: 2px;
+}
+
+.governo__documentos .governo__mudanca {
+  font-size: var(--texto-sm);
+}
+
+.governo__documentos .governo__ato-lado {
+  justify-content: flex-start;
+}
+
+.governo__mudanca--sozinha {
+  font-weight: 620;
+}
+
+.governo__novo-ato {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.governo__grupos-do-ato .sanfona__pergunta {
+  gap: var(--espaco-2);
+}
+
+.governo__grupos-do-ato .sanfona__resposta {
+  max-width: none;
+  padding-right: 0;
+}
+
+.governo__quantos {
+  margin-right: auto;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.linhas > .governo__dispositivo-do-ato {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  align-items: start;
+  gap: var(--espaco-2) var(--espaco-4);
+  scroll-margin-top: var(--espaco-8);
+}
+
+.linhas > .governo__dispositivo-do-ato--escolhido {
+  padding: var(--espaco-3);
+  background: color-mix(in srgb, var(--cor-marca) 8%, transparent);
+  border-radius: var(--raio-2);
+  box-shadow: inset 3px 0 0 var(--cor-marca);
+}
+
+.governo__valor-novo {
+  min-width: 0;
+}
+
+/* A busca nos dispositivos e a contagem dos que têm o valor novo (js/paginas/jogo-atos.js). */
+.governo__busca-do-ato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-bottom: var(--espaco-3);
+}
+
+.governo__busca-do-ato .campo {
+  flex: 1 1 18rem;
+}
+
+.governo__contagem {
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.governo__contagem--passou {
+  color: var(--cor-erro);
+}
+
+.governo__dispositivo-do-ato[hidden],
+.governo__grupos-do-ato .sanfona__item[hidden] {
+  display: none;
+}
+
+.governo__valor-novo .governo__nota {
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .linhas > .governo__dispositivo-do-ato {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .governo__valor-novo .governo__nota {
+    text-align: left;
+  }
+}

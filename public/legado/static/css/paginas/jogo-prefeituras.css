@@ -1,0 +1,229 @@
+/* As prefeituras (templates/jogo/estado_prefeituras.html e prefeitura*.html; docs/17, "O mapa dos Estados e as
+   prefeituras"): a lista das cidades de um estado, a troca rápida entre as cidades no alto, o número em alerta na
+   economia da cidade e, desde a P8a, as transferências às cidades e a página Licitações. O resto vem de
+   jogo-governo.css e jogo-estados.css. */
+
+/* ================================================================ a lista das cidades do estado */
+.prefeituras__lista {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada cidade numa linha que leva à página dela: o marcador, o nome e quem governa, a aprovação. O filete à esquerda é
+   a cor do partido de quem governa (cinza no governo provisório). */
+.prefeituras__cidade {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+  color: inherit;
+  text-decoration: none;
+  border-left: 4px solid var(--cor-do-partido);
+  transition: box-shadow var(--duracao-2), transform var(--duracao-3) var(--curva-saida);
+}
+
+.prefeituras__cidade:hover {
+  box-shadow: var(--sombra-2);
+  transform: translateX(2px);
+}
+
+.prefeituras__cidade:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.prefeituras__marca {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--cor-marca-forte);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-2);
+}
+
+.prefeituras__marca .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.prefeituras__nome {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prefeituras__nome b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.prefeituras__nome small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.prefeituras__numeros {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.prefeituras__aprovacao {
+  display: grid;
+  justify-items: end;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.prefeituras__aprovacao small {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.prefeituras__seta {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ a troca rápida de cidade, no alto */
+.prefeituras__troca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-1);
+  max-width: 560px;
+  padding: 4px;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.prefeituras__troca-cidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-2), color var(--duracao-2);
+}
+
+.prefeituras__troca-cidade .mono {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.prefeituras__troca-cidade:hover {
+  color: var(--cor-texto);
+}
+
+.prefeituras__troca-cidade[aria-current="page"] {
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--cor-borda);
+}
+
+.prefeituras__troca-cidade:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+/* ================================================================ o número em alerta na economia da cidade */
+.prefeituras__alerta {
+  color: var(--cor-erro);
+}
+
+.prefeituras__alerta .icone {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+/* ================================================================ o dinheiro da cidade (a P8a) */
+/* As transferências do governador às cidades, embaixo da lista do estado; a âncora do redirecionamento da liberação.
+   O espaço entre os blocos é o da tela. */
+.prefeituras__transferencias {
+  scroll-margin-top: var(--espaco-8);
+}
+
+/* Os botões de abrir o edital de quem conduz, no alto da página Licitações da cidade. */
+.prefeituras__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* O edital revogado ou sem efeito, apagado na tabela, e a secretaria embaixo do número. */
+.prefeituras__apagado {
+  opacity: 0.6;
+}
+
+.prefeituras__detalhe {
+  display: block;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+/* O avanço de cada contrato, embaixo da linha dele. */
+.prefeituras__contratos .barra {
+  margin-top: var(--espaco-1);
+}
+
+@media (max-width: 600px) {
+  .prefeituras__acoes .botao {
+    flex: 1 1 auto;
+  }
+
+  /* A ficha da economia da cidade: o rótulo em cima do valor, para o valor não quebrar a cada palavra. */
+  .prefeituras__economia {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .prefeituras__economia dd + dt {
+    margin-top: var(--espaco-3);
+  }
+
+  .prefeituras__cidade {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .prefeituras__seta {
+    display: none;
+  }
+
+  .prefeituras__numeros {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--espaco-1);
+  }
+
+  .prefeituras__troca {
+    justify-content: flex-start;
+    max-width: none;
+  }
+}

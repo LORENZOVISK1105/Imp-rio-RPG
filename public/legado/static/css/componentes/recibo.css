@@ -1,0 +1,153 @@
+/* Recibo (protocolo): a confirmação do sistema depois de um envio.
+   Ficha com os dados, número de protocolo em destaque e o carimbo "Recebido".
+   Serve para a lista de espera (a conta) e, depois, para protocolo de proposição, pagamento etc.
+   Macro: templates/componentes/_recibo.html. */
+
+.recibo {
+  /* O recibo ajusta a ficha pela própria largura (@container abaixo), e não pela da tela:
+     num cartão estreito do computador, fica como no celular. */
+  container-type: inline-size;
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+}
+
+.recibo__selo {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px var(--cor-marca-suave);
+  animation: selo-entrar var(--duracao-5) var(--curva-mola) both;
+}
+
+.recibo__selo .icone {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.5;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: tracar var(--duracao-4) var(--curva-saida) 280ms forwards;
+}
+
+.recibo__titulo {
+  margin-top: var(--espaco-2);
+  font-size: var(--titulo-sm);
+}
+
+.recibo__texto {
+  color: var(--cor-texto-secundario);
+}
+
+.recibo__ficha {
+  position: relative;
+  width: 100%;
+  margin-top: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-4);
+  overflow: hidden;
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.recibo__linha {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: baseline;
+  gap: var(--espaco-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.recibo__linha:last-of-type {
+  border-bottom: 0;
+}
+
+.recibo__linha dd {
+  margin: 0;
+  font-weight: 560;
+}
+
+.recibo__protocolo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--cor-marca);
+}
+
+.recibo__copiar {
+  color: var(--cor-texto-suave);
+}
+
+/* O carimbo cai sobre a ficha, torto como carimbo de verdade. */
+.recibo__carimbo {
+  position: absolute;
+  right: var(--espaco-4);
+  bottom: var(--espaco-3);
+  padding: 4px 10px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cor-marca);
+  border: 2px solid currentColor;
+  border-radius: var(--raio-1);
+  opacity: 0.85;
+  transform: rotate(-9deg);
+  animation: carimbar 520ms var(--curva-mola) 520ms both;
+}
+
+@keyframes selo-entrar {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes tracar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes carimbar {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(2.2);
+  }
+
+  60% {
+    opacity: 0.95;
+    transform: rotate(-9deg) scale(0.94);
+  }
+}
+
+@container (max-width: 460px) {
+  .recibo__linha {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+
+  /* O protocolo desce para baixo do rótulo e ganha a linha inteira, com o botão de copiar ao lado. */
+  .recibo__linha--protocolo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .recibo__protocolo {
+    font-size: var(--texto-lg);
+  }
+
+  .recibo__carimbo {
+    position: static;
+    display: inline-block;
+    margin: var(--espaco-2) 0 var(--espaco-2);
+  }
+}

@@ -1,0 +1,151 @@
+/* As menções (js/componentes/mencoes.js, servicos/mencoes.py): a lista que o @ abre junto do campo de texto,
+   flutuando por cima do que vem depois (embaixo do campo, ou em cima, sem espaço na janela), com uma sugestão por
+   linha: o perfil do Blue com o retrato, o nome, o selo e o @, como no X; o resto com o rótulo, o tipo e o detalhe. E o
+   link da menção dentro de um texto. No Blue, a lista toma as cores dele (css/paginas/jogo-blue.css). */
+
+.mencoes-ancora {
+  position: relative;
+}
+
+.mencoes {
+  position: absolute;
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  width: min(380px, 100%);
+  max-height: 320px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  box-shadow: var(--sombra-3);
+  scrollbar-width: thin;
+}
+
+.mencoes[hidden] {
+  display: none;
+}
+
+.mencoes__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--espaco-3);
+  padding: 8px 10px;
+  border-radius: var(--raio-2);
+  cursor: pointer;
+}
+
+.mencoes__item[aria-selected="true"] {
+  background: var(--cor-realce);
+}
+
+.mencoes__rotulo {
+  font-family: var(--fonte-mono, monospace);
+  font-size: 0.9rem;
+}
+
+.mencoes__tipo {
+  justify-self: end;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+}
+
+.mencoes__detalhe {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--cor-texto-suave);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* O perfil do Blue: o retrato e, ao lado, o nome com o selo em cima e o @ embaixo. */
+.mencoes__item--perfil {
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 10px;
+}
+
+.mencoes__retrato {
+  display: inline-grid;
+}
+
+.mencoes__retrato .retrato {
+  --lado-do-retrato: 36px;
+}
+
+.mencoes__perfil {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.mencoes__nome {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.mencoes__nome-texto,
+.mencoes__arroba {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mencoes__arroba {
+  color: var(--cor-texto-suave);
+  font-size: 0.88rem;
+}
+
+/* O selo, fora do Blue (que tem o dele): o azul do Premium e o que a administração dá, e o cinza do cargo e do perfil
+   oficial (27/10/2026). */
+.mencoes .blue-selo {
+  display: inline-grid;
+  flex: none;
+  color: var(--bl-selo, var(--cor-blue));
+}
+
+.mencoes .blue-selo--oficial {
+  color: var(--bl-selo-oficial, var(--cor-texto-suave));
+}
+
+.mencoes .blue-selo__icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* A menção dentro do texto: o link, com a cor da marca e sem quebrar no meio. */
+.mencao {
+  color: var(--cor-marca);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mencao:hover,
+.mencao:focus-visible {
+  text-decoration: underline;
+}
+
+/* O endereço http ou https escrito no texto (uteis.py, link_em_html): o link na cor da marca, mostrado curto, que
+   quebra em qualquer lugar para não passar da largura do texto. */
+.link-no-texto {
+  color: var(--cor-marca);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link-no-texto:hover,
+.link-no-texto:focus-visible {
+  text-decoration: underline;
+}

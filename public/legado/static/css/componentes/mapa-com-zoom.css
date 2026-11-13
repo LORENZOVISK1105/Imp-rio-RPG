@@ -1,0 +1,117 @@
+/* Mapa com zoom (js/componentes/mapa-com-zoom.js; macro mapa_com_zoom() de templates/componentes/_mapa_com_zoom.html):
+   a vista, com os SVGs do mapa um por cima do outro, e os botões do canto, que aproximam, afastam e voltam ao mapa
+   inteiro. Um dedo rola a página; a pinça de dois dedos é do mapa. As cores do desenho ficam com a página.
+
+   A vista leva --zoom-do-mapa (1 no mapa inteiro) e --px-do-mapa (1 px da tela em unidades do mapa): o grupo com
+   transform: scale(var(--px-do-mapa)) desenha em px, do mesmo tamanho em qualquer zoom. Sem o JS, os valores daqui. */
+.mapa-com-zoom {
+  position: relative;
+}
+
+.mapa-com-zoom__vista {
+  --zoom-do-mapa: 1;
+  --px-do-mapa: 2.4;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--raio-3);
+  /* um dedo rola a página; a pinça de dois dedos é do mapa (js/componentes/mapa-com-zoom.js) */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* O primeiro SVG dá o tamanho; os outros, as camadas, cobrem ele, e só o que a página desenha para o clique pega o
+   ponteiro. */
+.mapa-com-zoom__vista > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.mapa-com-zoom__vista > svg + svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A linha fica da mesma largura em qualquer zoom. */
+.mapa-com-zoom__vista path {
+  vector-effect: non-scaling-stroke;
+}
+
+.mapa-com-zoom--aproximado .mapa-com-zoom__vista {
+  cursor: grab;
+}
+
+.mapa-com-zoom--arrastando .mapa-com-zoom__vista,
+.mapa-com-zoom--arrastando .mapa-com-zoom__vista * {
+  cursor: grabbing;
+}
+
+/* Os botões, no canto de baixo, à direita, só com o JS (sem ele, não fariam nada). */
+.mapa-com-zoom__controles {
+  position: absolute;
+  right: var(--espaco-2);
+  bottom: var(--espaco-2);
+  z-index: 2;
+  display: none;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+  box-shadow: var(--sombra-2);
+}
+
+.js .mapa-com-zoom__controles {
+  display: grid;
+}
+
+.mapa-com-zoom__botao {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--cor-texto);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duracao-2) var(--curva-padrao), color var(--duracao-2) var(--curva-padrao);
+}
+
+.mapa-com-zoom__botao + .mapa-com-zoom__botao {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.mapa-com-zoom__botao:hover:not(:disabled) {
+  background: var(--cor-realce);
+}
+
+.mapa-com-zoom__botao:focus-visible {
+  position: relative;
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cor-marca);
+}
+
+.mapa-com-zoom__botao:disabled {
+  color: var(--cor-texto-suave);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.mapa-com-zoom__botao .icone {
+  width: 18px;
+  height: 18px;
+}
+
+/* No toque, o botão do tamanho do dedo. */
+@media (pointer: coarse) {
+  .mapa-com-zoom__botao {
+    width: 42px;
+    height: 42px;
+  }
+}

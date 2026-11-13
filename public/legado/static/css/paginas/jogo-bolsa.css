@@ -1,0 +1,1360 @@
+/* A bolsa (templates/jogo/bolsa*.html, docs/17, "O jogo de verdade"): o letreiro, os números do dia, o gráfico (as
+   velas, a linha do dia, as barras e a comparação), o mapa do mercado, a lista dos papéis, a cotação com a faixa do
+   dia, a boleta, o livro de ofertas e Minhas ações. Alta e baixa nas cores do voto, como no Mercado, sempre com o
+   triângulo junto; os números em mono. Os gráficos são desenhados pelo js/paginas/jogo-bolsa.js, e as cores ficam
+   aqui, em classes: trocar o tema recolore sem redesenhar. */
+
+.bolsa {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.bolsa small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ peças */
+.bolsa-situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 6px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.bolsa-situacao__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-texto-suave);
+}
+
+.bolsa-situacao--aberto {
+  color: var(--cor-voto-sim);
+  border-color: color-mix(in srgb, var(--cor-voto-sim) 40%, var(--cor-borda));
+}
+
+.bolsa-situacao--aberto .bolsa-situacao__ponto {
+  background: var(--cor-voto-sim);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-voto-sim) 60%, transparent);
+  animation: bolsa-pulso 2.4s var(--curva-padrao) infinite;
+}
+
+@keyframes bolsa-pulso {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-voto-sim) 55%, transparent); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.bolsa-marca {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-2);
+  background: var(--cor-marca-suave);
+  color: var(--cor-marca);
+}
+
+.bolsa-marca .icone { width: 55%; height: 55%; }
+.bolsa-marca--logo { background: transparent; }
+
+.bolsa-marca img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bolsa-marca--pequena { width: 30px; height: 30px; border-radius: var(--raio-1); }
+.bolsa-marca--grande { width: 56px; height: 56px; border-radius: var(--raio-3); }
+
+.bolsa-variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-variacao::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-inline: 4px solid transparent;
+}
+
+.bolsa-variacao--alta { color: var(--cor-voto-sim); }
+.bolsa-variacao--baixa { color: var(--cor-voto-nao); }
+.bolsa-variacao--alta::before { border-bottom: 6px solid currentColor; }
+.bolsa-variacao--baixa::before { border-top: 6px solid currentColor; }
+
+.bolsa-variacao--grande {
+  font-size: var(--texto-md);
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-suave);
+}
+
+.bolsa-variacao--grande.bolsa-variacao--alta { background: color-mix(in srgb, var(--cor-voto-sim) 12%, transparent); }
+.bolsa-variacao--grande.bolsa-variacao--baixa { background: color-mix(in srgb, var(--cor-voto-nao) 12%, transparent); }
+
+.bolsa-resultado { font-weight: 600; }
+.bolsa-resultado--alta { color: var(--cor-voto-sim); }
+.bolsa-resultado--baixa { color: var(--cor-voto-nao); }
+
+.bolsa-lado {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--raio-1);
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bolsa-lado--compra { color: var(--cor-voto-sim); background: color-mix(in srgb, var(--cor-voto-sim) 12%, transparent); }
+.bolsa-lado--venda { color: var(--cor-voto-nao); background: color-mix(in srgb, var(--cor-voto-nao) 12%, transparent); }
+
+.bolsa-vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+/* o preço que muda pisca de leve */
+.bolsa-subiu,
+.bolsa-desceu {
+  border-radius: var(--raio-1);
+  animation: bolsa-piscar 1.2s var(--curva-saida);
+}
+
+.bolsa-subiu { --bolsa-pisca: var(--cor-voto-sim); }
+.bolsa-desceu { --bolsa-pisca: var(--cor-voto-nao); }
+
+@keyframes bolsa-piscar {
+  0% { background: color-mix(in srgb, var(--bolsa-pisca) 32%, transparent); }
+  100% { background: transparent; }
+}
+
+/* ================================================================ o letreiro */
+.bolsa-letreiro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+}
+
+.bolsa-letreiro__faixa {
+  display: flex;
+  width: max-content;
+  animation: bolsa-letreiro 70s linear infinite;
+}
+
+.bolsa-letreiro:hover .bolsa-letreiro__faixa,
+.bolsa-letreiro:focus-within .bolsa-letreiro__faixa,
+.bolsa-letreiro--parado .bolsa-letreiro__faixa {
+  animation-play-state: paused;
+}
+
+@keyframes bolsa-letreiro {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.bolsa-letreiro__lista {
+  display: flex;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 10px var(--espaco-5);
+  list-style: none;
+}
+
+.bolsa-letreiro__lista li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  white-space: nowrap;
+  font-size: var(--texto-sm);
+}
+
+.bolsa-letreiro__lista a {
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.bolsa-letreiro__lista a:hover { color: var(--cor-marca); }
+
+.bolsa-letreiro__pausa {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  border-inline-start: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.bolsa-letreiro__pausa:hover { color: var(--cor-texto); }
+.bolsa-letreiro__pausa .icone { width: 16px; height: 16px; }
+.bolsa-letreiro__voltar { display: none; }
+.bolsa-letreiro--parado .bolsa-letreiro__voltar { display: block; }
+.bolsa-letreiro--parado .bolsa-letreiro__pausar { display: none; }
+
+/* ================================================================ o gráfico */
+.bolsa-periodos {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-suave);
+}
+
+.cartao-jogo__cabecalho > .bolsa-periodos { display: inline-flex; flex: none; }
+.bolsa-periodos[hidden],
+.cartao-jogo__cabecalho > .bolsa-periodos[hidden] { display: none; }
+
+.bolsa-periodos__botao {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  font: inherit;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.bolsa-periodos__botao:hover { color: var(--cor-texto); }
+
+.bolsa-periodos__botao[aria-pressed="true"] {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-1);
+}
+
+.bolsa-grafico {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  touch-action: pan-y;
+}
+
+/* o gráfico do índice ocupa a altura do cartão, que acompanha a do mapa ao lado */
+.bolsa-indice { display: flex; flex-direction: column; }
+.bolsa-indice > .cartao-jogo__corpo { display: flex; flex: 1; flex-direction: column; }
+.bolsa-grafico--indice { flex: 1; height: auto; min-height: 280px; }
+.bolsa-grafico--indice > .bolsa-grafico__svg { position: absolute; inset: 0; }
+.bolsa-grafico--barras { height: 180px; }
+.bolsa-grafico--comparacao { height: 220px; }
+
+.bolsa-grafico__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bolsa-grafico__vazio {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-grafico__grade { stroke: var(--cor-borda); stroke-width: 1; stroke-dasharray: 2 4; }
+
+.bolsa-grafico__eixo {
+  fill: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+}
+
+.bolsa-grafico__vela line { stroke-width: 1.2; }
+.bolsa-grafico__vela--alta line { stroke: var(--cor-voto-sim); }
+.bolsa-grafico__vela--baixa line { stroke: var(--cor-voto-nao); }
+.bolsa-grafico__vela--alta rect { fill: var(--cor-voto-sim); }
+.bolsa-grafico__vela--baixa rect { fill: var(--cor-voto-nao); }
+
+.bolsa-grafico__volume { fill: var(--cor-texto-suave); opacity: 0.22; }
+.bolsa-grafico__volume--alta { fill: var(--cor-voto-sim); opacity: 0.3; }
+.bolsa-grafico__volume--baixa { fill: var(--cor-voto-nao); opacity: 0.3; }
+
+.bolsa-grafico__linha { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.bolsa-grafico__linha--alta { stroke: var(--cor-voto-sim); }
+.bolsa-grafico__linha--baixa { stroke: var(--cor-voto-nao); }
+.bolsa-grafico__linha--carteira { stroke: var(--cor-marca); stroke-width: 2.4; }
+.bolsa-grafico__linha--indice { stroke: var(--cor-texto-suave); stroke-dasharray: 5 4; }
+
+.bolsa-grafico__area { stroke: none; opacity: 0.1; }
+.bolsa-grafico__area--alta { fill: var(--cor-voto-sim); }
+.bolsa-grafico__area--baixa { fill: var(--cor-voto-nao); }
+
+.bolsa-grafico__ultimo { stroke-width: 1; stroke-dasharray: 3 3; }
+.bolsa-grafico__ultimo--alta { stroke: var(--cor-voto-sim); }
+.bolsa-grafico__ultimo--baixa { stroke: var(--cor-voto-nao); }
+
+.bolsa-grafico__etiqueta text { fill: #fff; font-family: var(--fonte-mono); font-size: 11px; font-weight: 600; }
+.bolsa-grafico__etiqueta--alta rect { fill: var(--cor-voto-sim); }
+.bolsa-grafico__etiqueta--baixa rect { fill: var(--cor-voto-nao); }
+
+.bolsa-grafico__ontem { stroke: var(--cor-texto-suave); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.8; }
+
+.bolsa-grafico__barra--alta { fill: var(--cor-voto-sim); }
+.bolsa-grafico__barra--baixa { fill: var(--cor-voto-nao); }
+
+.bolsa-grafico__marca circle { fill: var(--cor-info); }
+.bolsa-grafico__marca text { fill: #fff; font-size: 9px; font-weight: 700; pointer-events: none; }
+.bolsa-grafico__marca:focus-visible circle { stroke: var(--cor-texto); stroke-width: 2; }
+
+.bolsa-grafico__guia { stroke: var(--cor-texto-suave); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
+.bolsa-grafico__ponto { fill: var(--cor-superficie); stroke: var(--cor-texto); stroke-width: 2; opacity: 0; }
+.bolsa-grafico__alvo { fill: transparent; cursor: crosshair; }
+[data-apontando] .bolsa-grafico__guia,
+[data-apontando] .bolsa-grafico__ponto { opacity: 1; }
+
+/* ================================================================ o índice e o mapa */
+.bolsa-indice .cartao-jogo__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  font-size: var(--texto-xl);
+}
+
+.bolsa-indice .cartao-jogo__titulo small { font-size: var(--texto-sm); }
+
+.bolsa-mapa { display: flex; flex-direction: column; }
+.bolsa-mapa > .cartao-jogo__corpo { display: flex; flex: 1; flex-direction: column; }
+
+.bolsa-mapa__area {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 280px;
+}
+
+.bolsa-mapa__svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bolsa-mapa__setor { fill: var(--cor-superficie-suave); }
+
+.bolsa-mapa__nome-do-setor {
+  fill: var(--cor-texto-suave);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bolsa-mapa__celula { transition: filter var(--duracao-1) var(--curva-padrao); }
+.bolsa-mapa__link:hover .bolsa-mapa__celula,
+.bolsa-mapa__link:focus-visible .bolsa-mapa__celula { filter: brightness(1.12); }
+.bolsa-mapa__link:focus-visible { outline: none; }
+.bolsa-mapa__link:focus-visible .bolsa-mapa__celula { stroke: var(--cor-texto); stroke-width: 2; }
+
+.bolsa-mapa__codigo { fill: #fff; font-family: var(--fonte-mono); font-size: 12px; font-weight: 700; pointer-events: none; }
+.bolsa-mapa__variacao { fill: rgb(255 255 255 / 0.86); font-family: var(--fonte-mono); font-size: 11px; pointer-events: none; }
+
+.bolsa-mapa__celula--alta-3,
+.bolsa-mapa__tom--alta-3 { fill: color-mix(in srgb, var(--cor-voto-sim) 92%, #000); background: color-mix(in srgb, var(--cor-voto-sim) 92%, #000); }
+.bolsa-mapa__celula--alta-2 { fill: color-mix(in srgb, var(--cor-voto-sim) 74%, var(--cor-superficie-suave)); }
+.bolsa-mapa__celula--alta-1,
+.bolsa-mapa__tom--alta-1 { fill: color-mix(in srgb, var(--cor-voto-sim) 50%, var(--cor-superficie-suave)); background: color-mix(in srgb, var(--cor-voto-sim) 50%, var(--cor-superficie-suave)); }
+.bolsa-mapa__celula--neutra,
+.bolsa-mapa__tom--neutra { fill: color-mix(in srgb, var(--cor-texto-suave) 46%, var(--cor-superficie-suave)); background: color-mix(in srgb, var(--cor-texto-suave) 46%, var(--cor-superficie-suave)); }
+.bolsa-mapa__celula--baixa-1,
+.bolsa-mapa__tom--baixa-1 { fill: color-mix(in srgb, var(--cor-voto-nao) 50%, var(--cor-superficie-suave)); background: color-mix(in srgb, var(--cor-voto-nao) 50%, var(--cor-superficie-suave)); }
+.bolsa-mapa__celula--baixa-2 { fill: color-mix(in srgb, var(--cor-voto-nao) 74%, var(--cor-superficie-suave)); }
+.bolsa-mapa__celula--baixa-3,
+.bolsa-mapa__tom--baixa-3 { fill: color-mix(in srgb, var(--cor-voto-nao) 92%, #000); background: color-mix(in srgb, var(--cor-voto-nao) 92%, #000); }
+
+.bolsa-mapa__legenda {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bolsa-mapa__tom {
+  padding: 2px 8px;
+  border-radius: 3px;
+  color: #fff;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+}
+
+/* ================================================================ a lista */
+.bolsa-lista__cabecalho {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bolsa-lista__cabecalho .cartao-jogo__titulo small { font-size: var(--texto-sm); }
+
+.bolsa-busca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: min(260px, 100%);
+  padding: 7px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-busca:focus-within { border-color: var(--cor-marca); }
+.bolsa-busca .icone { width: 16px; height: 16px; flex: none; }
+
+.bolsa-busca__entrada {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  outline: none;
+}
+
+.bolsa-lista__setores {
+  padding: var(--espaco-3) var(--espaco-5) 0;
+}
+
+.bolsa-lista__setores button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bolsa-lista__setores button[aria-pressed="true"] {
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
+}
+
+.bolsa-lista__setores button .mono { opacity: 0.7; margin-inline-start: 4px; font-size: var(--texto-2xs); }
+
+.bolsa-lista__vazia {
+  margin: var(--espaco-4) 0 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.bolsa-tabela th {
+  padding: 0 var(--espaco-3) var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-tabela td {
+  padding: 10px var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+
+.bolsa-tabela tbody tr:last-child td { border-bottom: 0; }
+.bolsa-tabela th:first-child,
+.bolsa-tabela td:first-child { padding-inline-start: 0; }
+.bolsa-tabela th:last-child,
+.bolsa-tabela td:last-child { padding-inline-end: 0; }
+.bolsa-tabela__numero { text-align: right !important; white-space: nowrap; }
+
+.bolsa-tabela__linha { cursor: pointer; transition: background var(--duracao-1) var(--curva-padrao); }
+.bolsa-tabela__linha:hover { background: var(--cor-superficie-suave); }
+.bolsa-tabela__linha--suspensa { opacity: 0.6; }
+
+.bolsa-tabela__serie { width: 110px; }
+.bolsa-tabela__serie .linha-da-serie { display: block; width: 100px; height: 28px; margin-inline-start: auto; }
+.bolsa-serie--alta .linha-da-serie__linha { stroke: var(--cor-voto-sim); }
+.bolsa-serie--alta .linha-da-serie__area { fill: var(--cor-voto-sim); }
+.bolsa-serie--baixa .linha-da-serie__linha { stroke: var(--cor-voto-nao); }
+.bolsa-serie--baixa .linha-da-serie__area { fill: var(--cor-voto-nao); }
+
+.bolsa-tabela__fracao { display: block; text-align: right; }
+
+/* a tabela nunca alarga a página: o que não cabe rola dentro do cartão */
+.bolsa .cartao-jogo__corpo:has(> .bolsa-tabela) { overflow-x: auto; }
+
+.bolsa-papel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.bolsa-papel:hover b { color: var(--cor-marca); }
+
+.bolsa-papel__texto {
+  display: grid;
+  line-height: 1.25;
+}
+
+.bolsa-papel__texto b { font-size: var(--texto-sm); }
+
+/* ================================================================ a página do papel */
+.bolsa-cotacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4) var(--espaco-6);
+  padding: var(--espaco-4) var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.bolsa-cotacao__agora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.bolsa-cotacao__preco {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.bolsa-cotacao__moeda {
+  font-size: 0.45em;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-cotacao__dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-5);
+  margin: 0;
+}
+
+.bolsa-cotacao__dia div { display: grid; gap: 2px; }
+
+.bolsa-cotacao__dia dt {
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-cotacao__dia dd { margin: 0; font-weight: 600; }
+
+.bolsa-faixa {
+  display: grid;
+  flex: 1 1 320px;
+  max-width: 460px;
+  grid-template-columns: auto auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  --posicao: 50%;
+}
+
+.bolsa-faixa .rotulo { margin: 0; }
+.bolsa-faixa__ponta { font-size: var(--texto-xs); color: var(--cor-texto-suave); }
+
+.bolsa-faixa__trilho {
+  position: relative;
+  height: 6px;
+  border-radius: var(--raio-pilula);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cor-voto-nao) 55%, transparent), color-mix(in srgb, var(--cor-texto-suave) 30%, transparent) 50%, color-mix(in srgb, var(--cor-voto-sim) 55%, transparent));
+}
+
+.bolsa-faixa__marca {
+  position: absolute;
+  top: 50%;
+  left: var(--posicao);
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--cor-superficie);
+  border-radius: 50%;
+  background: var(--cor-texto);
+  box-shadow: var(--sombra-2);
+  transform: translate(-50%, -50%);
+  transition: left var(--duracao-3) var(--curva-saida);
+}
+
+.bolsa-papel__grade {
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  align-items: start;
+}
+
+.bolsa-papel__lado {
+  position: sticky;
+  top: calc(var(--altura-da-barra, 64px) + var(--espaco-4));
+}
+
+.bolsa-fundamentos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  background: var(--cor-borda);
+}
+
+.bolsa-fundamentos div {
+  display: grid;
+  gap: 4px;
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--cor-superficie);
+}
+
+.bolsa-fundamentos div[data-dica] { cursor: help; }
+
+.bolsa-fundamentos dt {
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-fundamentos dd {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: 700;
+}
+
+.bolsa-mexe {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bolsa-mexe li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--espaco-3);
+}
+
+.bolsa-mexe__rotulo { font-weight: 600; font-size: var(--texto-sm); }
+.bolsa-mexe__valor { display: inline-flex; align-items: center; gap: var(--espaco-2); font-weight: 600; }
+.bolsa-mexe__puxoes { grid-column: 1 / -1; }
+.bolsa-mexe__peso--alta { color: var(--cor-voto-sim); }
+.bolsa-mexe__peso--baixa { color: var(--cor-voto-nao); }
+
+.bolsa-acionistas {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bolsa-acionistas li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-acionistas .barra { grid-column: 1 / -1; }
+.bolsa-acionistas__voce { color: var(--cor-marca); font-weight: 600; }
+
+.bolsa-dividendos > li { padding-block: 8px; }
+
+/* ================================================================ a boleta */
+.bolsa-boleta { scroll-margin-top: calc(var(--altura-da-barra, 64px) + var(--espaco-5)); }
+
+.bolsa-boleta__formulario { gap: var(--espaco-4); }
+
+/* o que a pessoa tem: as ações e o preço médio lado a lado, e o resultado na linha de baixo, inteiro */
+.bolsa-minha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie-suave);
+}
+
+.bolsa-minha div { display: grid; gap: 2px; min-width: 0; }
+.bolsa-minha dt { font-size: var(--texto-2xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-suave); }
+.bolsa-minha dd { margin: 0; font-weight: 600; font-size: var(--texto-sm); }
+.bolsa-minha .bolsa-minha__resultado {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-borda);
+}
+.bolsa-minha__fracao { margin-inline-start: var(--espaco-1); font-size: var(--texto-xs); font-weight: 500; color: var(--cor-texto-suave); }
+
+.bolsa-lados,
+.bolsa-tipos,
+.bolsa-pregoes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.bolsa-lados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-2);
+}
+
+.bolsa-lados__opcao span {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  text-align: center;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: background var(--duracao-1) var(--curva-padrao), color var(--duracao-1) var(--curva-padrao), border-color var(--duracao-1) var(--curva-padrao);
+}
+
+.bolsa-lados__opcao:hover span { border-color: var(--cor-borda-forte); }
+.bolsa-lados__opcao input:focus-visible + span { outline: 2px solid var(--cor-marca); outline-offset: 2px; }
+
+.bolsa-lados__opcao--compra input:checked + span {
+  border-color: var(--cor-voto-sim);
+  background: var(--cor-voto-sim);
+  color: #fff;
+}
+
+.bolsa-lados__opcao--venda input:checked + span {
+  border-color: var(--cor-voto-nao);
+  background: var(--cor-voto-nao);
+  color: #fff;
+}
+
+.bolsa-tipos {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-suave);
+}
+
+.bolsa-tipos__opcao span,
+.bolsa-pregoes__opcao span {
+  display: block;
+  padding: 5px 14px;
+  border-radius: var(--raio-pilula);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.bolsa-tipos__opcao input:checked + span,
+.bolsa-pregoes__opcao input:checked + span {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-1);
+}
+
+.bolsa-tipos__opcao input:focus-visible + span,
+.bolsa-pregoes__opcao input:focus-visible + span { outline: 2px solid var(--cor-marca); outline-offset: 1px; }
+
+.bolsa-pregoes__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie-suave);
+}
+
+.bolsa-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: calc(var(--espaco-2) * -1);
+}
+
+.bolsa-atalhos__botao {
+  padding: 4px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  font: inherit;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.bolsa-atalhos__botao:hover { border-color: var(--cor-marca); color: var(--cor-marca); }
+
+.bolsa-boleta__limitada { display: grid; gap: var(--espaco-4); }
+.bolsa-boleta__limitada[hidden] { display: none; }
+
+.bolsa-boleta__conta {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: var(--espaco-4) 0 0;
+  border-top: 1px dashed var(--cor-borda);
+}
+
+.bolsa-boleta__conta div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-boleta__conta div[hidden] { display: none; }
+.bolsa-boleta__conta dt { color: var(--cor-texto-suave); }
+.bolsa-boleta__conta dd { margin: 0; font-weight: 600; text-align: right; }
+
+.bolsa-boleta__alerta {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--raio-2);
+  background: var(--cor-alerta-suave);
+  color: var(--cor-alerta);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.bolsa-boleta__enviar {
+  background: var(--cor-voto-sim);
+  border-color: var(--cor-voto-sim);
+  color: #fff;
+}
+
+.bolsa-boleta__enviar:hover:not(:disabled) { filter: brightness(1.06); }
+
+.bolsa-boleta__enviar--venda {
+  background: var(--cor-voto-nao);
+  border-color: var(--cor-voto-nao);
+}
+
+.bolsa-boleta__enviar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.bolsa-boleta__aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-boleta__aviso .icone { flex: none; width: 18px; height: 18px; color: var(--cor-texto-suave); }
+
+/* ================================================================ o livro de ofertas */
+.bolsa-livro__colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-3);
+}
+
+.bolsa-livro__lado {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.bolsa-livro__lado th {
+  padding-bottom: 6px;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--cor-inverso-suave);
+}
+
+.bolsa-livro__lado td { padding: 6px 4px; }
+
+.bolsa-livro__lado tbody tr { --profundidade: 0%; }
+.bolsa-livro__lado--compra tbody tr { background: linear-gradient(to left, color-mix(in srgb, var(--cor-inverso-sim) 22%, transparent) var(--profundidade), transparent var(--profundidade)); }
+.bolsa-livro__lado--venda tbody tr { background: linear-gradient(to right, color-mix(in srgb, var(--cor-inverso-nao) 22%, transparent) var(--profundidade), transparent var(--profundidade)); }
+.bolsa-livro__lado--compra td:first-child { color: var(--cor-inverso-sim); }
+.bolsa-livro__lado--venda td:first-child { color: var(--cor-inverso-nao); }
+.bolsa-livro__qtd { text-align: right !important; color: var(--cor-inverso-texto); }
+
+.bolsa-ordens > li { gap: var(--espaco-3); }
+.bolsa-cancelar { white-space: nowrap; }
+
+/* ================================================================ Minhas ações */
+.bolsa-legenda {
+  display: flex;
+  gap: var(--espaco-4);
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-legenda__item { display: inline-flex; align-items: center; gap: 6px; }
+.bolsa-legenda__item::before { content: ""; width: 16px; height: 0; border-top: 2px solid var(--cor-marca); }
+.bolsa-legenda__item--indice::before { border-top: 2px dashed var(--cor-texto-suave); }
+
+.bolsa-realizado { margin: 0; font-size: var(--texto-xl); }
+
+.bolsa-comecar .cartao-jogo__corpo,
+.bolsa-fechada .cartao-jogo__corpo {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-6);
+  text-align: center;
+}
+
+.bolsa-comecar .icone,
+.bolsa-fechada .icone { width: 36px; height: 36px; color: var(--cor-marca); }
+
+/* ================================================================ a abertura de capital (a 10b-2) */
+/* as ofertas nas reservas: um cartão por oferta, que leva à página dela */
+.bolsa-ofertas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bolsa-oferta { transition: border-color var(--duracao-1) var(--curva-padrao), transform var(--duracao-2) var(--curva-saida); }
+.bolsa-oferta:hover { border-color: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-borda)); transform: translateY(-2px); }
+
+.bolsa-oferta__link {
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  color: inherit;
+  text-decoration: none;
+}
+
+.bolsa-oferta__link:focus-visible { outline: 2px solid var(--cor-marca); outline-offset: -2px; border-radius: inherit; }
+
+.bolsa-oferta__topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.bolsa-oferta__topo .bolsa-papel__texto b { font-size: var(--texto-md); }
+
+/* o prazo das reservas, no canto: dias, horas e minutos */
+.bolsa-oferta__prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in srgb, var(--cor-marca) 12%, transparent);
+  color: var(--cor-marca);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bolsa-oferta__prazo .icone { width: 14px; height: 14px; flex: none; }
+.bolsa-oferta__prazo .contagem { --contagem-cor: currentColor; }
+.bolsa-oferta__prazo .contagem__parte--segundos { display: none; }
+
+.bolsa-oferta__numeros {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-3) 0;
+  border-block: 1px solid var(--cor-borda);
+}
+
+.bolsa-oferta__numeros div { display: grid; gap: 4px; min-width: 0; }
+.bolsa-oferta__numeros dt { font-size: var(--texto-2xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--cor-texto-suave); }
+.bolsa-oferta__numeros dd { margin: 0; font-weight: 700; font-size: var(--texto-sm); white-space: nowrap; }
+
+.bolsa-oferta__procura {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px var(--espaco-3);
+  align-items: baseline;
+}
+
+.bolsa-oferta__procura .barra { grid-column: 1 / -1; }
+
+.bolsa-ofertas-linhas > li { align-items: center; }
+.bolsa-ofertas-linhas__preco { display: inline-flex; align-items: center; gap: var(--espaco-2); white-space: nowrap; }
+
+/* o rito: a esteira e o prazo da etapa de agora */
+.bolsa-rito .cartao-jogo__corpo { gap: var(--espaco-3); }
+
+.bolsa-rito__prazo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-fundamentos__detalhe {
+  margin: 0;
+  font-size: var(--texto-xs) !important;
+  font-weight: 500 !important;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-acionistas__mercado .bolsa-acionistas__nome { color: var(--cor-texto-secundario); }
+
+/* o Prospecto: os números em duas colunas e o destino do dinheiro, citado */
+.bolsa-prospecto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+}
+
+.bolsa-prospecto div { display: grid; gap: 4px; }
+.bolsa-prospecto dt { font-size: var(--texto-2xs); letter-spacing: 0.05em; text-transform: uppercase; color: var(--cor-texto-suave); }
+.bolsa-prospecto dd { margin: 0; font-weight: 700; }
+
+.bolsa-prospecto__destino {
+  margin: var(--espaco-4) 0 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-left: 3px solid var(--cor-marca);
+  border-radius: 0 var(--raio-2) var(--raio-2) 0;
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-prospecto__destino p { margin: 0; }
+
+/* a Ata: quem assina, e a resposta de quem olha */
+.bolsa-ata > li { align-items: center; }
+.bolsa-ata__quem { display: flex !important; align-items: center; gap: var(--espaco-3); }
+.bolsa-ata__quem > span { display: grid; min-width: 0; }
+
+.bolsa-ata__responder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* a reserva e a procura */
+.bolsa-reserva__cancelar { margin: 0; display: flex; justify-content: center; }
+
+.bolsa-procura {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-texto-secundario);
+}
+
+.bolsa-procura b { font-size: var(--texto-xl); color: var(--cor-texto); }
+
+/* a procura, dividida entre as reservas e os investidores de fora, embaixo da barra */
+.bolsa-procura__quem { margin-top: var(--espaco-4); }
+
+.bolsa-boleta__aviso--sucesso .icone { color: var(--cor-voto-sim); }
+
+.bolsa-resultado-da-oferta .cartao-jogo__titulo .mono { color: var(--cor-marca); }
+.bolsa-resultado-da-oferta .cartao-jogo__corpo { gap: var(--espaco-4); }
+
+/* a companhia aberta na página Bolsa da Empresa */
+.bolsa-cotacao--empresa { margin-bottom: var(--espaco-5); }
+.bolsa-comunicados__dia { color: var(--cor-texto-suave); font-weight: 500; }
+.bolsa-comunicados__fato { margin-right: var(--espaco-2); vertical-align: middle; }
+.bolsa-comunicados__texto { margin: 0; white-space: pre-line; color: var(--cor-texto-secundario); }
+.bolsa-acoes-da-oferta { display: flex; flex-wrap: wrap; gap: var(--espaco-3); }
+
+/* os requisitos: o que a empresa já tem, em verde, e o que falta */
+.bolsa-requisitos {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bolsa-requisitos__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: var(--cor-texto-secundario);
+}
+
+.bolsa-requisitos__item .icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-voto-nao) 14%, transparent);
+  color: var(--cor-voto-nao);
+}
+
+.bolsa-requisitos__item--ok { color: var(--cor-texto); }
+.bolsa-requisitos__item--ok .icone { background: color-mix(in srgb, var(--cor-voto-sim) 16%, transparent); color: var(--cor-voto-sim); }
+
+/* o pedido: o código com o valor justo ao lado, a faixa em duas colunas */
+.bolsa-pedido { align-items: start; }
+.bolsa-pedido .cartao-jogo__corpo { gap: var(--espaco-5); }
+
+.bolsa-pedido__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 1fr;
+  align-items: end;
+  gap: var(--espaco-4);
+}
+
+.bolsa-pedido__referencia {
+  margin: 0 0 12px;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.bolsa-pedido__referencia b { color: var(--cor-texto); }
+
+.bolsa-pedido__faixa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+
+/* ================================================================ o Tesouro (a 10b-4) */
+.bolsa-tesouro .bolsa-cotacao__agora { gap: var(--espaco-4); }
+.bolsa-tesouro__marca { color: var(--cor-marca); }
+.bolsa-tesouro__valor { display: grid; gap: 6px; }
+.bolsa-tesouro__valor .rotulo { margin: 0; }
+.bolsa-tesouro__rendeu { color: var(--cor-voto-sim); }
+.bolsa-tesouro__desde { display: grid; gap: 2px; }
+.bolsa-tesouro__desde small { color: var(--cor-texto-suave); font-size: var(--texto-xs); }
+
+/* ================================================================ o Câmbio */
+.bolsa-cambio-cotacoes { gap: var(--espaco-4); }
+.bolsa-cambio-cotacao { align-items: flex-end; }
+.bolsa-cambio-cotacao .bolsa-cotacao__agora { gap: var(--espaco-4); }
+.bolsa-cambio__valor { display: grid; justify-items: start; gap: 6px; }
+.bolsa-cambio__valor .rotulo { margin: 0; }
+
+/* o símbolo da moeda no lugar da logo: US$, €, R$ */
+.bolsa-cambio__marca {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-md);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.bolsa-marca--pequena.bolsa-cambio__marca { font-size: var(--texto-2xs); }
+
+.bolsa-cambio__moeda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/* de qual moeda e para qual: três opções em cada lado, o botão de inverter no meio */
+.bolsa-moedas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bolsa-moedas__legenda {
+  grid-column: 1 / -1;
+  margin-bottom: 2px;
+  padding: 0;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.bolsa-moedas__opcao span {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 8px 6px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: background var(--duracao-1) var(--curva-padrao), color var(--duracao-1) var(--curva-padrao), border-color var(--duracao-1) var(--curva-padrao);
+}
+
+.bolsa-moedas__opcao b { font-family: var(--fonte-mono); font-size: var(--texto-md); }
+.bolsa-moedas__opcao small { font-size: var(--texto-2xs); color: var(--cor-texto-suave); }
+.bolsa-moedas__opcao:hover span { border-color: var(--cor-borda-forte); }
+.bolsa-moedas__opcao input:focus-visible + span { outline: 2px solid var(--cor-marca); outline-offset: 2px; }
+
+.bolsa-moedas__opcao input:checked + span {
+  border-color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  color: var(--cor-marca);
+}
+
+.bolsa-moedas__opcao input:checked + span small { color: inherit; }
+
+.bolsa-cambio__inverter {
+  display: inline-grid;
+  place-items: center;
+  justify-self: center;
+  width: 36px;
+  height: 36px;
+  margin-block: calc(var(--espaco-2) * -1);
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transition: border-color var(--duracao-1) var(--curva-padrao), color var(--duracao-1) var(--curva-padrao), transform var(--duracao-2) var(--curva-saida);
+}
+
+.bolsa-cambio__inverter .icone { width: 18px; height: 18px; transform: rotate(90deg); }
+.bolsa-cambio__inverter:hover { border-color: var(--cor-marca); color: var(--cor-marca); }
+.bolsa-cambio__inverter:active { transform: rotate(180deg); }
+.bolsa-cambio__inverter:focus-visible { outline: 2px solid var(--cor-marca); outline-offset: 2px; }
+
+/* ================================================================ tamanhos */
+@media (max-width: 1100px) {
+  .bolsa-papel__grade { grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr); }
+}
+
+@media (max-width: 900px) {
+  .bolsa .grade--principal,
+  .bolsa-papel__grade { grid-template-columns: minmax(0, 1fr); }
+  .bolsa-papel__lado { position: static; }
+  .bolsa-papel__grade > .pilha { display: contents; }
+  .bolsa-grafico-cartao { order: 1; }
+  .bolsa-boleta { order: 2; }
+  .bolsa-livro { order: 3; }
+  .bolsa-ordens-cartao { order: 4; }
+  .bolsa-fundamentos { order: 5; }
+  .bolsa-papel__detalhes { order: 6; }
+  .bolsa-fundamentos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bolsa-tabela__opcional { display: none; }
+  /* a oferta: os números, a ação do momento (a Ata, a reserva, o preço), a procura e o resto */
+  .bolsa-oferta-grade .bolsa-fundamentos { order: 1; }
+  .bolsa-oferta-grade__ata,
+  .bolsa-oferta-grade .bolsa-reserva,
+  .bolsa-oferta-grade .bolsa-resultado-da-oferta { order: 2; }
+  .bolsa-oferta-grade__procura { order: 3; }
+  .bolsa-oferta-grade .bolsa-papel__detalhes { order: 4; }
+  .bolsa-oferta-grade__prospecto { order: 5; }
+  .bolsa-oferta-grade__registro { order: 6; }
+  /* o Tesouro: a boleta logo depois do valor, antes da Selic */
+  .bolsa-tesouro-grade__boleta { order: 1; }
+  .bolsa-tesouro-grade__aplicacoes { order: 2; }
+  .bolsa-tesouro-grade__selic { order: 3; }
+  /* o Câmbio: a boleta logo depois das cotações, antes do gráfico */
+  .bolsa-cambio-grade__boleta { order: 1; }
+  .bolsa-cambio-grade__grafico { order: 2; }
+  .bolsa-cambio-grade__moedas { order: 3; }
+  .bolsa-cambio-grade__trocas { order: 4; }
+}
+
+@media (max-width: 600px) {
+  .bolsa-ofertas { grid-template-columns: minmax(0, 1fr); }
+  .bolsa-oferta__topo { grid-template-columns: auto minmax(0, 1fr); }
+  .bolsa-oferta__prazo { grid-column: 1 / -1; justify-self: start; }
+  .bolsa-oferta__numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bolsa-oferta__numeros div:first-child { grid-column: 1 / -1; }
+  .bolsa-pedido__campos { grid-template-columns: minmax(0, 1fr); }
+  .bolsa-pedido__referencia { margin: 0; }
+  .bolsa .grade--4,
+  .bolsa .bolsa-numeros.grade--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bolsa .grade--2 { grid-template-columns: minmax(0, 1fr); }
+  .bolsa-grafico { height: 240px; }
+  .bolsa-grafico--indice { min-height: 220px; }
+  .bolsa-mapa__area { min-height: 240px; }
+  .bolsa-cotacao { padding: var(--espaco-4); }
+  .bolsa-faixa { max-width: none; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .bolsa-fundamentos dd { font-size: var(--texto-md); }
+  .bolsa-faixa .rotulo { grid-column: 1 / -1; }
+  .bolsa-tabela__serie,
+  .bolsa-tabela__larga { display: none; }
+  .bolsa-tabela th,
+  .bolsa-tabela td { padding-inline: var(--espaco-2); }
+  .bolsa-busca { min-width: 0; width: 100%; }
+  /* o título do gráfico em cima, e as pílulas embaixo quando não cabem */
+  .bolsa-indice > .cartao-jogo__cabecalho,
+  .bolsa-grafico-cartao > .cartao-jogo__cabecalho { flex-wrap: wrap; }
+}
+
+/* ================================================================ menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .bolsa-oferta { transition: none; }
+  .bolsa-oferta:hover { transform: none; }
+  .bolsa-letreiro { overflow-x: auto; }
+  .bolsa-letreiro__faixa { animation: none; }
+  .bolsa-letreiro__lista[aria-hidden="true"],
+  .bolsa-letreiro__pausa { display: none; }
+  .bolsa-situacao--aberto .bolsa-situacao__ponto { animation: none; }
+  .bolsa-faixa__marca,
+  .bolsa-mapa__celula,
+  .bolsa-cambio__inverter { transition: none; }
+  .bolsa-cambio__inverter:active { transform: none; }
+}

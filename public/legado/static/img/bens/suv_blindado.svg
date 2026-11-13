@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="sbBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f0ed"/><stop offset="1" stop-color="#e7d9c3"/></linearGradient>
+<radialGradient id="sbSh"><stop offset="0" stop-color="#3b3027" stop-opacity=".38"/><stop offset="1" stop-color="#3b3027" stop-opacity="0"/></radialGradient>
+<linearGradient id="sbBd" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="218"><stop offset="0" stop-color="#59616a"/><stop offset=".5" stop-color="#33393f"/><stop offset="1" stop-color="#1c2024"/></linearGradient>
+<linearGradient id="sbGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1117"/><stop offset="1" stop-color="#2b3846"/></linearGradient>
+<g id="sbWh"><circle r="28" fill="#26282c"/><circle r="18" fill="#cdd2d9"/><circle r="11" fill="none" stroke="#8d96a1" stroke-width="7" stroke-dasharray="6.9 6.92"/><circle r="5" fill="#5f6772"/></g>
+</defs>
+<rect width="400" height="300" fill="url(#sbBg)"/>
+<ellipse cx="202" cy="247" rx="158" ry="10" fill="url(#sbSh)"/>
+<rect x="98" y="104" width="134" height="4" rx="2" fill="#2b2f35"/>
+<rect x="106" y="106" width="4" height="7" fill="#2b2f35"/>
+<rect x="220" y="106" width="4" height="6" fill="#2b2f35"/>
+<path d="M64 218Q58 218 58 210L58 150Q58 132 70 124L84 116Q90 112 100 112L232 110Q242 110 250 116L282 148L332 158Q346 161 346 174L346 206Q346 218 334 218H316A34 34 0 0 0 248 218H154A34 34 0 0 0 86 218Z" fill="url(#sbBd)"/>
+<path d="M72 152 80 128Q84 120 94 120L228 118Q236 118 242 124L268 150Z" fill="url(#sbGl)"/>
+<path d="M150 119 128 151h12l22-32z" fill="#fff" opacity=".12"/>
+<rect x="178" y="117" width="7" height="35" fill="url(#sbBd)"/>
+<rect x="118" y="118" width="7" height="34" fill="url(#sbBd)"/>
+<path d="M70 156 268 152 332 161" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+<path d="M181 152V206M266 152 258 190M126 155 130 184" stroke="#08090b" stroke-opacity=".4" stroke-width="1.5" fill="none"/>
+<rect x="192" y="161" width="12" height="3" rx="1.5" fill="#08090b" opacity=".5"/>
+<rect x="134" y="161" width="12" height="3" rx="1.5" fill="#08090b" opacity=".5"/>
+<path d="M262 140 276 138l2 12-13 1z" fill="#262b30"/>
+<path d="M330 162 344 165Q346 168 345 172L332 170Z" fill="#fffbe8"/>
+<rect x="58" y="136" width="7" height="26" rx="2" fill="#e2483d"/>
+<rect x="154" y="206" width="94" height="12" fill="#2b2f35"/>
+<path d="M82 218A38 38 0 0 1 158 218M244 218A38 38 0 0 1 320 218" fill="none" stroke="#2b2f35" stroke-width="8"/>
+<rect x="330" y="198" width="16" height="20" rx="3" fill="#2b2f35"/>
+<rect x="58" y="198" width="14" height="20" rx="3" fill="#2b2f35"/>
+<path d="M248 218A34 34 0 0 1 316 218Z" fill="#1f2125"/>
+<path d="M86 218A34 34 0 0 1 154 218Z" fill="#1f2125"/>
+<use href="#sbWh" x="120" y="218"/>
+<use href="#sbWh" x="282" y="218"/>
+</svg>

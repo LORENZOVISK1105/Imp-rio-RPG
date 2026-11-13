@@ -1,0 +1,2546 @@
+/* A apuração ao vivo (templates/jogo/eleicoes_apuracao.html; docs/08, "A apuração ao vivo"): o site de resultados do
+   TSE do jogo, no estilo do site de verdade (23/10/2026, a pedido do usuário): a faixa amarela, o topo branco com a
+   marca das eleições e o menu, a barra cinza do local e do turno, os cargos em verde, os candidatos em cartões e,
+   embaixo, o mapa dos municípios e a curva. Claro e escuro: as cores ficam nas variáveis --res-* (e as do mapa, que o
+   js lê, nas --apv-*), trocadas no :root[data-tema="escuro"]. */
+
+.res {
+  --res-amarelo: #ebb30c;
+  --res-amarelo-forte: #d39b00;
+  --res-amarelo-suave: #fff4d2;
+  --res-verde: #4e8a2e;
+  --res-verde-forte: #3f7323;
+  --res-verde-suave: #e7f1df;
+  --res-eleito: #2f7d32;
+  --res-no-ar: #d93a2b;
+  --res-fundo: #efefef;
+  --res-cartao: #ffffff;
+  --res-cartao-2: #f6f6f6;
+  --res-linha: #e4e4e4;
+  --res-linha-forte: #cfcfcf;
+  --res-texto: #1f2328;
+  --res-texto-2: #4d5257;
+  --res-texto-3: #7c8288;
+  --res-sobre-amarelo: #1f1f1f;
+  --res-sombra: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 18px rgb(0 0 0 / 0.06);
+  --res-mapa: #f7f8f9;
+  /* o mapa (js/paginas/jogo-apuracao.js lê) */
+  --apv-vazio: #dde1e5;
+  --apv-fora: #eceef0;
+  --apv-base: #f4f5f6;
+  --apv-divisa: rgb(255 255 255 / 0.6);
+  --apv-divisa-uf: rgb(255 255 255 / 0.95);
+  --apv-realce: #1f2328;
+  --apv-calor-0: #f4f5f6;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: clip;
+  border-radius: 18px;
+  background: var(--res-fundo);
+  color: var(--res-texto);
+  font-family: var(--fonte-texto);
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 22px 54px rgb(0 0 0 / 0.14);
+}
+
+:root[data-tema="escuro"] .res {
+  --res-amarelo: #e2a90a;
+  --res-amarelo-forte: #f0bb24;
+  --res-amarelo-suave: rgb(226 169 10 / 0.14);
+  --res-verde: #5d9e37;
+  --res-verde-forte: #74b84b;
+  --res-verde-suave: rgb(93 158 55 / 0.16);
+  --res-eleito: #3f9a43;
+  --res-no-ar: #ff6b5e;
+  --res-fundo: #14171b;
+  --res-cartao: #1d2126;
+  --res-cartao-2: #23282e;
+  --res-linha: #2f353c;
+  --res-linha-forte: #414851;
+  --res-texto: #e8eaed;
+  --res-texto-2: #b6bbc1;
+  --res-texto-3: #8b9198;
+  --res-sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 22px rgb(0 0 0 / 0.25);
+  --res-mapa: #181b20;
+  --apv-vazio: #2a3038;
+  --apv-fora: #1b1f25;
+  --apv-base: #1f242b;
+  --apv-divisa: rgb(6 8 11 / 0.6);
+  --apv-divisa-uf: rgb(255 255 255 / 0.5);
+  --apv-realce: #ffffff;
+  --apv-calor-0: #232930;
+}
+
+/* As peças que o js esconde e mostra: o atributo vale mais que o display de cada uma. */
+.res [hidden] {
+  display: none !important;
+}
+
+.res :where(p, h2, h3, ol, ul, dl, dd, figure) {
+  margin: 0;
+}
+
+.res :where(ol, ul) {
+  padding: 0;
+  list-style: none;
+}
+
+.res a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.res button {
+  font: inherit;
+  color: inherit;
+}
+
+.res :focus-visible {
+  outline: 2px solid var(--res-amarelo);
+  outline-offset: 2px;
+}
+
+.res__numero {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================ a faixa amarela */
+.res__faixa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 32px;
+  background: var(--res-amarelo);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
+}
+
+.res__faixa-direita {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.res__faixa b {
+  font-weight: 800;
+}
+
+.res__divisor {
+  opacity: 0.75;
+}
+
+.res__ao-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.res__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+}
+
+.res__ao-vivo--no-ar .res__ponto {
+  background: var(--res-no-ar);
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  animation: res-pulso 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes res-pulso {
+  to {
+    box-shadow: 0 0 0 5px rgb(255 255 255 / 0.15);
+  }
+}
+
+/* ================================================================ o topo: a marca, a eleição e o menu */
+.res__topo {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 36px;
+  padding: 14px 32px 0;
+  background: var(--res-cartao);
+}
+
+.res__marca {
+  display: grid;
+  justify-items: start;
+  padding-bottom: 14px;
+  line-height: 1;
+}
+
+.res__marca-eleicoes {
+  display: inline-flex;
+  align-items: center;
+  color: var(--res-texto);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+/* o E das eleições, em três traços */
+.res__marca-eleicoes i {
+  display: inline-block;
+  width: 8px;
+  height: 9px;
+  margin: 0 1.5px 0 1px;
+  background: linear-gradient(var(--res-amarelo) 0 2px, transparent 2px 3.5px, #f08a00 3.5px 5.5px, transparent 5.5px 7px,
+      var(--res-verde) 7px 9px);
+}
+
+.res__marca-ano {
+  margin-top: 1px;
+  background: linear-gradient(100deg, #f29b00 0%, #f6b400 55%, #f8c80b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.res__marca-lema {
+  margin-top: 1px;
+  color: var(--res-texto-2);
+  font-size: 6.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.res__eleicao {
+  padding-bottom: 14px;
+  color: var(--res-texto);
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.res__eleicao b {
+  font-weight: 700;
+}
+
+/* Com mais de uma eleição na temporada, a eleição é a escolha, como no site de verdade: cada uma abre a página dela. */
+.res__eleicao--escolha {
+  position: relative;
+  z-index: 7;
+}
+
+.res__eleicao-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% + 11px);
+  margin: -5px 0 -5px -11px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.res__eleicao-botao > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res__eleicao-botao:hover,
+.res__eleicao-botao[aria-expanded="true"] {
+  border-color: var(--res-linha);
+  background: var(--res-cartao-2);
+}
+
+.res__eleicao-seta {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--res-amarelo);
+  stroke-width: 2.6;
+  transition: transform 160ms ease;
+}
+
+.res__eleicao-botao[aria-expanded="true"] .res__eleicao-seta {
+  transform: rotate(180deg);
+}
+
+.res__eleicao-lista {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: -11px;
+  display: grid;
+  gap: 2px;
+  min-width: calc(100% + 11px);
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--res-linha);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+  list-style: none;
+}
+
+.res__eleicao-opcao {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--res-texto);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.res__eleicao-opcao:hover,
+.res__eleicao-opcao[aria-current] {
+  background: var(--res-amarelo-suave);
+  color: var(--res-texto);
+}
+
+.res__eleicao-opcao[aria-current] {
+  box-shadow: inset 3px 0 0 var(--res-amarelo);
+}
+
+.res__menu {
+  display: flex;
+  align-self: end;
+  justify-self: end;
+  gap: 34px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.res__menu::-webkit-scrollbar {
+  display: none;
+}
+
+.res__menu-item {
+  position: relative;
+  padding: 10px 2px 20px;
+  color: var(--res-texto);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.res__menu-item:hover {
+  color: var(--res-texto);
+}
+
+.res__menu-item::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  content: "";
+  transition: background 160ms ease;
+}
+
+.res__menu-item:hover::after {
+  background: color-mix(in srgb, var(--res-amarelo) 35%, transparent);
+}
+
+.res__menu-item[aria-current] {
+  font-weight: 800;
+}
+
+.res__menu-item[aria-current]::after {
+  background: var(--res-amarelo);
+}
+
+/* ================================================================ a barra cinza: o local, o turno e a busca */
+.res__filtros {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 30px;
+  padding: 12px 32px 16px;
+  border-radius: 0 0 28px 28px;
+  background: var(--res-cartao-2);
+  box-shadow: 0 10px 16px -12px rgb(0 0 0 / 0.22);
+}
+
+.res__local {
+  position: relative;
+}
+
+.res__local-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 210px;
+  padding: 9px 14px;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+  background: var(--res-cartao);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.res__local-botao:hover {
+  border-color: var(--res-linha-forte);
+}
+
+.res__local-pino {
+  width: 24px;
+  height: 24px;
+  color: var(--res-amarelo);
+  stroke-width: 2.4;
+}
+
+.res__local-seta {
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--res-amarelo);
+  stroke-width: 2.6;
+}
+
+.res__local-lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: 300px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--res-linha);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+}
+
+.res__local-opcao {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.res__local-opcao--larga {
+  grid-column: 1 / -1;
+}
+
+.res__local-opcao:hover,
+.res__local-opcao[aria-selected="true"] {
+  background: var(--res-amarelo-suave);
+}
+
+.res__local-opcao[aria-selected="true"] {
+  color: var(--res-texto);
+  box-shadow: inset 3px 0 0 var(--res-amarelo);
+}
+
+.res__turno {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.res__turno-rotulo {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.res__turnos {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1.5px solid var(--res-amarelo);
+  border-radius: 8px;
+  background: var(--res-cartao);
+}
+
+.res__turno-item {
+  min-width: 46px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.res__turno-item + .res__turno-item {
+  border-left: 1.5px solid var(--res-amarelo);
+}
+
+.res__turno-item[aria-current] {
+  background: var(--res-amarelo);
+  color: var(--res-sobre-amarelo);
+}
+
+.res__turno-item--fora {
+  color: var(--res-texto-3);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.res__municipio-busca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(320px, 100%);
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+  background: var(--res-cartao);
+}
+
+.res__municipio-busca:focus-within,
+.res__busca:focus-within {
+  border-color: var(--res-amarelo);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--res-amarelo) 22%, transparent);
+}
+
+.res__busca-icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--res-texto-3);
+}
+
+.res__busca-campo {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--res-texto);
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+}
+
+.res__busca-campo::placeholder {
+  color: var(--res-texto-3);
+}
+
+.res__busca-campo::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.res .res__busca-campo:focus-visible {
+  outline: 0;
+}
+
+.res__sugestoes {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 6;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--res-linha);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+}
+
+.res__sugestao {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.res__sugestao small {
+  color: var(--res-texto-3);
+  font-weight: 700;
+}
+
+.res__sugestao:hover,
+.res__sugestao[aria-selected="true"] {
+  background: var(--res-amarelo-suave);
+}
+
+.res__sugestao-vazia {
+  padding: 8px 10px;
+  color: var(--res-texto-3);
+  font-size: 13px;
+}
+
+/* ================================================================ o corpo e os cartões */
+.res__corpo {
+  padding: 22px 32px 28px;
+}
+
+.res__pagina {
+  display: grid;
+  gap: 18px;
+}
+
+.res__pagina-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.res__pagina-apoio {
+  color: var(--res-texto-2);
+}
+
+.res__cartao {
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+}
+
+.res__titulo-cartao {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.res__lista-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 6px;
+}
+
+.res__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--res-verde);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.res__link .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.res__link:hover {
+  text-decoration: underline;
+}
+
+.res__carregando-texto {
+  color: var(--res-texto-3);
+}
+
+/* ================================================================ os cargos, em verde */
+.res__cargos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.res__cargos::-webkit-scrollbar {
+  display: none;
+}
+
+.res__cargo {
+  flex: none;
+  padding: 9px 18px;
+  border: 1.5px solid color-mix(in srgb, var(--res-verde) 55%, transparent);
+  border-radius: 9px;
+  background: var(--res-cartao);
+  color: var(--res-verde);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.res__cargo:hover {
+  background: var(--res-verde-suave);
+}
+
+.res__cargo[aria-current] {
+  border-color: var(--res-verde);
+  background: var(--res-verde);
+  color: #fff;
+}
+
+/* ================================================================ o placar: a disputa e as seções totalizadas */
+.res__placar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 28px;
+}
+
+.res__placar-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.res__disputa {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.res__vagas {
+  color: var(--res-texto-2);
+  font-weight: 700;
+}
+
+.res__totalizadas {
+  display: grid;
+  gap: 6px;
+  width: min(380px, 100%);
+}
+
+.res__totalizadas-texto {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.res__totalizadas-texto b {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.res__trilho {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--res-linha);
+}
+
+.res__trilho-cheio {
+  display: block;
+  width: calc(var(--fracao, 0) * 100%);
+  height: 100%;
+  border-radius: 9px;
+  background: var(--res-amarelo);
+  transition: width 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.res__hora {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+/* ================================================================ o desfecho */
+.res__decisao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 18px;
+  border-left: 5px solid var(--res-eleito);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+}
+
+.res__decisao--segundo_turno {
+  border-left-color: var(--res-amarelo);
+}
+
+.res__decisao-rostos {
+  display: inline-flex;
+}
+
+.res__decisao-rostos .res__retrato {
+  --lado: 36px;
+  border-width: 2px;
+}
+
+.res__decisao-rostos .res__retrato + .res__retrato {
+  margin-left: -10px;
+}
+
+.res__decisao-texto {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.res__decisao-hora {
+  color: var(--res-texto-3);
+  font-size: 13px;
+}
+
+/* ================================================================ a grade: os candidatos e o lado */
+/* Os candidatos e a lista ao lado terminam juntos: a coluna da direita não empurra a altura (contain: size), toma a
+   dos candidatos, e a lista que estica rola por dentro. Sem vão embaixo de nenhuma das duas. */
+.res__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  grid-auto-rows: minmax(460px, auto);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.res__lado {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  overflow: hidden;
+  contain: size;
+}
+
+.res__lado > .res__cartao {
+  flex: none;
+}
+
+.res__lado > .res__cartao--estica {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.res__cartao--estica > .res__estados {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+}
+
+/* Com "Ver todos", a lista dos candidatos rola por dentro, para não abrir um vão do lado. */
+.res__candidatos--abertos {
+  max-height: 1180px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.res__ver-resultado {
+  justify-self: end;
+  margin-top: 2px;
+}
+
+.res__busca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(300px, 100%);
+  padding: 0 12px;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+  background: var(--res-cartao-2);
+}
+
+/* O cartão de um candidato, como no site do TSE: o retrato, o número e o partido, a parte nos válidos, a barra, os
+   votos e a situação. O toque no nome pinta o mapa com a parte dele; a estrela salva o perfil. */
+.res__candidato {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "foto nome pct"
+    "foto barra barra"
+    "foto votos selo";
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 6px 12px 4px;
+  border-bottom: 1px solid var(--res-linha);
+}
+
+.res__candidato:last-child {
+  border-bottom: 0;
+}
+
+.res__candidato--alvo {
+  border-radius: 10px;
+  background: var(--res-amarelo-suave);
+}
+
+.res__retrato {
+  --lado: 56px;
+  display: grid;
+  place-items: center;
+  width: var(--lado);
+  height: var(--lado);
+  overflow: hidden;
+  border: 3px solid var(--cor, var(--res-linha-forte));
+  border-radius: 50%;
+  background: var(--res-cartao-2);
+  color: var(--res-texto-2);
+  font-size: calc(var(--lado) * 0.34);
+  font-weight: 800;
+}
+
+.res__candidato > .res__retrato {
+  grid-area: foto;
+}
+
+.res__retrato img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.res__candidato-nome {
+  grid-area: nome;
+  display: grid;
+  min-width: 0;
+}
+
+.res__candidato-nome b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__candidato-nome small {
+  overflow: hidden;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__candidato-alvo {
+  grid-area: nome;
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.res__candidato-alvo:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--res-amarelo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.res__candidato-pct {
+  grid-area: pct;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.res__candidato-barra {
+  grid-area: barra;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--res-linha);
+}
+
+.res__candidato-barra > span {
+  display: block;
+  width: calc(var(--parte, 0) * 100%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--cor, var(--res-verde));
+  transition: width 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.res__candidato-votos {
+  grid-area: votos;
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+.res__candidato-fim {
+  grid-area: selo;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.res__estrela {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--res-texto-3);
+  cursor: pointer;
+}
+
+.res__estrela:hover {
+  background: var(--res-cartao-2);
+  color: var(--res-amarelo-forte);
+}
+
+.res__estrela .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.res__estrela[aria-pressed="true"] {
+  color: var(--res-amarelo);
+}
+
+.res__estrela[aria-pressed="true"] .icone {
+  fill: currentColor;
+}
+
+.res__selo {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.res__selo--eleito {
+  background: var(--res-eleito);
+  color: #fff;
+}
+
+.res__selo--segundo_turno {
+  background: var(--res-amarelo);
+  color: var(--res-sobre-amarelo);
+}
+
+.res__selo--suplente {
+  background: var(--res-cartao-2);
+  color: var(--res-texto-2);
+  box-shadow: inset 0 0 0 1px var(--res-linha-forte);
+}
+
+.res__selo--nao_eleito {
+  color: var(--res-texto-3);
+}
+
+.res__candidato--eleito .res__candidato-pct {
+  color: var(--res-eleito);
+}
+
+/* O relatório de apuração, no fim da contagem: por que o candidato ganhou ou perdeu votos, embaixo do cartão. */
+.res__candidato-porque {
+  grid-column: 2 / -1;
+  color: var(--res-texto-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* A disputa em sigilo (decidida só pelo voto de poucos, que os números contariam): os candidatos e, no fim, quem
+   venceu, sem a parte, os votos, o comparecimento, a lista ao lado, o mapa e a curva. */
+.res--sigilo .res__numeros-faixa,
+.res--sigilo .res__lado,
+.res--sigilo .res__mapa-cartao,
+.res--sigilo .res__curva,
+.res--sigilo .res__candidato-pct,
+.res--sigilo .res__candidato-barra,
+.res--sigilo .res__candidato-votos {
+  display: none;
+}
+
+.res--sigilo .res__grade {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
+}
+
+.res--sigilo .res__candidato {
+  grid-template-areas: "foto nome selo";
+}
+
+.res--sigilo .res__candidato-alvo {
+  pointer-events: none;
+}
+
+.res__sigilo-nota {
+  margin: 2px 0 6px;
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+.res__nada {
+  padding: 16px 4px;
+  color: var(--res-texto-3);
+}
+
+.res__mais {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px dashed var(--res-linha-forte);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--res-texto-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.res__mais:hover {
+  background: var(--res-cartao-2);
+}
+
+/* O comparecimento, como no TSE, numa faixa: o eleitorado das seções apuradas, quem foi, quem faltou e os votos. */
+.res__numeros-faixa {
+  padding: 14px 6px;
+}
+
+.res__numeros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.res__numeros div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px 18px;
+  border-left: 1px solid var(--res-linha);
+}
+
+.res__numeros div:first-child {
+  border-left: 0;
+}
+
+.res__numeros dt {
+  overflow: hidden;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__numeros dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.res__numeros b {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.res__numeros small {
+  color: var(--res-texto-3);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* Os partidos, na proporcional: os votos (candidatos e legenda) e as cadeiras se a apuração terminasse agora. */
+.res__partidos {
+  display: grid;
+}
+
+.res__partido {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "cor nome cadeiras"
+    "cor barra barra";
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--res-linha);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.res__partido:last-child {
+  border-bottom: 0;
+}
+
+.res__partido--alvo {
+  border-radius: 8px;
+  background: var(--res-amarelo-suave);
+}
+
+.res__partido-cor {
+  grid-area: cor;
+  width: 12px;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--cor);
+}
+
+.res__partido-nome {
+  grid-area: nome;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__partido-nome small {
+  margin-left: 6px;
+  color: var(--res-texto-2);
+  font-weight: 600;
+}
+
+.res__partido-cadeiras {
+  grid-area: cadeiras;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.res__partido-cadeiras b {
+  color: var(--res-texto);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.res__partido-barra {
+  grid-area: barra;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--res-linha);
+}
+
+.res__partido-barra > span {
+  display: block;
+  width: calc(var(--parte, 0) * 100%);
+  height: 100%;
+  background: var(--cor);
+}
+
+.res__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: var(--res-verde);
+  color: #fff;
+  font-weight: 800;
+}
+
+.res__botao:hover {
+  background: var(--res-verde-forte);
+}
+
+.res__botao .icone {
+  width: 18px;
+  height: 18px;
+}
+
+/* ================================================================ o mapa */
+.res__mapa-cartao {
+  padding: 0;
+  overflow: hidden;
+}
+
+.res__mapa-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px 20px 12px;
+}
+
+.res__mapa-legenda {
+  margin-top: 2px;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.res__limpar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--res-linha-forte);
+  border-radius: 999px;
+  background: var(--res-cartao);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.res__limpar:hover {
+  background: var(--res-cartao-2);
+}
+
+.res__limpar .icone {
+  width: 15px;
+  height: 15px;
+}
+
+.res__mapa {
+  position: relative;
+  height: clamp(420px, 64vh, 700px);
+  border-top: 1px solid var(--res-linha);
+  background: var(--res-mapa);
+}
+
+.res__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* um dedo rola a página; a pinça de dois dedos é do mapa (js/paginas/jogo-apuracao.js) */
+  touch-action: pan-y;
+}
+
+.res__canvas--arrastando {
+  cursor: grabbing;
+}
+
+/* Os botões do zoom, no canto de baixo, à direita. */
+.res__controles {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+  background: var(--res-cartao);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+
+.res__controle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--res-texto);
+  cursor: pointer;
+}
+
+.res__controle + .res__controle {
+  border-top: 1px solid var(--res-linha);
+}
+
+.res__controle:hover:not(:disabled) {
+  background: var(--res-cartao-2);
+}
+
+.res__controle:disabled {
+  color: var(--res-texto-3);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.res__controle .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.res__linhas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.res__linhas path {
+  fill: none;
+  stroke: var(--res-texto-3);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.res__rotulos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A etiqueta de um estado: a sigla, a cor de quem lidera e a parte dele. */
+.res__uf {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 5px;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  color: var(--res-texto);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+
+.res__uf b {
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.res__uf-cor {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--cor);
+}
+
+.res__uf-vazio {
+  color: var(--res-texto-3);
+}
+
+/* Os estados pequenos do litoral, na coluna: a caixa na cor de quem lidera. */
+.res__uf--coluna {
+  min-width: 62px;
+  justify-content: space-between;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--cor, #7d8590) 60%, transparent);
+  background: color-mix(in srgb, var(--cor, #7d8590) 16%, #fff);
+  font-size: 12px;
+  transform: translate(0, -50%);
+}
+
+:root[data-tema="escuro"] .res__uf {
+  border-color: rgb(255 255 255 / 0.08);
+  background: rgb(20 23 27 / 0.78);
+  color: #fff;
+}
+
+:root[data-tema="escuro"] .res__uf--coluna {
+  background: color-mix(in srgb, var(--cor, #3a414b) 40%, #14171b);
+}
+
+.res__uf--coluna .res__uf-cor {
+  display: none;
+}
+
+/* Na eleição municipal, a etiqueta de cada cidade em disputa: a mais ao norte das duas de um estado em cima, a outra
+   embaixo; a da disputa aberta, marcada. */
+.res__uf--cidade {
+  cursor: pointer;
+}
+
+.res__uf--acima {
+  transform: translate(-50%, calc(-100% - 5px));
+}
+
+.res__uf--abaixo {
+  transform: translate(-50%, 5px);
+}
+
+.res__uf--cidade[aria-current] {
+  border-color: var(--res-verde);
+  box-shadow: 0 0 0 1px var(--res-verde), 0 1px 4px rgb(0 0 0 / 0.12);
+}
+
+.res__voltar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid var(--res-linha);
+  border-radius: 999px;
+  background: var(--res-cartao);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.res__voltar:hover {
+  background: var(--res-cartao-2);
+}
+
+.res__voltar .icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* A dica do município, ao apontar (ou ao tocar). */
+.res__dica {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  min-width: 190px;
+  max-width: 270px;
+  padding: 10px 12px;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+  background: var(--res-cartao);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.2);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.res__dica-nome {
+  font-weight: 800;
+}
+
+.res__dica-apuradas,
+.res__dica-vazio {
+  color: var(--res-texto-3);
+  font-size: 12px;
+}
+
+.res__dica-lista {
+  display: grid;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.res__dica-lista li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.res__dica-lista span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__dica-cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--cor);
+}
+
+/* A ficha do município que a busca (ou o clique) escolheu: o que já foi contado nele. */
+.res__ficha {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  width: min(320px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--res-linha);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.2);
+}
+
+.res__ficha-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.res__ficha-nome {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.res__ficha-apoio {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.res__ficha-fechar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--res-cartao-2);
+  cursor: pointer;
+}
+
+.res__ficha-fechar .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.res__ficha-lista {
+  display: grid;
+  gap: 6px;
+}
+
+.res__ficha-lista li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.res__ficha-lista span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__ficha-lista b {
+  font-variant-numeric: tabular-nums;
+}
+
+.res__ficha-lista i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--cor);
+}
+
+.res__carregando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--res-texto-3);
+}
+
+.res__carregando .icone {
+  width: 28px;
+  height: 28px;
+}
+
+/* A escala do mapa de calor: a parte do candidato (ou do partido), do menor ao maior município. */
+.res__escala {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 220px;
+  padding: 8px 12px;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+  background: var(--res-cartao);
+  font-size: 12px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+
+.res__escala-barra {
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--apv-calor-0), var(--cor));
+}
+
+.res__escala-numeros {
+  display: flex;
+  justify-content: space-between;
+  color: var(--res-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================ a curva da apuração */
+.res__curva-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.res__chaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.res__chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.res__chave i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--cor);
+}
+
+.res__grafico-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.res__grade-linha {
+  stroke: var(--res-linha);
+  stroke-width: 1;
+}
+
+.res__eixo {
+  fill: var(--res-texto-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__linha {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.res__ponto-da-curva {
+  fill: var(--cor);
+  stroke: var(--res-cartao);
+  stroke-width: 2;
+}
+
+.res__valor {
+  fill: var(--cor);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__curva-vazia {
+  padding: 24px 0;
+  color: var(--res-texto-3);
+  text-align: center;
+}
+
+/* ================================================================ o resumo geral */
+.res__resumos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.res__resumo {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.res__resumo:hover {
+  border-color: var(--res-amarelo);
+  transform: translateY(-1px);
+}
+
+.res__resumo-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.res__resumo-cargo {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.res__resumo-uf {
+  color: var(--res-verde);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.res__resumo-fracao {
+  display: grid;
+  gap: 4px;
+  color: var(--res-texto-2);
+  font-size: 12px;
+}
+
+.res__resumo-fracao .res__trilho {
+  height: 6px;
+}
+
+.res__resumo-pessoas {
+  display: grid;
+  gap: 8px;
+}
+
+.res__resumo-pessoa {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.res__resumo-pessoa .res__retrato {
+  --lado: 36px;
+  border-width: 2px;
+}
+
+.res__resumo-pessoa b {
+  display: block;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__resumo-pessoa small {
+  color: var(--res-texto-2);
+  font-size: 12px;
+}
+
+.res__resumo-pct {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.res__resumo-desfecho {
+  padding-top: 8px;
+  border-top: 1px solid var(--res-linha);
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.res__resumo-desfecho b {
+  color: var(--res-eleito);
+}
+
+/* ================================================================ o quociente eleitoral */
+.res__quociente {
+  display: grid;
+  gap: 18px;
+}
+
+.res__q-situacao {
+  color: var(--res-texto-2);
+  font-weight: 700;
+}
+
+.res__conta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.res__conta-caixa {
+  display: grid;
+  gap: 2px;
+  min-width: 150px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--res-cartao-2);
+}
+
+.res__conta-caixa small {
+  color: var(--res-texto-2);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.res__conta-caixa b {
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__conta-caixa--resultado {
+  background: var(--res-amarelo-suave);
+  box-shadow: inset 0 0 0 2px var(--res-amarelo);
+}
+
+.res__conta-sinal {
+  color: var(--res-texto-3);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.res__q-apoio {
+  margin-top: 10px;
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+.res__tabela-moldura {
+  overflow-x: auto;
+}
+
+.res__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__tabela th {
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--res-linha);
+  color: var(--res-texto-2);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.res__tabela th:first-child,
+.res__tabela td:first-child {
+  text-align: left;
+}
+
+.res__tabela td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--res-linha);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.res__tabela tr:last-child td {
+  border-bottom: 0;
+}
+
+.res__tabela-partido {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+
+.res__tabela-partido i {
+  width: 10px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--cor);
+}
+
+.res__tabela-total {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.res__tabela-fora td {
+  color: var(--res-texto-3);
+}
+
+.res__etiqueta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--res-cartao-2);
+  color: var(--res-texto-3);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.res__sobras {
+  display: grid;
+  gap: 8px;
+}
+
+.res__sobra {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--res-cartao-2);
+  font-size: 13.5px;
+}
+
+.res__sobra-rodada {
+  color: var(--res-texto-3);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__sobra-conta {
+  color: var(--res-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.res__sobra-conta b {
+  color: var(--res-texto);
+}
+
+.res__eleitos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.res__eleito {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--res-cartao-2);
+}
+
+.res__eleito .res__retrato {
+  --lado: 40px;
+  border-width: 2px;
+}
+
+.res__eleito b {
+  display: block;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__eleito small {
+  color: var(--res-texto-2);
+  font-size: 12px;
+}
+
+.res__pisos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.res__piso {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--res-amarelo);
+  border-radius: 10px;
+  background: var(--res-cartao-2);
+}
+
+.res__piso b {
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__piso small {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+/* ================================================================ os perfis salvos */
+.res__perfis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.res__perfil {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "disputa disputa disputa"
+    "foto nome numeros"
+    "foto fim fim";
+  align-items: center;
+  gap: 6px 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+}
+
+.res__perfil > .res__retrato {
+  grid-area: foto;
+}
+
+.res__perfil-disputa {
+  grid-area: disputa;
+  color: var(--res-verde);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.res__perfil .res__candidato-nome {
+  grid-area: nome;
+}
+
+.res__perfil-numeros {
+  grid-area: numeros;
+  display: grid;
+  justify-items: end;
+}
+
+.res__perfil-numeros b {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.res__perfil-numeros small {
+  color: var(--res-texto-2);
+  font-size: 12px;
+}
+
+.res__perfil-fim {
+  grid-area: fim;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.res__vazio {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  border-radius: 14px;
+  background: var(--res-cartao);
+  color: var(--res-texto-2);
+  text-align: center;
+  box-shadow: var(--res-sombra);
+}
+
+.res__vazio .icone {
+  width: 30px;
+  height: 30px;
+  color: var(--res-amarelo);
+}
+
+/* ================================================================ o rodapé e os avisos */
+.res__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 14px 32px;
+  border-top: 1px solid var(--res-linha);
+  background: var(--res-cartao);
+  color: var(--res-texto-3);
+  font-size: 12px;
+}
+
+.res__aviso {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px 32px 32px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+  font-size: 15px;
+}
+
+.res__aviso .icone {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--res-amarelo);
+}
+
+.res__aviso b {
+  display: block;
+  font-size: 17px;
+}
+
+/* O ensaio, fora da produção: a faixa com a velocidade e o recomeço, acima do site. */
+.res-ensaio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px dashed color-mix(in srgb, var(--cor-alerta) 55%, var(--cor-borda));
+  border-radius: var(--raio-3);
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.res-ensaio__velocidades {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.res-ensaio__velocidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  color: var(--cor-texto-secundario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.res-ensaio__velocidade[aria-current] {
+  border-color: var(--cor-texto);
+  background: var(--cor-texto);
+  color: var(--cor-fundo);
+}
+
+/* ================================================================ telas menores */
+@media (max-width: 1100px) {
+  .res__topo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .res__menu {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    gap: 24px;
+  }
+
+  .res__menu-item {
+    padding: 6px 2px 14px;
+  }
+}
+
+@media (max-width: 960px) {
+  .res__grade {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .res__lado {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    overflow: visible;
+    contain: none;
+  }
+
+  /* uma coluna só: a lista ao lado volta à altura do conteúdo, com o teto dela e a rolagem por dentro */
+  .res__lado > .res__cartao--estica {
+    display: block;
+  }
+
+  .res__cartao--estica > .res__estados {
+    max-height: 420px;
+  }
+
+  .res__numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+
+  .res__numeros div:nth-child(4) {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .res__numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .res__numeros div:nth-child(4) {
+    border-left: 1px solid var(--res-linha);
+  }
+
+  .res__numeros div:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .res__numeros div {
+    padding: 2px 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .res {
+    border-radius: 14px;
+  }
+
+  .res__faixa {
+    padding: 5px 16px;
+    font-size: 11px;
+  }
+
+  .res__orgao {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .res__topo {
+    gap: 4px 18px;
+    padding: 10px 16px 0;
+  }
+
+  .res__marca {
+    padding-bottom: 8px;
+  }
+
+  .res__marca-ano {
+    font-size: 26px;
+  }
+
+  .res__eleicao {
+    padding-bottom: 8px;
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+  }
+
+  /* a lista sai do botão para a esquerda, por cima da marca: à direita não cabe */
+  .res__eleicao--escolha {
+    overflow: visible;
+  }
+
+  .res__eleicao-lista {
+    right: 0;
+    left: auto;
+    min-width: 0;
+  }
+
+  .res__eleicao-opcao {
+    font-size: 14px;
+  }
+
+  .res__menu-item {
+    font-size: 14px;
+  }
+
+  .res__filtros {
+    gap: 12px 16px;
+    padding: 10px 16px 14px;
+    border-radius: 0 0 20px 20px;
+  }
+
+  .res__local-botao {
+    min-width: 0;
+    font-size: 15px;
+  }
+
+  .res__municipio-busca {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .res__corpo {
+    padding: 16px 12px 20px;
+  }
+
+  .res__cartao {
+    padding: 14px 14px;
+  }
+
+  .res__disputa {
+    font-size: 21px;
+  }
+
+  .res__retrato {
+    --lado: 46px;
+  }
+
+  .res__candidato-pct {
+    font-size: 19px;
+  }
+
+  .res__busca {
+    width: 100%;
+  }
+
+  .res__mapa {
+    height: 420px;
+  }
+
+  .res__rodape {
+    padding: 12px 16px;
+  }
+
+  .res__ficha {
+    top: auto;
+    bottom: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .res *,
+  .res *::before,
+  .res *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Os estados, no mapa do presidente: quem lidera em cada um e quanto já foi apurado; o toque aproxima. */
+.res__estados {
+  display: grid;
+  align-content: start;
+  max-height: 460px;
+  overflow-y: auto;
+  margin-top: 6px;
+  scrollbar-width: thin;
+}
+
+.res__estado {
+  display: grid;
+  grid-template-columns: 30px 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--res-linha);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.res__estado:last-child {
+  border-bottom: 0;
+}
+
+.res__estado:hover,
+.res__estado[aria-current] {
+  border-radius: 8px;
+  background: var(--res-amarelo-suave);
+}
+
+.res__estado-uf {
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.res__estado i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--cor, var(--res-linha-forte));
+}
+
+.res__estado-nome {
+  overflow: hidden;
+  color: var(--res-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res__estado-numeros {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.res__estado-numeros b {
+  font-weight: 900;
+}
+
+.res__estado-numeros small {
+  color: var(--res-texto-3);
+  font-size: 11px;
+}
+
+.res__ficha-lista li.res__ficha-alvo {
+  margin: 0 -6px 2px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--res-amarelo-suave);
+  font-weight: 800;
+}
+
+.res__cartao > .res__titulo-cartao + * {
+  margin-top: 12px;
+}
+
+@media (max-width: 520px) {
+  .res__uf {
+    padding: 1px 4px;
+    font-size: 9.5px;
+  }
+
+  .res__uf--vazia {
+    opacity: 0.7;
+  }
+}
+
+/* As maiores cidades, nas disputas dos estados: a cor e o nome de quem lidera, a parte dele e o apurado. */
+.res__cidade {
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+}
+
+.res__cidade .res__estado-nome b {
+  color: var(--res-texto);
+  font-weight: 800;
+}

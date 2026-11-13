@@ -1,0 +1,1327 @@
+/* Mercado (templates/prototipo/mercado.html): letreiro das cotações, gráfico do índice, empresas
+   listadas, livro de ofertas (painel escuro, como um terminal de bolsa), ordem, carteira e
+   leilões. Alta e baixa usam as cores do voto sim e não, sempre com a setinha junto. */
+
+/* Setinhas feitas em CSS (as fontes não têm triângulo). */
+.mercado-variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mercado-variacao::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-inline: 4px solid transparent;
+}
+
+.mercado-variacao--alta { color: var(--cor-voto-sim); }
+.mercado-variacao--baixa { color: var(--cor-voto-nao); }
+.mercado-variacao--alta::before { border-bottom: 6px solid currentColor; }
+.mercado-variacao--baixa::before { border-top: 6px solid currentColor; }
+
+.mercado-nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ estatais */
+/* As logos reais aparecem como são, transparentes, sem selo branco (pedido do usuário em 15/10/2026). */
+.mercado-estatais {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mercado-estatal {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+}
+
+.mercado-estatal__logo {
+  display: grid;
+  place-items: center start;
+  height: 72px;
+}
+
+.mercado-estatal__logo img {
+  max-width: 100%;
+  max-height: 56px;
+  object-fit: contain;
+}
+
+.mercado-estatal__nome h2 {
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.mercado-estatal__nome small {
+  color: var(--cor-texto-suave);
+}
+
+.mercado-estatal__dados {
+  display: grid;
+  margin: 0;
+}
+
+.mercado-estatal__dados div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-height: 40px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.mercado-estatal__dados dt {
+  color: var(--cor-texto-suave);
+}
+
+.mercado-estatal__dados dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* o papel da estatal na bolsa: o código, o preço e a variação do dia, que levam à página dele */
+.mercado-estatal__bolsa dt { white-space: nowrap; }
+
+.mercado-estatal__papel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 var(--espaco-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mercado-estatal__papel:hover > .mono:first-child { color: var(--cor-marca); }
+
+.mercado-estatal__pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: inherit;
+}
+
+.mercado-estatal__nome h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mercado-estatal__nome h2 a:hover { text-decoration: underline; }
+
+/* a página de uma estatal (17/10/2026): a logo no alto, as decisões em vigor e a saída de quem preside */
+.mercado-estatal__logo--alto {
+  height: 56px;
+  min-width: 96px;
+}
+
+.mercado-estatal__logo--alto img { max-height: 48px; }
+
+.mercado-decisoes__valor {
+  display: grid;
+  justify-items: end;
+  gap: var(--espaco-1);
+  text-align: right;
+}
+
+.mercado-decisoes__valor > .mono {
+  color: var(--cor-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.mercado-estatal__deixar {
+  justify-self: start;
+  margin-top: var(--espaco-3);
+}
+
+/* ================================================================ letreiro */
+.mercado-letreiro {
+  position: relative;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.mercado-letreiro__faixa {
+  display: flex;
+  width: max-content;
+  padding-right: 48px;
+  animation: mercado-correr 42s linear infinite;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 4%, black 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 4%, black 90%, transparent);
+}
+
+.mercado-letreiro:hover .mercado-letreiro__faixa,
+.mercado-letreiro:focus-within .mercado-letreiro__faixa,
+.mercado-letreiro[data-pausado] .mercado-letreiro__faixa {
+  animation-play-state: paused;
+}
+
+.mercado-letreiro__lista {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mercado-letreiro__lista li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-5);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+  border-right: 1px solid var(--cor-borda);
+}
+
+.mercado-letreiro__lista strong {
+  font-family: var(--fonte-mono);
+  font-weight: 600;
+}
+
+.mercado-letreiro__lista li > .mono:not(.mercado-variacao) {
+  color: var(--cor-texto-secundario);
+}
+
+/* Pausar: exigência de acessibilidade para o que se mexe sozinho por mais de 5 s. */
+.mercado-letreiro__pausa {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.mercado-letreiro__pausa:hover {
+  color: var(--cor-texto);
+}
+
+.mercado-letreiro__pausa:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.mercado-letreiro__icone-play {
+  display: none;
+  width: 14px;
+  height: 14px;
+}
+
+.mercado-letreiro__icone-pausa {
+  width: 10px;
+  height: 11px;
+  border-inline: 3px solid currentColor;
+}
+
+.mercado-letreiro__pausa[aria-pressed="true"] .mercado-letreiro__icone-play {
+  display: block;
+}
+
+.mercado-letreiro__pausa[aria-pressed="true"] .mercado-letreiro__icone-pausa {
+  display: none;
+}
+
+@keyframes mercado-correr {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ================================================================ gráfico do índice */
+.mercado-grafico {
+  position: relative;
+  height: 260px;
+}
+
+.mercado-grafico svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mercado-grafico__grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+}
+
+.mercado-grafico__eixo {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  fill: var(--cor-texto-suave);
+}
+
+.mercado-grafico__linha {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mercado-grafico__area {
+  fill: var(--cor-marca-suave);
+  opacity: 0.7;
+}
+
+.mercado-grafico__ponto {
+  fill: var(--cor-marca);
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+}
+
+.mercado-grafico__guia {
+  stroke: var(--cor-borda-forte);
+  stroke-dasharray: 3 3;
+  opacity: 0;
+}
+
+.mercado-grafico[data-apontando] .mercado-grafico__guia {
+  opacity: 1;
+}
+
+.mercado-grafico__alvo {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+/* A linha se desenha quando o gráfico aparece. */
+.js .mercado-grafico__linha {
+  stroke-dasharray: var(--comprimento);
+  stroke-dashoffset: var(--comprimento);
+}
+
+.js .mercado-grafico.esta-visivel .mercado-grafico__linha {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.6s var(--curva-saida);
+}
+
+/* ================================================================ empresas listadas */
+.mercado-tabela th,
+.mercado-tabela td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.mercado-setor {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+.mercado-setor small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.cartao-jogo .tabela .tabela__numero {
+  white-space: nowrap;
+}
+
+.mercado-tabela__linha[aria-current="true"] {
+  background: var(--cor-marca-suave);
+}
+
+.mercado-tabela__linha[aria-current="true"]:hover {
+  background: var(--cor-marca-suave);
+}
+
+.mercado-papel {
+  display: grid;
+  gap: 1px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-1);
+  cursor: pointer;
+}
+
+.mercado-papel b {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.mercado-papel span {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.mercado-papel:hover b {
+  color: var(--cor-marca);
+}
+
+.mercado-papel:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+/* ================================================================ livro de ofertas */
+.mercado-livro__painel[hidden] {
+  display: none;
+}
+
+.mercado-livro__painel {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.mercado-livro__colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-3);
+}
+
+.mercado-livro__lado {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.mercado-livro__lado th {
+  padding: 0 var(--espaco-2) var(--espaco-2);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracado-rotulo);
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--cor-inverso-suave);
+}
+
+.mercado-livro__lado .tabela__numero {
+  font-family: var(--fonte-mono);
+  text-align: right;
+}
+
+/* Cada nível leva a barra da profundidade atrás, na cor do lado. */
+.mercado-livro__nivel {
+  --cor-do-lado: var(--cor-inverso-sim);
+}
+
+.mercado-livro__lado--venda .mercado-livro__nivel {
+  --cor-do-lado: var(--cor-inverso-nao);
+}
+
+.mercado-livro__nivel td {
+  padding: 5px var(--espaco-2);
+  white-space: nowrap;
+  background: linear-gradient(to left, color-mix(in srgb, var(--cor-do-lado) 18%, transparent) var(--profundidade, 0%), transparent 0);
+  border-top: 1px solid var(--cor-inverso-borda);
+}
+
+.mercado-livro__nivel td:first-child {
+  color: var(--cor-do-lado);
+  background: none;
+}
+
+.mercado-livro__formador {
+  margin-left: var(--espaco-2);
+  padding: 0 5px;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-inverso-texto);
+  border: 1px solid var(--cor-inverso-borda);
+  border-radius: var(--raio-1);
+  cursor: help;
+}
+
+.mercado-faixa {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.mercado-faixa__rotulo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin: 0;
+  font-size: var(--texto-xs);
+}
+
+.mercado-faixa__trilho {
+  position: relative;
+  height: 6px;
+  margin: var(--espaco-5) 0 0;
+  background: linear-gradient(90deg, var(--cor-inverso-nao), var(--cor-inverso-alerta), var(--cor-inverso-sim));
+  border-radius: var(--raio-pilula);
+  opacity: 0.85;
+}
+
+.mercado-faixa__marca {
+  position: absolute;
+  left: var(--posicao, 50%);
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--cor-inverso-texto);
+  border: 3px solid var(--cor-inverso-fundo);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mercado-faixa__marca span {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.mercado-livro__explica {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-top: var(--espaco-3);
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--cor-inverso-suave);
+  border-top: 1px solid var(--cor-inverso-borda);
+}
+
+.mercado-livro__explica .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-inverso-marca);
+}
+
+.mercado-livro__explica b {
+  color: var(--cor-inverso-texto);
+}
+
+/* ================================================================ ordem */
+.mercado-ordem {
+  gap: var(--espaco-4);
+}
+
+.mercado-ordem .opcoes {
+  grid-template-columns: 1fr 1fr;
+}
+
+.mercado-ordem__resumo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.mercado-ordem__resumo dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.mercado-ordem__resumo dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.mercado-ordem__negativo {
+  color: var(--cor-erro);
+}
+
+/* ================================================================ carteira e leilões */
+.mercado-carteira__total td {
+  font-weight: 600;
+  color: var(--cor-texto);
+  background: var(--cor-superficie-suave);
+  border-top: 1px solid var(--cor-borda-forte);
+}
+
+.mercado-leiloes {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mercado-leilao {
+  display: grid;
+  gap: var(--espaco-2);
+  justify-items: start;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.mercado-leilao__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  width: 100%;
+}
+
+.mercado-leilao__fecha {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.mercado-leilao__nome {
+  margin: 0;
+  font-size: var(--texto-md);
+}
+
+.mercado-leilao__tipo {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.mercado-leilao__numeros {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--espaco-5);
+  margin: var(--espaco-1) 0 var(--espaco-2);
+}
+
+.mercado-leilao__numeros dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.mercado-leilao__numeros dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+/* O formulário do lance ocupa o pop-up inteiro: cabeçalho, corpo e rodapé ficam dentro dele. */
+.mercado-dialogo__formulario {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0;
+  min-height: 0;
+}
+
+/* ================================================================ larguras */
+@media (max-width: 600px) {
+  /* Fichas compactas: três dados por linha, com o rótulo em cima, para a lista não ficar
+     comprida demais no celular. */
+  .mercado-tabela tbody tr,
+  .mercado-tabela tfoot tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaco-3) var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .mercado-tabela.tabela--empilhavel td {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 2px;
+    padding: 0;
+    text-align: left;
+  }
+
+  .mercado-tabela td.tabela__principal {
+    grid-column: 1 / -1;
+  }
+
+  .cartao-jogo .mercado-tabela .tabela__numero {
+    white-space: normal;
+  }
+
+  .mercado-livro__colunas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-4);
+  }
+
+  .mercado-tabela tfoot td:empty {
+    display: none;
+  }
+
+  .mercado-letreiro {
+    border-radius: var(--raio-3);
+  }
+
+  .mercado-grafico {
+    height: 200px;
+  }
+
+  .mercado-leilao__numeros {
+    grid-template-columns: repeat(2, auto);
+    gap: var(--espaco-3) var(--espaco-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mercado-letreiro__faixa {
+    animation: none;
+  }
+
+  .mercado-letreiro__pausa {
+    display: none;
+  }
+}
+
+/* ================================================================ o mercado do jogo (templates/jogo/mercado*.html) */
+/* A lista das empresas, as empresas por setor, a demanda dos setores de um estado e a página pública de uma empresa
+   (docs/11, "O mercado no jogo"). */
+.mercado-acao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.mercado-vazio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.mercado-por-setor,
+.mercado-demanda {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mercado-por-setor__icone,
+.mercado-demanda__icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--cor-marca);
+  background: color-mix(in srgb, var(--cor-marca) 10%, transparent);
+  border-radius: var(--raio-2);
+}
+
+.mercado-por-setor__icone {
+  width: 28px;
+  height: 28px;
+}
+
+.mercado-por-setor__icone .icone,
+.mercado-demanda__icone .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.mercado-por-setor li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  font-size: var(--texto-sm);
+}
+
+.mercado-estados {
+  justify-self: start;
+}
+
+.mercado-demanda__linha {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto auto minmax(80px, 140px);
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-4);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.mercado-demanda__linha:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mercado-demanda__setor {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mercado-demanda__setor small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.mercado-demanda__valor {
+  font-size: var(--texto-md);
+  font-weight: 650;
+}
+
+.mercado-demanda__grafico {
+  height: 36px;
+}
+
+/* ================================================================ o registro das empresas (templates/jogo/mercado.html) */
+/* Como a consulta da Junta Comercial (24/10/2026): um painel só, com a busca e os filtros no alto, o total e o Limpar,
+   a tabela (a linha inteira leva à empresa) e as páginas embaixo. No celular, cada linha vira uma ficha
+   (.tabela--empilhavel). */
+.registro {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.registro__alto {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.4fr);
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.registro__busca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--cor-texto-suave);
+}
+
+.registro__busca .icone {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.registro__busca .campo__entrada {
+  min-height: 46px;
+  padding-left: 42px;
+}
+
+.registro__busca .campo__entrada::-webkit-search-cancel-button {
+  display: none;
+}
+
+.registro__filtros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.registro__filtro .selecao__gatilho {
+  font-size: var(--texto-sm);
+}
+
+.registro__resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-height: 48px;
+  padding: 6px var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.registro__resumo p {
+  margin: 0;
+}
+
+.registro__resumo b {
+  color: var(--cor-texto);
+}
+
+/* O Limpar só aparece com algum filtro (o .botao venceria o hidden do navegador). */
+.registro .botao[hidden] {
+  display: none;
+}
+
+.registro__rolagem {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.registro__tabela th:first-child,
+.registro__tabela td:first-child {
+  padding-left: var(--espaco-4);
+}
+
+.registro__tabela th:last-child,
+.registro__tabela td:last-child {
+  padding-right: var(--espaco-4);
+}
+
+.registro__tabela th {
+  background: transparent;
+}
+
+.registro__tabela td {
+  vertical-align: middle;
+}
+
+.registro__tabela tbody tr {
+  cursor: pointer;
+}
+
+.registro__tabela tbody tr:hover .registro__nome > a {
+  color: var(--cor-marca);
+}
+
+.registro__empresa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 220px;
+}
+
+.registro__nome {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.registro__nome > a {
+  overflow: hidden;
+  font-weight: 620;
+  color: var(--cor-texto);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.registro__nome > a:focus-visible {
+  border-radius: var(--raio-1);
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.registro__nome small,
+.registro__duas small {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.registro__codigo {
+  font-weight: 600;
+  color: var(--cor-marca);
+  text-decoration: none;
+}
+
+.registro__codigo:hover {
+  text-decoration: underline;
+}
+
+.registro__duas {
+  display: grid;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.registro__cnpj {
+  white-space: nowrap;
+}
+
+.registro__ordenavel button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-1);
+}
+
+.registro__ordenavel button:hover,
+.registro__ordenavel[aria-sort] button {
+  color: var(--cor-texto);
+}
+
+.registro__ordenavel button:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.registro__ordenavel .icone {
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+  transition: transform var(--duracao-2), opacity var(--duracao-2);
+}
+
+.registro__ordenavel button:hover .icone {
+  opacity: 0.45;
+}
+
+.registro__ordenavel[aria-sort] .icone {
+  opacity: 1;
+}
+
+.registro__ordenavel[aria-sort="ascending"] .icone {
+  transform: rotate(180deg);
+}
+
+.registro__vazio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
+  text-align: center;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.registro__vazio[hidden],
+.registro__paginas[hidden] {
+  display: none;
+}
+
+.registro__vazio p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.registro__paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.registro__paginas p {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.registro__numeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.registro__pagina {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  font: inherit;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  transition: color var(--duracao-2), background-color var(--duracao-2), border-color var(--duracao-2);
+}
+
+.registro__pagina:hover:not(:disabled) {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.registro__pagina:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.registro__pagina[aria-current="page"] {
+  color: var(--cor-texto);
+  background: var(--cor-marca-suave);
+  border-color: color-mix(in srgb, var(--cor-marca) 55%, var(--cor-borda));
+}
+
+.registro__pagina:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.registro__pagina .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.registro__pulo {
+  padding: 0 4px;
+  color: var(--cor-texto-suave);
+}
+
+.mercado-sem-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
+  text-align: center;
+}
+
+.mercado-sem-resultado p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 1180px) {
+  .registro__alto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .registro__filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .registro__alto {
+    padding: var(--espaco-3);
+  }
+
+  .registro__filtros {
+    gap: var(--espaco-2);
+  }
+
+  .registro__resumo,
+  .registro__paginas {
+    padding-inline: var(--espaco-3);
+  }
+
+  .registro__tabela tbody tr {
+    padding-inline: var(--espaco-3);
+  }
+
+  .registro__tabela td:first-child,
+  .registro__tabela td:last-child {
+    padding-inline: 0;
+  }
+
+  .registro__empresa {
+    min-width: 0;
+  }
+
+  .registro__duas {
+    white-space: normal;
+  }
+
+  .registro__paginas {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .registro__ordenavel .icone,
+  .registro__pagina {
+    transition: none;
+  }
+}
+
+/* A parte de cada acionista, numa barra do lado do nome. */
+.mercado-socios__barra {
+  display: block;
+  width: clamp(72px, 10vw, 140px);
+}
+
+/* ================================================================ o cartão do CNPJ (templates/jogo/mercado_empresa.html) */
+/* O registro da empresa como o comprovante de inscrição (24/10/2026): os campos em caixas, separados por linhas
+   finas (o fundo da grade aparece no vão de 1 px), o rótulo pequeno em cima e o valor embaixo. */
+.cnpj {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.cnpj__alto {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--cor-superficie-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.cnpj__orgao {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.cnpj__titulo {
+  margin: 4px 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--cor-texto);
+}
+
+.cnpj__emitido {
+  flex: none;
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.cnpj__campos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--cor-borda);
+}
+
+.cnpj__campo {
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-5);
+  background: var(--cor-superficie);
+}
+
+.cnpj__campo--2 {
+  grid-column: span 2;
+}
+
+.cnpj__campo--4 {
+  grid-column: 1 / -1;
+}
+
+.cnpj__campo dt {
+  margin-bottom: 6px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.cnpj__campo dd {
+  margin: 0;
+  font-weight: 560;
+  color: var(--cor-texto);
+  overflow-wrap: anywhere;
+}
+
+.cnpj__campo dd small {
+  margin-left: 6px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.cnpj__campo--nome dd {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+  .cnpj__alto {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .cnpj__campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cnpj__campo {
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .cnpj__campo--2 {
+    grid-column: 1 / -1;
+  }
+}
+
+.mercado-dono {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mercado-dono span {
+  display: grid;
+  gap: 2px;
+}
+
+.mercado-dono small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.mercado-dono:hover b {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .mercado-demanda__linha {
+    grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  }
+
+  .mercado-demanda__grafico {
+    grid-column: 2 / -1;
+  }
+}

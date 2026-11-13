@@ -1,0 +1,450 @@
+/* Indicadores (templates/jogo/indicadores.html, indicadores_tema.html e indicador.html; peças em
+   templates/jogo/_indicadores.html): a ficha, os quadros, o gráfico grande e a comparação dos locais. O que passou da
+   linha do alerta sai em vermelho: o número na cor do erro e um filete de cima no quadro, sem pintar o cartão.
+   Cores só dos tokens do base.css, nos dois temas. */
+
+/* ================================================================ o resumo da ficha */
+.indicadores__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-5);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.indicadores__resumo .etiqueta .icone {
+  width: 13px;
+  height: 13px;
+  margin-right: 4px;
+}
+
+/* A planilha da Ficha, no fim da linha do local e da data. */
+.indicadores__planilha {
+  margin-left: auto;
+}
+
+.indicadores__unidade {
+  margin-left: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ a ficha */
+.indicadores__ficha {
+  columns: 2 420px;
+  column-gap: var(--espaco-5);
+}
+
+.indicadores__ficha > .cartao-jogo {
+  break-inside: avoid;
+  margin-bottom: var(--espaco-5);
+}
+
+.indicadores__linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicadores__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(5.5rem, auto) 5.25rem;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 9px 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.indicadores__linha:first-child {
+  border-top: 0;
+}
+
+/* a lista longa do tema, em duas colunas na tela larga */
+.indicadores__linhas--duas {
+  columns: 2 360px;
+  column-gap: var(--espaco-6);
+}
+
+.indicadores__linhas--duas .indicadores__linha {
+  break-inside: avoid;
+}
+
+.indicadores__linhas--duas .indicadores__linha:first-child {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.indicadores__nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.indicadores__nome:hover {
+  color: var(--cor-marca);
+}
+
+.indicadores__nome .icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--cor-erro);
+}
+
+.indicadores__mini .linha-da-serie {
+  width: 64px;
+  height: 22px;
+}
+
+.indicadores__valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.indicadores__mudanca {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.indicadores__linha--alerta .indicadores__valor,
+.indicadores__linha--alerta .indicadores__nome {
+  color: var(--cor-erro);
+}
+
+.indicadores__linha--alerta .linha-da-serie__linha {
+  stroke: var(--cor-erro);
+}
+
+.indicadores__linha--alerta .linha-da-serie__area {
+  fill: color-mix(in srgb, var(--cor-erro) 12%, transparent);
+}
+
+/* ================================================================ variação */
+.indicadores__variacao--melhorou { color: var(--cor-sucesso); }
+.indicadores__variacao--piorou { color: var(--cor-erro); }
+.indicadores__variacao--neutra { color: var(--cor-texto-suave); }
+
+/* ================================================================ o quadro */
+.indicadores__quadro {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--duracao-2, 120ms) ease;
+}
+
+.indicadores__quadro:hover {
+  border-color: var(--cor-borda-forte);
+}
+
+.indicadores__pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 1.25rem;
+}
+
+.indicadores__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--texto-2xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-erro);
+}
+
+.indicadores__selo .icone {
+  width: 12px;
+  height: 12px;
+}
+
+.indicadores__quadro--alerta {
+  border-top: 3px solid var(--cor-erro);
+}
+
+.indicadores__quadro--alerta .indicador__valor {
+  color: var(--cor-erro);
+}
+
+.indicadores__quadro--alerta .linha-da-serie__linha {
+  stroke: var(--cor-erro);
+}
+
+.indicadores__quadro--alerta .linha-da-serie__area {
+  fill: color-mix(in srgb, var(--cor-erro) 12%, transparent);
+}
+
+/* ================================================================ o gráfico grande */
+.indicadores__graficos {
+  margin-top: var(--espaco-5);
+}
+
+.indicadores__grafico {
+  align-self: start;
+}
+
+.indicadores__grafico--alerta {
+  border-top: 3px solid var(--cor-erro);
+}
+
+.grafico-serie {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+
+.grafico-serie--alto {
+  height: 320px;
+}
+
+.grafico-serie__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grafico-serie__grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+}
+
+.grafico-serie__eixo {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  fill: var(--cor-texto-suave);
+}
+
+.grafico-serie__comeco {
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.grafico-serie__real {
+  fill: none;
+  stroke: var(--cor-cinza-nevoa);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grafico-serie__jogo {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grafico-serie__area {
+  fill: color-mix(in srgb, var(--cor-marca) 7%, transparent);
+  stroke: none;
+}
+
+.grafico-serie__alerta {
+  stroke: var(--cor-erro);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+
+.grafico-serie__alerta-texto {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  fill: var(--cor-erro);
+}
+
+.grafico-serie__ponto {
+  fill: var(--cor-marca);
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+}
+
+.grafico-serie__ponto--real {
+  fill: var(--cor-cinza-nevoa);
+}
+
+.grafico-serie__guia {
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+}
+
+.grafico-serie[data-apontando] .grafico-serie__guia {
+  opacity: 1;
+}
+
+.grafico-serie__alvo {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.grafico-serie__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+  margin: var(--espaco-2) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.grafico-serie__chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grafico-serie__chave::before {
+  content: "";
+  width: 16px;
+  height: 0;
+  border-top: 2px solid currentColor;
+}
+
+.grafico-serie__chave--real::before { border-color: var(--cor-cinza-nevoa); }
+.grafico-serie__chave--jogo::before { border-color: var(--cor-marca); }
+.grafico-serie__chave--alerta { color: var(--cor-erro); }
+.grafico-serie__chave--alerta::before { border-top-style: dashed; }
+
+/* ================================================================ lado a lado */
+.indicadores__comparacao {
+  display: grid;
+  gap: 10px;
+  margin: var(--espaco-4) 0 0;
+  padding: var(--espaco-4) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.cartao-jogo .indicadores__comparacao:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.indicadores__comparado {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5.5rem, auto);
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.indicadores__comparado a {
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+}
+
+.indicadores__comparado a:hover {
+  color: var(--cor-marca);
+}
+
+.indicadores__comparado .mono {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.indicadores__comparado--atual a {
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+.indicadores__comparado--alerta .mono {
+  color: var(--cor-erro);
+}
+
+/* o estado, as cidades com prefeitura dele e o resto do estado, que não tem página: os nomes são mais longos */
+.indicadores__comparacao--cidades .indicadores__comparado {
+  grid-template-columns: 8.5rem minmax(0, 1fr) minmax(5.5rem, auto);
+}
+
+.indicadores__comparacao--cidades .indicadores__comparado > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.indicadores__resto {
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ as cidades do estado, embaixo das pílulas
+   Uma fileira logo abaixo da dos estados, à distância de uma pílula que quebra a linha: o espaço da tela menos o dela. */
+.indicadores__cidades {
+  margin-top: calc(-1 * var(--espaco-2));
+}
+
+.indicadores__puxoes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicadores__puxao {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: 7px 0;
+  font-size: var(--texto-sm);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.indicadores__puxao:first-child {
+  border-top: 0;
+}
+
+.indicadores__puxao b {
+  flex: none;
+  font-weight: 600;
+}
+
+.indicadores__puxao--melhora b { color: var(--cor-sucesso); }
+.indicadores__puxao--piora b { color: var(--cor-erro); }
+.indicadores__puxao--neutro b { color: var(--cor-texto-suave); }
+
+.indicadores__vazio {
+  padding: var(--espaco-6);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ celular */
+@media (max-width: 600px) {
+  .indicadores__ficha {
+    columns: 1;
+  }
+
+  .indicadores__linha {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .indicadores__mini {
+    display: none;
+  }
+
+  .grafico-serie--alto {
+    height: 260px;
+  }
+
+  .indicadores__comparacao--cidades .indicadores__comparado {
+    grid-template-columns: 8rem minmax(0, 1fr) minmax(5rem, auto);
+  }
+}

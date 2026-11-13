@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="hpBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f7"/><stop offset="1" stop-color="#e2f4ec"/></linearGradient>
+<radialGradient id="hpSh"><stop offset="0" stop-color="#21405a" stop-opacity=".3"/><stop offset="1" stop-color="#21405a" stop-opacity="0"/></radialGradient>
+<linearGradient id="hpGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7797"/><stop offset="1" stop-color="#a6cbdf"/></linearGradient>
+<linearGradient id="hpWa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0f2"/><stop offset="1" stop-color="#2fa2d6"/></linearGradient>
+<pattern id="hpWd" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="#c08854"/><rect x="5" width="2" height="10" fill="#a8723f"/></pattern>
+<path id="hpFr" d="M0 0C14-12 36-13 52 2C34-5 16-3 0 0Z"/>
+<g id="hpCr"><use href="#hpFr" transform="rotate(-40)" fill="#5bb57f"/><use href="#hpFr" transform="rotate(-4)" fill="#3f9a66"/><use href="#hpFr" transform="rotate(32)" fill="#4aa772"/><use href="#hpFr" transform="scale(-1 1) rotate(-40)" fill="#3f9a66"/><use href="#hpFr" transform="scale(-1 1) rotate(-4)" fill="#5bb57f"/><use href="#hpFr" transform="scale(-1 1) rotate(32)" fill="#3f9a66"/><use href="#hpFr" transform="rotate(-82)" fill="#4aa772"/><circle cx="-3" cy="4" r="3.5" fill="#7a5a3c"/><circle cx="4" cy="5" r="3.5" fill="#6b4e33"/></g>
+</defs>
+<rect width="400" height="300" fill="url(#hpBg)"/>
+<ellipse cx="206" cy="262" rx="170" ry="11" fill="url(#hpSh)"/>
+<rect x="156" y="108" width="166" height="56" fill="#f8f7f3"/>
+<rect x="156" y="108" width="40" height="56" fill="url(#hpWd)"/>
+<rect x="206" y="120" width="106" height="32" fill="url(#hpGl)"/>
+<path d="M214 152 236 120h10l-22 32z" fill="#fff" opacity=".15"/>
+<rect x="241" y="120" width="2" height="32" fill="#2f3640"/>
+<rect x="276" y="120" width="2" height="32" fill="#2f3640"/>
+<rect x="150" y="101" width="178" height="8" rx="1" fill="#2f3640"/>
+<rect x="314" y="171" width="5" height="69" fill="#2f3640"/>
+<rect x="100" y="170" width="184" height="70" fill="url(#hpGl)"/>
+<rect x="140" y="190" width="72" height="50" fill="#ffd9a0" opacity=".3"/>
+<path d="M152 240 190 170h12l-38 70z" fill="#fff" opacity=".12"/>
+<rect x="140" y="170" width="2" height="70" fill="#2f3640"/>
+<rect x="176" y="170" width="2" height="70" fill="#2f3640"/>
+<rect x="212" y="170" width="2" height="70" fill="#2f3640"/>
+<rect x="248" y="170" width="2" height="70" fill="#2f3640"/>
+<rect x="100" y="170" width="30" height="70" fill="#d8cdbb"/>
+<rect x="100" y="187" width="30" height="1.5" fill="#c4b7a2"/>
+<rect x="100" y="205" width="30" height="1.5" fill="#c4b7a2"/>
+<rect x="100" y="223" width="30" height="1.5" fill="#c4b7a2"/>
+<rect x="92" y="163" width="236" height="8" fill="#f8f7f3"/>
+<rect x="100" y="171" width="228" height="2" fill="#000" opacity=".1"/>
+<rect x="72" y="240" width="262" height="7" fill="#e6dccb"/>
+<rect x="72" y="245" width="262" height="2" fill="#d3c6b2"/>
+<path d="M104 247h212l10 13H94z" fill="url(#hpWa)"/>
+<path d="M130 252h26M196 255h34M266 251h22" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="92" y="259" width="236" height="3" rx="1.5" fill="#f4efe6"/>
+<path d="M82 247C84 200 90 150 96 104l6 1C96 150 90 200 90 247z" fill="#9b7554"/>
+<path d="M330 247C328 200 322 150 314 106l-6 1c7 43 13 93 14 140z" fill="#9b7554"/>
+<use href="#hpCr" transform="translate(99 102) scale(.82)"/>
+<use href="#hpCr" transform="translate(311 104) scale(.82)"/>
+</svg>

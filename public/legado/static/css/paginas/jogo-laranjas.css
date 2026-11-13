@@ -1,0 +1,67 @@
+/* A página Laranjas da Vida (a D5 da DLC Dinheiro Sujo), nas peças dos Guardados: o cartão de cada laranja (a sigla,
+   o nome com a ocupação, a conta no nome dele, as linhas e os botões) e a lista dos da cidade, com o que cobram. */
+.laranjas-pagina { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+
+.laranja { display: grid; gap: 14px; padding: 18px 20px; }
+.laranja__topo { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+
+.laranja__sigla {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-weight: 700;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: 12px;
+}
+
+.laranja__quem { display: grid; gap: 2px; min-width: 0; }
+.laranja__quem b { font-size: 15.5px; font-weight: 650; }
+.laranja__quem small { font-size: 12.5px; color: var(--cor-texto-suave); }
+.laranja__saldo { display: grid; justify-items: end; gap: 2px; }
+.laranja__saldo small { font-size: 12px; color: var(--cor-texto-suave); }
+.laranja__saldo b { font-family: var(--fonte-titulo); font-size: 22px; font-weight: 700; white-space: nowrap; }
+
+.laranja__linhas { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.laranja__linhas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  font-size: 13.5px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.laranja__linhas span { color: var(--cor-texto-secundario); }
+.laranja__linhas b { font-weight: 600; text-align: right; }
+.laranja__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.laranja__vazio { margin: 0; font-size: 13.5px; color: var(--cor-texto-secundario); }
+
+.laranja__lista { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.laranja__lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.laranja__lista li:first-child { border-top: 0; }
+.laranja__custo { display: grid; justify-items: end; font-size: 13.5px; font-weight: 600; }
+.laranja__custo small { font-family: var(--fonte-texto, inherit); font-size: 11.5px; font-weight: 400; color: var(--cor-texto-suave); }
+
+@media (max-width: 1100px) {
+  .laranjas-pagina { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .laranja__topo { grid-template-columns: 44px minmax(0, 1fr); }
+  .laranja__saldo { grid-column: 1 / -1; justify-items: start; }
+  .laranja__lista li { grid-template-columns: minmax(0, 1fr) auto; }
+  .laranja__lista li .botao { grid-column: 1 / -1; justify-self: start; }
+}

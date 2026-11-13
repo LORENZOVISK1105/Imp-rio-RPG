@@ -1,0 +1,488 @@
+/* A mudança de cidade e de estado: o gatilho da cidade (templates/jogo/_gatilho_da_cidade.html), por cima do jogo, e a
+   página Mudança da Vida (templates/jogo/vida_mudanca.html). O mapa é o do sistema, o das cidades
+   (css/componentes/mapa-de-cidades.css, o mesmo desenho da criação do personagem); aqui ficam a disposição dele, os
+   cartões e o painel. */
+
+/* ================================================================ o gatilho da cidade
+   O pop-up do sistema (css/componentes/dialogo.css), largo: o mapa à esquerda e, à direita, a pergunta, os dois cartões
+   e o botão. Até 760 px, um embaixo do outro; até 600 px, a folha que sobe de baixo, com o mapa menor. O pop-up é fixo:
+   sem o botão de fechar, sem o Esc e sem o clique fora (data-dialogo-fixo). */
+.gatilho-cidade {
+  width: min(840px, calc(100vw - 32px));
+}
+
+.gatilho-cidade__formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gatilho-cidade__palco {
+  display: grid;
+  align-content: center;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border-right: 1px solid var(--cor-borda);
+}
+
+.gatilho-cidade__mapa .mapa-de-cidades__zoom {
+  max-width: min(100%, calc((88vh - 64px) * 1000 / 1027));
+}
+
+/* Ao lado do mapa, no meio da altura dele. */
+.gatilho-cidade__painel {
+  display: grid;
+  align-content: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-6) var(--espaco-5) var(--espaco-5);
+}
+
+.gatilho-cidade__alto {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.gatilho-cidade__rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--cor-marca);
+}
+
+.gatilho-cidade__rotulo .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.gatilho-cidade__titulo {
+  margin: 0;
+  font-size: var(--titulo-sm);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.gatilho-cidade__linha {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.gatilho-cidade__escolha {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Os dois cartões, lado a lado: o contorno da cidade e a bolinha no alto, o nome com o selo Hoje e a casa com o custo
+   do mês. */
+.gatilho-cidade__cartoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.gatilho-cidade__cartao .opcao__corpo {
+  gap: 6px;
+  padding: var(--espaco-4);
+  border-radius: var(--raio-3);
+}
+
+.gatilho-cidade__cartao .opcao__topo {
+  align-items: flex-start;
+}
+
+.gatilho-cidade__nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-md);
+}
+
+.gatilho-cidade__hoje {
+  padding: 0 7px;
+  letter-spacing: 0.04em;
+}
+
+.gatilho-cidade__cartao .opcao__descricao {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.gatilho-cidade__cartao .opcao__descricao b {
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--cor-texto);
+}
+
+.gatilho-cidade__nota {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+/* Escondida, a nota guarda o lugar: o painel não pula quando ela aparece. */
+.gatilho-cidade__nota[data-escondida] {
+  visibility: hidden;
+}
+
+.gatilho-cidade__nota .icone {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--cor-info);
+}
+
+.gatilho-cidade__rodape {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--espaco-1);
+}
+
+.gatilho-cidade__botao {
+  min-width: 220px;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gatilho-cidade__nota:not([data-escondida]) {
+    animation: gatilho-cidade-entrar var(--duracao-3) var(--curva-saida);
+  }
+}
+
+@keyframes gatilho-cidade-entrar {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@media (max-width: 760px) {
+  .gatilho-cidade__formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gatilho-cidade__palco {
+    padding: var(--espaco-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .gatilho-cidade__mapa .mapa-de-cidades__zoom {
+    max-width: min(100%, 44vh);
+  }
+
+  .gatilho-cidade__painel {
+    padding: var(--espaco-5) var(--espaco-4) var(--espaco-4);
+  }
+}
+
+@media (max-width: 600px) {
+  /* A folha do celular, colada na borda, como a do pop-up do sistema. */
+  .gatilho-cidade {
+    width: 100vw;
+  }
+
+  .gatilho-cidade__palco {
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-3);
+  }
+
+  .gatilho-cidade__cartao .opcao__corpo {
+    padding: var(--espaco-3);
+  }
+
+  .gatilho-cidade__botao {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* ================================================================ a página Mudança
+   No computador, o mapa à esquerda, à vista enquanto o lado rola, e, à direita, os estados em pílulas, as cidades do
+   estado em cartões e a ficha da cidade escolhida. Até 900 px, um embaixo do outro. */
+.mudanca {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+.mudanca__palco {
+  min-width: 0;
+}
+
+.mudanca__mapa .mapa-de-cidades__zoom {
+  max-width: min(100%, calc((100vh - 240px) * 1000 / 1027));
+}
+
+.mudanca__lado {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+/* Os estados, como a troca rápida das páginas do estado: o escolhido em destaque. */
+.mudanca__estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  justify-self: start;
+  padding: 4px;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.mudanca__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-2), color var(--duracao-2), box-shadow var(--duracao-2);
+}
+
+.mudanca__estado:hover,
+.mudanca__estado.mudanca__estado--realce {
+  color: var(--cor-texto);
+}
+
+.mudanca__estado[aria-current] {
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--cor-borda);
+}
+
+.mudanca__estado:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.mudanca__bandeira {
+  display: block;
+  width: 21px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--cor-borda);
+}
+
+/* As cidades do estado: o contorno, o nome com o selo Hoje e a casa com o custo do mês. */
+.mudanca__cidades {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.mudanca__cidades[hidden],
+.mudanca__vazio[hidden],
+.mudanca-ficha[hidden] {
+  display: none;
+}
+
+.mudanca__cidade {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 12px 14px;
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  transition:
+    border-color var(--duracao-2) var(--curva-padrao),
+    background-color var(--duracao-2) var(--curva-padrao),
+    box-shadow var(--duracao-2) var(--curva-padrao);
+}
+
+.mudanca__cidade:hover,
+.mudanca__cidade.mudanca__cidade--realce {
+  border-color: var(--cor-marca);
+}
+
+.mudanca__cidade[aria-current] {
+  background: var(--cor-marca-suave);
+  border-color: var(--cor-marca);
+  box-shadow: inset 0 0 0 1px var(--cor-marca);
+}
+
+.mudanca__cidade:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.mudanca__cidade[aria-current] .mapa-de-cidades__silhueta {
+  background: var(--cor-superficie);
+}
+
+.mudanca__cidade[aria-current] .mapa-de-cidades__silhueta path {
+  fill: var(--cor-marca);
+}
+
+.mudanca__cidade-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mudanca__cidade-texto b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 640;
+}
+
+.mudanca__cidade-texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.mudanca__hoje {
+  padding: 0 7px;
+  letter-spacing: 0.04em;
+}
+
+.mudanca__seta {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+}
+
+.mudanca__vazio {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.mudanca__vazio .icone {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-ouro);
+}
+
+/* A ficha da cidade escolhida: o estado, o nome, a casa e o custo, o que muda no voto e o botão. */
+.mudanca-ficha {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+}
+
+.mudanca-ficha:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mudanca-ficha:not([hidden]) {
+    animation: gatilho-cidade-entrar var(--duracao-3) var(--curva-saida);
+  }
+}
+
+.mudanca-ficha__alto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.mudanca-ficha__alto .rotulo {
+  margin: 0;
+}
+
+.mudanca-ficha__titulo {
+  margin: 2px 0 0;
+  font-size: var(--titulo-sm);
+  line-height: 1.15;
+}
+
+.mudanca-ficha__valores {
+  margin: 0;
+}
+
+.mudanca-ficha__linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.mudanca-ficha__linha .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--cor-marca);
+}
+
+.mudanca-ficha__linha--suave {
+  font-size: var(--texto-xs);
+}
+
+.mudanca-ficha__linha--suave .icone {
+  width: 14px;
+  height: 14px;
+  color: var(--cor-info);
+}
+
+.mudanca-ficha__linha--fechada .icone {
+  color: var(--cor-alerta);
+}
+
+.mudanca-ficha form {
+  margin: 0;
+}
+
+.mudanca-ficha__botao {
+  justify-self: start;
+}
+
+/* No computador, o mapa fica à vista enquanto o lado rola. */
+@media (min-width: 901px) {
+  .mudanca__palco {
+    position: sticky;
+    top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+  }
+}
+
+@media (max-width: 900px) {
+  .mudanca {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mudanca__mapa .mapa-de-cidades__zoom {
+    max-width: min(100%, 560px);
+  }
+}
+
+@media (max-width: 600px) {
+  .mudanca-ficha {
+    padding: var(--espaco-4);
+  }
+
+  .mudanca-ficha__botao {
+    justify-self: stretch;
+    justify-content: center;
+    width: 100%;
+  }
+}

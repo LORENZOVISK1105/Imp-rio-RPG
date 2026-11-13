@@ -1,0 +1,1477 @@
+/* O site eleitoral das Eleições (templates/jogo/_site_eleitoral.html; 29/10/2026, a pedido do usuário): os Candidatos
+   e as Pesquisas no desenho do site dos Resultados. O site (a faixa, o topo, a barra cinza, as pílulas, os cartões e as
+   cores --res-*, claras e escuras) vem do jogo-apuracao.css, que a página também carrega; aqui ficam só as peças
+   novas, com o prefixo sel__: a escolha em links, o aviso do momento, os botões, a lista dos candidatos, o lado, os
+   partidos, o calendário e a candidatura de quem joga. A cor de cada partido vem do [data-partido] (base.css). */
+
+.sel [data-partido] {
+  --cor: var(--cor-do-partido);
+}
+
+.sel b {
+  font-weight: 800;
+}
+
+/* ================================================================ a escolha da barra cinza, em links */
+.sel__escolha-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__escolha-lista {
+  grid-template-columns: minmax(0, 1fr);
+  width: max(100%, 230px);
+}
+
+.sel__escolha-lista--larga {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 340px;
+}
+
+.sel__escolha-opcao {
+  display: block;
+  font-size: 14px;
+}
+
+.sel__escolha-opcao[aria-current] {
+  background: var(--res-amarelo-suave);
+  box-shadow: inset 3px 0 0 var(--res-amarelo);
+}
+
+/* ================================================================ os botões, no verde do site */
+.sel__botao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--res-verde);
+  border-radius: 9px;
+  background: var(--res-verde);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.sel a.sel__botao {
+  color: #fff;
+}
+
+.sel__botao:hover {
+  border-color: var(--res-verde-forte);
+  background: var(--res-verde-forte);
+}
+
+.sel__botao .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.sel__botao--contorno,
+.sel a.sel__botao--contorno {
+  border-color: color-mix(in srgb, var(--res-verde) 55%, transparent);
+  background: var(--res-cartao);
+  color: var(--res-verde);
+}
+
+.sel__botao--contorno:hover {
+  border-color: var(--res-verde);
+  background: var(--res-verde-suave);
+}
+
+.sel__botao--perigo {
+  justify-self: start;
+  border-color: color-mix(in srgb, var(--res-no-ar) 55%, transparent);
+  background: var(--res-cartao);
+  color: var(--res-no-ar);
+}
+
+.sel__botao--perigo:hover {
+  border-color: var(--res-no-ar);
+  background: color-mix(in srgb, var(--res-no-ar) 10%, var(--res-cartao));
+}
+
+.sel__botao--largo {
+  width: 100%;
+}
+
+.sel__botao--pequeno {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+/* ================================================================ o aviso do momento */
+.sel__aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 14px 12px 16px;
+  border-left: 5px solid var(--res-amarelo);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+}
+
+.sel__aviso-icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--res-amarelo-suave);
+  color: var(--res-amarelo-forte);
+}
+
+.sel__aviso-icone .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.sel__aviso-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.sel__aviso-texto b {
+  font-size: 16px;
+}
+
+.sel__aviso-texto small {
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+.sel__aviso--vivo {
+  border-left-color: var(--res-no-ar);
+}
+
+.sel__aviso--vivo .sel__aviso-icone {
+  background: color-mix(in srgb, var(--res-no-ar) 12%, transparent);
+  color: var(--res-no-ar);
+}
+
+.sel__aviso--feito {
+  border-left-color: var(--res-eleito);
+}
+
+.sel__aviso--feito .sel__aviso-icone {
+  background: var(--res-verde-suave);
+  color: var(--res-eleito);
+}
+
+.sel__acoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ================================================================ a decisão da disputa, depois da apuração */
+.sel__decisao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 18px;
+  border-left: 5px solid var(--res-eleito);
+  border-radius: 12px;
+  background: var(--res-cartao);
+  box-shadow: var(--res-sombra);
+}
+
+.sel__decisao--segundo {
+  border-left-color: var(--res-amarelo);
+}
+
+.sel__decisao-rostos {
+  display: inline-flex;
+}
+
+.sel__decisao-rostos .res__retrato {
+  --lado: 36px;
+  border-width: 2px;
+}
+
+.sel__decisao-rostos > span + span {
+  margin-left: -10px;
+}
+
+.sel__decisao-texto {
+  flex: 1 1 auto;
+  font-size: 16px;
+}
+
+/* ================================================================ os selos da situação */
+.sel__selo--sucesso {
+  background: var(--res-eleito);
+  color: #fff;
+}
+
+.sel__selo--alerta {
+  background: var(--res-amarelo);
+  color: var(--res-sobre-amarelo);
+}
+
+.sel__selo--marca {
+  background: var(--res-verde-suave);
+  color: var(--res-verde-forte);
+}
+
+.sel__selo--erro {
+  background: color-mix(in srgb, var(--res-no-ar) 14%, transparent);
+  color: var(--res-no-ar);
+}
+
+.sel__selo--neutro {
+  background: var(--res-cartao-2);
+  color: var(--res-texto-2);
+  box-shadow: inset 0 0 0 1px var(--res-linha-forte);
+}
+
+.sel__selo--vazio {
+  color: var(--res-texto-3);
+}
+
+/* ================================================================ a grade: a lista e o lado */
+.sel__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  align-items: start;
+  gap: 18px;
+}
+
+.sel__grade--sem-lado {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sel__lado {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.sel__apoio {
+  margin-top: 4px;
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+.sel__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0;
+  color: var(--res-texto-2);
+}
+
+.sel__nota .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.sel__vazio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 4px 8px;
+  color: var(--res-texto-2);
+}
+
+.sel__vazio .icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--res-texto-3);
+}
+
+.sel__formulario {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+/* ================================================================ os candidatos */
+.sel__candidato {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "foto nome numero"
+    "foto contas selo";
+  align-items: center;
+  gap: 2px 14px;
+  padding: 12px 6px 12px 4px;
+  border-bottom: 1px solid var(--res-linha);
+  scroll-margin-top: 90px;
+}
+
+.sel__candidato:last-child {
+  border-bottom: 0;
+}
+
+/* o candidato achado na busca da barra */
+.sel__candidato:target {
+  border-radius: 10px;
+  background: var(--res-amarelo-suave);
+}
+
+.sel__candidato > .res__retrato {
+  grid-area: foto;
+}
+
+.sel__candidato-nome {
+  grid-area: nome;
+  display: grid;
+  min-width: 0;
+}
+
+.sel__candidato-nome b {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__candidato-nome:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--res-amarelo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.sel__candidato-nome small {
+  overflow: hidden;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__candidato-numero {
+  grid-area: numero;
+  justify-self: end;
+  color: var(--cor, var(--res-texto));
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.sel__candidato-contas {
+  grid-area: contas;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  min-width: 0;
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+.sel__candidato-contas > span + span::before {
+  margin-right: 6px;
+  color: var(--res-texto-3);
+  content: "·";
+}
+
+.sel__candidato > .sel__selo {
+  grid-area: selo;
+  justify-self: end;
+}
+
+.sel__retrato--grande {
+  --lado: 96px;
+  border-width: 4px;
+}
+
+.sel__mais {
+  justify-self: start;
+}
+
+/* ================================================================ o lado: a doação, o tempo de TV, as indeferidas */
+.sel__barras {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sel__barra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nome valor"
+    "trilho trilho";
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.sel__barra-nome {
+  grid-area: nome;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__barra-nome small {
+  margin-left: 6px;
+  color: var(--res-texto-3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sel__barra-valor {
+  grid-area: valor;
+  font-weight: 900;
+}
+
+.sel__barra-trilho {
+  grid-area: trilho;
+  display: block;
+  width: 100%;
+  height: 6px;
+}
+
+.sel__barra-fundo {
+  fill: var(--res-linha);
+}
+
+.sel__barra-cheia {
+  fill: var(--cor, var(--res-verde));
+}
+
+.sel__linhas {
+  display: grid;
+  margin-top: 8px;
+}
+
+.sel__linhas > li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0 10px 12px;
+  border-bottom: 1px solid var(--res-linha);
+  box-shadow: inset 3px 0 0 var(--cor, var(--res-linha-forte));
+}
+
+.sel__linhas > li:last-child {
+  border-bottom: 0;
+}
+
+.sel__linhas small {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+/* ================================================================ os partidos (o DRAP) */
+.sel__linhas--partidos {
+  margin-top: 0;
+}
+
+.sel__linhas--partidos > li.sel__partido {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px 4px;
+  box-shadow: none;
+}
+
+.sel__partido-sigla {
+  justify-self: start;
+  padding: 4px 10px;
+  border: 2px solid var(--cor, var(--res-linha-forte));
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.sel__partido-nome {
+  display: grid;
+  min-width: 0;
+}
+
+.sel__partido-nome b {
+  font-size: 15px;
+}
+
+.sel__partido-nome:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--res-amarelo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.sel__partido-nome small {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__seta {
+  width: 18px;
+  height: 18px;
+  color: var(--res-texto-3);
+}
+
+/* ================================================================ o calendário */
+.sel__calendario {
+  display: grid;
+  gap: 18px;
+}
+
+.sel__regua {
+  padding: 4px 0 2px;
+}
+
+.sel__regua-trilho {
+  display: block;
+  width: 100%;
+  height: 38px;
+  overflow: visible;
+}
+
+.sel__regua-linha {
+  stroke: var(--res-linha);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.sel__regua-feito {
+  stroke: var(--res-verde);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.sel__regua-ponto {
+  fill: var(--res-cartao);
+  stroke: var(--res-linha-forte);
+  stroke-width: 3;
+}
+
+.sel__regua-ponto--passou {
+  fill: var(--res-verde);
+  stroke: var(--res-verde);
+}
+
+.sel__regua-ponto--turno:not(.sel__regua-ponto--passou) {
+  stroke: var(--res-amarelo);
+}
+
+.sel__regua-hoje {
+  fill: var(--res-amarelo);
+  stroke: var(--res-cartao);
+  stroke-width: 3;
+}
+
+.sel__regua-texto {
+  fill: var(--res-amarelo-forte);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.sel__regua-nomes {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.sel__regua-nomes li {
+  display: grid;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__regua-nomes b {
+  color: var(--res-texto);
+  font-size: 13px;
+}
+
+.sel__regua-nome--passou,
+.sel__regua-nome--passou b {
+  color: var(--res-texto-3);
+}
+
+.sel__marcos {
+  display: grid;
+  border-top: 1px solid var(--res-linha);
+}
+
+.sel__marco {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--res-linha);
+}
+
+.sel__marco:last-child {
+  border-bottom: 0;
+}
+
+.sel__marco-dia,
+.sel__marco-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.sel__marco-dia small,
+.sel__marco-texto small {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__marco--passou .sel__marco-dia,
+.sel__marco--passou .sel__marco-texto b {
+  color: var(--res-texto-3);
+}
+
+.sel__marco--hoje {
+  border-radius: 10px;
+  background: var(--res-amarelo-suave);
+}
+
+/* ================================================================ a candidatura de quem joga */
+.sel__caminho {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sel__passo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* a linha até o passo seguinte */
+.sel__passo + .sel__passo::before {
+  position: absolute;
+  top: 17px;
+  right: calc(50% + 24px);
+  left: calc(-50% + 24px);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--res-linha);
+  content: "";
+}
+
+.sel__passo--feito + .sel__passo::before {
+  background: var(--res-verde);
+}
+
+.sel__passo-marca {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--res-linha-forte);
+  border-radius: 50%;
+  background: var(--res-cartao);
+  color: var(--res-texto-3);
+  font-weight: 900;
+}
+
+.sel__passo-marca .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.sel__passo--feito .sel__passo-marca {
+  border-color: var(--res-verde);
+  background: var(--res-verde);
+  color: #fff;
+}
+
+.sel__passo--agora .sel__passo-marca {
+  border-color: var(--res-amarelo);
+  background: var(--res-amarelo-suave);
+  color: var(--res-texto);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--res-amarelo) 25%, transparent);
+}
+
+.sel__passo-texto {
+  display: grid;
+}
+
+.sel__passo-texto small {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__minha {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.sel__chapa {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border-top: 5px solid var(--cor, var(--res-linha-forte));
+  text-align: center;
+}
+
+.sel__chapa-topo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.sel__chapa-numero {
+  color: var(--cor, var(--res-texto));
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.sel__chapa-nome {
+  font-size: 18px;
+}
+
+.sel__chapa-cargo {
+  color: var(--res-texto-2);
+}
+
+.sel__ficha {
+  display: grid;
+  width: 100%;
+  margin-top: 10px;
+  border-top: 1px solid var(--res-linha);
+  text-align: left;
+}
+
+.sel__ficha > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--res-linha);
+}
+
+.sel__ficha dt {
+  color: var(--res-texto-2);
+}
+
+.sel__ficha dd {
+  font-weight: 700;
+  text-align: right;
+}
+
+.sel__minha-lado {
+  display: grid;
+  gap: 18px;
+}
+
+.sel__situacao > p {
+  font-size: 15px;
+}
+
+.sel__impugnacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--res-linha);
+  border-radius: 10px;
+}
+
+.sel__impugnacao--agir {
+  border-color: var(--res-amarelo);
+  background: var(--res-amarelo-suave);
+}
+
+.sel__impugnacao-icone .icone {
+  width: 20px;
+  height: 20px;
+  color: var(--res-texto-2);
+}
+
+.sel__impugnacao-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.sel__impugnacao-texto a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sel__impugnacao-texto small {
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__linha-de-acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+
+.sel__motivo > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.sel__motivo .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--res-amarelo-forte);
+}
+
+.sel__registro {
+  justify-items: start;
+}
+
+.sel__registro > .campo,
+.sel__registro > fieldset {
+  width: 100%;
+}
+
+.sel__domicilio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.sel__domicilio-texto {
+  display: grid;
+  gap: 2px;
+}
+
+.sel__domicilio-texto small {
+  color: var(--res-texto-2);
+  font-size: 13px;
+}
+
+/* ================================================================ as pesquisas */
+.sel__retrato--vazio {
+  border-color: transparent;
+  background: transparent;
+}
+
+.sel__quem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sel__quem .res__retrato {
+  --lado: 40px;
+  flex: none;
+  border-width: 2px;
+}
+
+.sel__quem-nome,
+.sel__intencao-nome {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+
+.sel__quem-nome b,
+.sel__intencao-nome b {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__quem-nome small,
+.sel__intencao-nome small {
+  color: var(--res-texto-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* A última de cada instituto, lado a lado: o trilho com um ponto de cada um e o número de cada um. */
+.sel__comparada {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sel__comparada th,
+.sel__comparada td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--res-linha);
+  font-weight: inherit;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.sel__comparada tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.sel__comparada thead th {
+  padding-top: 0;
+  vertical-align: bottom;
+}
+
+.sel__comparada .sel__comparada-quem {
+  padding-left: 0;
+  text-align: left;
+}
+
+.sel__comparada-pista {
+  width: 30%;
+  min-width: 160px;
+}
+
+.sel__comparada tbody .sel__comparada-quem {
+  min-width: 190px;
+}
+
+.sel__escala {
+  display: flex;
+  justify-content: space-between;
+  color: var(--res-texto-3);
+  font-size: 11px;
+}
+
+.sel__comparada-instituto a,
+.sel__comparada-instituto > span {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+
+.sel__comparada-instituto a:hover {
+  background: var(--res-cartao-2);
+}
+
+.sel__comparada-instituto b {
+  font-size: 13px;
+}
+
+.sel__comparada-instituto small {
+  color: var(--res-texto-3);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sel__comparada-instituto a::after,
+.sel__comparada-instituto > span::after {
+  width: 26px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--instituto-cor);
+  content: "";
+}
+
+.sel__comparada-valor {
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sel__comparada-valor--lider {
+  font-weight: 900;
+}
+
+.sel__comparada-valor--lider::after {
+  display: block;
+  width: 22px;
+  height: 3px;
+  margin: 3px auto 0;
+  border-radius: 3px;
+  background: var(--instituto-cor);
+  content: "";
+}
+
+.sel__comparada-linha--nenhum .sel__quem-nome b,
+.sel__comparada-linha--nenhum .sel__comparada-valor {
+  color: var(--res-texto-2);
+  font-weight: 600;
+}
+
+.sel__comparada-linha--saiu {
+  opacity: 0.6;
+}
+
+.sel__pista {
+  display: block;
+  width: 100%;
+  height: 22px;
+  overflow: visible;
+}
+
+.sel__pista-trilho {
+  fill: var(--res-linha);
+}
+
+.sel__pista-faixa {
+  fill: color-mix(in srgb, var(--cor, var(--res-texto-3)) 30%, transparent);
+}
+
+.sel__pista-ponto {
+  fill: var(--instituto-cor);
+  stroke: var(--res-cartao);
+  stroke-width: 2;
+}
+
+/* A última de um instituto: a parte, a barra com a faixa da margem e a variação. */
+.sel__intencoes {
+  display: grid;
+}
+
+.sel__intencao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "foto nome pct"
+    "foto barra barra"
+    "foto fim fim";
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 6px 12px 4px;
+  border-bottom: 1px solid var(--res-linha);
+}
+
+.sel__intencao:last-child {
+  border-bottom: 0;
+}
+
+.sel__intencao > .res__retrato {
+  grid-area: foto;
+}
+
+.sel__intencao-nome {
+  grid-area: nome;
+}
+
+.sel__intencao-pct {
+  grid-area: pct;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.sel__intencao-barra {
+  grid-area: barra;
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+
+.sel__intencao-faixa {
+  fill: color-mix(in srgb, var(--cor, var(--res-texto-3)) 22%, transparent);
+}
+
+.sel__intencao-fim {
+  grid-area: fim;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__intencao-fim > small {
+  margin-left: auto;
+  color: var(--res-texto-3);
+}
+
+.sel__intencao--nenhum .sel__intencao-pct,
+.sel__intencao--nenhum .sel__intencao-nome b {
+  color: var(--res-texto-2);
+}
+
+.sel__intencao--nenhum .sel__barra-cheia {
+  fill: var(--res-linha-forte);
+}
+
+.sel__intencao--saiu {
+  opacity: 0.6;
+}
+
+.sel__intencao--empate {
+  border-radius: 10px;
+  background: var(--res-amarelo-suave);
+}
+
+.sel__variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 800;
+}
+
+.sel__variacao .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.sel__variacao small {
+  margin-left: 4px;
+  color: var(--res-texto-3);
+  font-weight: 600;
+}
+
+.sel__variacao--alta {
+  color: var(--res-eleito);
+}
+
+.sel__variacao--baixa {
+  color: var(--res-no-ar);
+}
+
+.sel__empate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--res-linha);
+  color: var(--res-texto-2);
+}
+
+/* As rodadas: as publicadas, que levam à página de cada uma, e as próximas. */
+.sel__rodadas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.sel__rodadas--lado {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 6px;
+}
+
+.sel__rodada {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "selo texto seta"
+    "selo primeiros seta";
+  align-items: center;
+  gap: 2px 12px;
+  height: 100%;
+  padding: 12px 10px;
+  border: 1px solid var(--res-linha);
+  border-radius: 12px;
+}
+
+.sel__rodadas--lado .sel__rodada {
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--res-linha);
+  border-radius: 0;
+}
+
+.sel__rodadas--lado li:last-child .sel__rodada {
+  border-bottom: 0;
+}
+
+.sel__rodada:hover {
+  background: var(--res-cartao-2);
+}
+
+.sel__rodada > .pesquisas__selo {
+  grid-area: selo;
+}
+
+.sel__rodada-texto {
+  grid-area: texto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.sel__rodada-texto small {
+  color: var(--res-texto-3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sel__rodada-primeiros {
+  grid-area: primeiros;
+  display: grid;
+  color: var(--res-texto-2);
+  font-size: 12.5px;
+}
+
+.sel__rodada-primeiros > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__rodada-primeiros i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--cor, var(--res-linha-forte));
+}
+
+.sel__rodada-primeiros b {
+  color: var(--res-texto);
+}
+
+.sel__rodada > .sel__seta {
+  grid-area: seta;
+}
+
+.sel__proximas {
+  display: grid;
+  margin-top: 6px;
+}
+
+.sel__proxima {
+  display: grid;
+  grid-template-columns: 58px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--res-linha);
+}
+
+.sel__proxima:last-child {
+  border-bottom: 0;
+}
+
+.sel__proxima-dia {
+  font-size: 13px;
+}
+
+.sel__proxima-nome {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sel__proxima-nome small {
+  color: var(--res-texto-3);
+  font-size: 12px;
+}
+
+.sel__proximas-cartao {
+  max-width: 560px;
+}
+
+.sel__evolucao .pesquisas__grafico {
+  margin-top: 12px;
+}
+
+.sel__legenda {
+  margin: 0;
+}
+
+/* ================================================================ o debate */
+.sel__formulario > .sel__botao {
+  justify-self: start;
+}
+
+.sel__candidato--fora {
+  opacity: 0.55;
+}
+
+.sel__pool {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.sel__pool > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sel__pool img {
+  border-radius: 6px;
+}
+
+.sel__contagem {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.sel__blocos {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sel__blocos li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.sel__blocos b {
+  color: var(--res-amarelo-forte);
+  font-weight: 900;
+}
+
+.sel__espacos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.sel__espaco > .res__titulo-cartao {
+  margin-top: 2px;
+}
+
+.sel__oferecimento {
+  margin: 12px 0 10px;
+}
+
+.sel__meus {
+  margin-top: 12px;
+}
+
+.sel__meus .sel__acoes {
+  margin: 4px 0;
+}
+
+/* ================================================================ telas menores */
+@media (max-width: 960px) {
+  .sel__grade,
+  .sel__minha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sel__aviso {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .sel__aviso > .sel__botao,
+  .sel__aviso > .sel__acoes {
+    grid-column: 1 / -1;
+  }
+
+  .sel__aviso > .sel__botao {
+    width: 100%;
+  }
+
+  .sel__candidato-numero {
+    font-size: 19px;
+  }
+
+  .sel__linhas--partidos > li.sel__partido {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .sel__linhas--partidos .sel__selo {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .sel__linhas--partidos .sel__seta {
+    display: none;
+  }
+
+  .sel__marco {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sel__marco-texto {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .sel__marco-dia {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .sel__regua-nomes li {
+    font-size: 10.5px;
+  }
+
+  .sel__regua-nomes b {
+    font-size: 11px;
+  }
+
+  .sel__passo-texto small {
+    display: none;
+  }
+
+  .sel__domicilio > .sel__botao {
+    width: 100%;
+  }
+
+  .sel__comparada-pista {
+    display: none;
+  }
+
+  /* o nome encolhe (com as reticências) e os números ficam do tamanho deles: a tabela cabe na tela */
+  .sel__comparada .sel__comparada-quem,
+  .sel__comparada tbody .sel__comparada-quem {
+    width: 100%;
+    min-width: 0;
+    max-width: 0;
+  }
+
+  .sel__comparada-instituto,
+  .sel__comparada-valor {
+    width: 1%;
+  }
+
+  .sel__comparada th,
+  .sel__comparada td {
+    padding: 8px 4px;
+  }
+
+  .sel__comparada-instituto b {
+    font-size: 11px;
+  }
+
+  .sel__comparada-valor {
+    font-size: 15px;
+  }
+
+  .sel__quem .res__retrato {
+    --lado: 32px;
+  }
+
+  .sel__intencao-pct {
+    font-size: 19px;
+  }
+
+  .sel__rodadas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

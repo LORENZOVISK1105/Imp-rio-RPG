@@ -1,0 +1,653 @@
+/* A Vida e a Morada (templates/jogo/vida_hoje.html, vida_casa.html, vida_morada.html e vida_imovel.html; o desenho
+   aprovado em 18/10/2026: prints-vida-pessoal/hoje.png, casa.png e imoveis.png, com o código de
+   prints-vida-pessoal/fonte/static/vida.css e vida-telas.css). As peças com os nomes do desenho: a marca da Morada, o
+   tipo de cada linha do dia, onde a pessoa está (com o mapa), o dia em linha do tempo, a casa em miniatura, a casa
+   principal, o funcional, as contas e a Morada, com os filtros e a grade dos imóveis (sobre a da Vitrine,
+   jogo-vitrine.css), e a Garagem (a V8: prints-vida-pessoal/garagem.png), com os veículos e os voos. */
+
+/* ---------------------------------------------------------------- as cores da Morada e da agenda, nos dois temas */
+:root {
+  --vida-morada: #b8461b;
+  --vida-morada-suave: #fbe9e1;
+  --vida-anil: #3346b8;
+  --vida-anil-suave: #e7eafb;
+  --vida-rosa: #b4285e;
+  --vida-rosa-suave: #fbe6ee;
+}
+
+:root[data-tema="escuro"] {
+  --vida-morada: #ff9466;
+  --vida-morada-suave: rgb(255 148 102 / 0.12);
+  --vida-anil: #93a2ff;
+  --vida-anil-suave: rgb(147 162 255 / 0.12);
+  --vida-rosa: #f28bb2;
+  --vida-rosa-suave: rgb(242 139 178 / 0.12);
+}
+
+/* ---------------------------------------------------------------- a marca da Morada */
+.vida-marca {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  border-radius: var(--raio-3);
+}
+
+.vida-marca .icone { stroke-width: 2; }
+.vida-marca--pequena { width: 32px; height: 32px; border-radius: var(--raio-2); }
+.vida-marca--pequena .icone { width: 18px; height: 18px; }
+.vida-marca--media { width: 40px; height: 40px; }
+.vida-marca--media .icone { width: 22px; height: 22px; }
+.vida-marca--grande { width: 56px; height: 56px; border-radius: 14px; }
+.vida-marca--grande .icone { width: 30px; height: 30px; }
+.vida-marca--morada { background: linear-gradient(140deg, #e8743f, #b8461b); }
+.vida-marca--horizonte { background: linear-gradient(140deg, #f08a3c, #d15b1c); }  /* a Horizonte Construtora (a E1b) */
+
+/* ---------------------------------------------------------------- o tipo de cada linha do dia */
+.vida-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--vida-cor, var(--cor-texto-suave));
+}
+
+.vida-tipo__ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vida-tipo--casa { --vida-cor: var(--vida-morada); }
+/* o gabinete do parlamentar (a V2): a audiência marcada e a sessão da Casa, também na agenda dele */
+.vida-tipo--audiencia { --vida-cor: var(--cor-info); }
+.vida-tipo--sessao { --vida-cor: var(--cor-marca); }
+/* os compromissos da agenda (a V4), também na agenda do gabinete */
+.vida-tipo--reuniao { --vida-cor: var(--cor-marca); }
+.vida-tipo--refeicao { --vida-cor: var(--cor-ouro); }
+.vida-tipo--viagem { --vida-cor: var(--vida-anil); }
+.vida-tipo--visita { --vida-cor: var(--vida-morada); }
+.vida-tipo--encontro { --vida-cor: var(--vida-rosa); }
+.vida-tipo--evento { --vida-cor: var(--cor-alerta); }
+
+.vida-quadrado {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio-2);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto-secundario);
+  border: 1px solid var(--cor-borda);
+}
+
+.vida-quadrado .icone { width: 18px; height: 18px; }
+.vida-quadrado--marca { color: var(--cor-marca); background: var(--cor-marca-suave); border-color: transparent; }
+.vida-quadrado--grande { width: 44px; height: 44px; border-radius: var(--raio-3); }
+.vida-quadrado--grande .icone { width: 22px; height: 22px; }
+
+.vida-icone-suave { color: var(--cor-texto-suave); }
+
+.vida-botoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.vida-vazio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+/* ---------------------------------------------------------------- onde você está */
+.vida-onde {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  overflow: hidden;
+}
+
+.vida-onde__texto {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--espaco-5);
+}
+
+.vida-onde__texto .rotulo { margin: 0; }
+
+.vida-onde__cidade {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+}
+
+/* O nome longo (São Paulo, Belo Horizonte) desce um tamanho no computador, para caber como o Brasília do desenho. */
+@media (min-width: 901px) {
+  .vida-onde__cidade--longa { font-size: var(--titulo-md); }
+}
+
+.vida-onde__apoio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.vida-onde__fatos {
+  display: grid;
+  gap: 6px;
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.vida-onde__fatos li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.vida-onde__fatos .icone { flex: none; color: var(--cor-texto-suave); }
+.vida-onde__acoes { margin-top: var(--espaco-3); }
+
+.vida-onde__mapa {
+  position: relative;
+  display: block;
+  min-height: 240px;
+  background:
+    radial-gradient(circle at 46% 30%, var(--cor-marca-suave), transparent 60%),
+    var(--cor-superficie-suave);
+  border-left: 1px solid var(--cor-borda);
+}
+
+.vida-onde__mapa > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vida-mapa .mapa-brasil__uf {
+  fill: var(--cor-superficie);
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1.2;
+}
+
+.vida-mapa .vida-mapa__uf {
+  fill: color-mix(in srgb, var(--cor-marca) 14%, var(--cor-superficie));
+}
+
+.vida-mapa .vida-mapa__uf--aqui {
+  fill: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-superficie));
+  stroke: var(--cor-marca);
+}
+
+/* O recorte do mapa cresce com as cidades do jogo (servicos/jogo_da_vida.corte_do_mapa); a camada das cidades fica na
+   escala do desenho (TelaDaVida.viewbox_da_camada), e os traços e os nomes, do tamanho dele na tela. */
+.vida-mapa__cidade {
+  fill: var(--cor-superficie);
+  stroke: var(--cor-texto-suave);
+  stroke-width: 3;
+}
+
+.vida-mapa__cidade--pequena { stroke-width: 2.5; opacity: 0.8; }
+
+.vida-mapa__aqui {
+  fill: var(--cor-marca);
+  stroke: var(--cor-superficie);
+  stroke-width: 4;
+}
+
+.vida-mapa__aqui-anel {
+  fill: color-mix(in srgb, var(--cor-marca) 22%, transparent);
+}
+
+.vida-mapa__nome {
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--cor-texto);
+  paint-order: stroke;
+  stroke: var(--cor-superficie-suave);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.vida-mapa__nome--fraco {
+  font-size: 24px;
+  font-weight: 600;
+  fill: var(--cor-texto-suave);
+}
+
+/* O mapa leva às Viagens: no mouse, as cidades do jogo acendem um pouco. */
+a.vida-onde__mapa .vida-mapa .vida-mapa__uf { transition: fill var(--duracao-2); }
+a.vida-onde__mapa:hover .vida-mapa .vida-mapa__uf { fill: color-mix(in srgb, var(--cor-marca) 22%, var(--cor-superficie)); }
+a.vida-onde__mapa:hover .vida-mapa .vida-mapa__uf--aqui { fill: color-mix(in srgb, var(--cor-marca) 50%, var(--cor-superficie)); }
+
+.vida-mapa__nome--esquerda { text-anchor: end; }
+
+/* ---------------------------------------------------------------- o dia, em linha do tempo */
+.vida-dia {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vida-dia__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+}
+
+.vida-dia__hora {
+  padding-top: 1px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.vida-dia__linha {
+  position: relative;
+  align-self: stretch;
+}
+
+.vida-dia__linha::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  transform: translateX(-50%);
+}
+
+.vida-dia__linha::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  bottom: calc(-1 * var(--espaco-3) - 6px);
+  left: 50%;
+  width: 2px;
+  background: var(--cor-borda);
+  transform: translateX(-50%);
+}
+
+.vida-dia__item:last-child .vida-dia__linha::after { display: none; }
+
+.vida-dia__corpo {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vida-dia__corpo b { font-size: var(--texto-md); font-weight: 620; }
+.vida-dia__corpo small { font-size: var(--texto-sm); color: var(--cor-texto-suave); }
+
+.vida-dia__item--feito { opacity: 0.62; }
+.vida-dia__item--feito .vida-dia__linha::before { background: var(--cor-borda-forte); }
+
+.vida-dia__item--agora::before {
+  content: "";
+  position: absolute;
+  inset: 2px -12px;
+  z-index: 0;
+  border-radius: var(--raio-3);
+  background: var(--cor-marca-suave);
+}
+
+.vida-dia__item--agora > * { position: relative; z-index: 1; }
+.vida-dia__item--agora .vida-dia__hora { color: var(--cor-marca); }
+
+.vida-dia__item--agora .vida-dia__linha::before {
+  border-color: var(--cor-marca);
+  background: var(--cor-marca);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-marca) 25%, transparent);
+}
+
+.vida-dia__acao { align-self: center; margin: 0; }
+
+/* ---------------------------------------------------------------- a casa em miniatura */
+.vida-casa-mini {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.vida-casa-mini__imagem {
+  width: 112px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--raio-3);
+}
+
+.vida-casa-mini__texto {
+  display: grid;
+  gap: 3px;
+}
+
+.vida-casa-mini__texto b { font-size: var(--texto-md); }
+.vida-casa-mini__texto small { color: var(--cor-texto-suave); font-size: var(--texto-sm); }
+.vida-casa-mini__valor { margin-top: 4px; font-size: var(--texto-sm); font-weight: 600; }
+
+/* ---------------------------------------------------------------- o Seu mercado (a E8) */
+/* A logo do mercado no quadrado da linha (sem ela, a sacola) e, à direita, a comida do tick. */
+.vida-mercado__marca { overflow: hidden; }
+.vida-mercado__marca img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vida-mercado__valor { display: grid; justify-items: end; gap: 1px; font-size: var(--texto-sm); }
+.vida-mercado__valor b { font-weight: 600; }
+.vida-mercado__valor small { color: var(--cor-texto-suave); font-size: var(--texto-xs); }
+
+/* ---------------------------------------------------------------- a casa */
+.casa-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.casa-principal__imagem { width: 100%; height: 100%; min-height: 260px; object-fit: cover; }
+.casa-principal__corpo { display: grid; align-content: start; gap: var(--espaco-3); padding: var(--espaco-5); }
+
+.casa-principal__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.casa-principal__topo .rotulo { margin: 0; }
+
+.casa-principal__titulo {
+  margin: 2px 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  letter-spacing: -0.01em;
+}
+
+.casa-principal__endereco {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.casa-principal__endereco .icone { flex: none; margin-top: 1px; color: var(--vida-morada); }
+
+.casa-principal__contas {
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.casa-principal__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.casa-principal__acoes form { margin: 0; }
+.casa-principal__contas dt { white-space: nowrap; }
+.casa-principal__contas .casa-valor--saida { font-weight: 600; }
+
+.casa-funcional {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.casa-funcional__texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.casa-funcional__texto small { color: var(--cor-texto-suave); font-size: var(--texto-sm); }
+.casa-valor { font-size: var(--texto-sm); font-weight: 600; white-space: nowrap; }
+.casa-valor--saida { color: var(--cor-erro); }
+
+.casa-morada {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4) var(--espaco-5);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: linear-gradient(120deg, var(--vida-morada-suave), var(--cor-superficie) 70%);
+}
+
+.casa-morada:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+.casa-morada__texto { display: grid; flex: 1; gap: 2px; }
+.casa-morada__texto b { font-family: var(--fonte-titulo); }
+.casa-morada__texto small { color: var(--cor-texto-secundario); font-size: var(--texto-sm); }
+
+/* O contrato, no pop-up: a ficha do documento. */
+.casa-contrato { display: grid; gap: var(--espaco-3); }
+.casa-contrato p { margin: 0; color: var(--cor-texto-secundario); font-size: var(--texto-sm); }
+
+/* ---------------------------------------------------------------- a Morada */
+.morada-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); }
+.morada-filtros__divisor { width: 1px; height: 24px; background: var(--cor-borda-forte); }
+
+.morada-filtros .paginas__pagina[aria-current] {
+  color: #fff;
+  background: var(--vida-morada);
+  border-color: var(--vida-morada);
+}
+
+:root[data-tema="escuro"] .morada-filtros .paginas__pagina[aria-current] { color: #1b1d20; }
+.morada-grade { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.morada-cartao__preco { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 4px; }
+.morada-cartao__preco b { font-size: var(--texto-lg); color: var(--vida-morada); }
+.morada-cartao__preco small { font-size: var(--texto-xs); color: var(--cor-texto-suave); }
+.morada-cartao__rodape .icone { width: 16px; height: 16px; color: var(--cor-texto-suave); }
+.morada-cartao__rodape--particular,
+.morada-cartao__rodape--particular .icone { color: var(--vida-morada); }
+/* A construtora e a loja (19/10/2026): a logo dela, pequena, no lugar do ícone, e o nome em destaque. */
+.morada-cartao__rodape--empresa { color: var(--cor-texto); font-weight: 600; }
+.morada-cartao__rodape .empresa-marca { --tamanho: 20px; }
+.morada-cartao__rodape .empresa-marca .icone { width: 60%; height: 60%; color: var(--cor-marca); }
+.vitrine-cartao__selo.morada-cartao__selo--lancamento { color: #fff; background: var(--vida-morada); }
+:root[data-tema="escuro"] .vitrine-cartao__selo.morada-cartao__selo--lancamento { color: #1b1d20; }
+/* Quem vende ou aluga, na página do imóvel (o .vitrine-vendedor): a marca da Morada, da Horizonte. */
+.vitrine-vendedor .vida-marca { flex: none; }
+
+.morada-vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+}
+
+.morada-vazio p { margin: 0; color: var(--cor-texto-secundario); }
+
+/* A página do imóvel: a ficha sobre a da Vitrine e o cartão da ação. */
+.morada-imovel__endereco {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.morada-imovel__endereco .icone { flex: none; margin-top: 1px; color: var(--vida-morada); }
+.morada-preco { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0; }
+.morada-preco b { font-family: var(--fonte-mono); font-size: var(--titulo-sm); color: var(--vida-morada); }
+.morada-preco small { font-size: var(--texto-sm); color: var(--cor-texto-suave); }
+.morada-acao { display: grid; gap: var(--espaco-3); }
+.morada-acao form { margin: 0; }
+.morada-acao .ficha { margin: 0; }
+.morada-acao__nota { display: flex; gap: var(--espaco-2); margin: 0; font-size: var(--texto-sm); color: var(--cor-texto-secundario); }
+.morada-acao__nota .icone { flex: none; margin-top: 2px; color: var(--cor-texto-suave); }
+.morada-acao__nota--falta { color: var(--cor-erro); }
+.morada-acao__botoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+
+/* ---------------------------------------------------------------- a garagem (a V8; vida-telas.css do desenho) */
+.garagem-grade { display: grid; align-content: start; gap: var(--espaco-4); margin: 0; padding: 0; list-style: none; }
+
+.garagem-cartao {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.garagem-cartao__imagem { display: block; }
+.garagem-cartao__imagem img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
+
+.garagem-cartao__corpo {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.garagem-cartao__topo { display: flex; align-items: baseline; justify-content: space-between; gap: var(--espaco-3); }
+.garagem-cartao__topo b { font-family: var(--fonte-titulo); font-size: var(--texto-lg); }
+
+.garagem-cartao__placa {
+  flex: none;
+  padding: 2px 8px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  border: 1.5px solid var(--cor-borda-forte);
+  border-radius: 4px;
+}
+
+.garagem-cartao__onde {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.garagem-cartao__onde .icone { flex: none; }
+.garagem-cartao__numeros { margin-top: var(--espaco-2); }
+
+.garagem-cartao__uso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  margin: var(--espaco-2) 0 0;
+  padding: 4px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--vida-anil);
+  background: var(--vida-anil-suave);
+  border-radius: var(--raio-pilula);
+}
+
+.garagem-cartao__uso .icone { flex: none; width: 14px; height: 14px; }
+.garagem-valor { font-size: var(--texto-sm); color: var(--cor-texto-secundario); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- os bens */
+/* Os filtros das categorias, com o atalho da página que cuida da escolhida (a Casa, a Garagem) à direita. */
+.bens-filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
+.bens-filtros .paginas { margin: 0; }
+
+.bens-filtros__atalho {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-marca);
+  text-decoration: none;
+}
+
+.bens-filtros__atalho .icone { width: 15px; height: 15px; }
+.bens-filtros__atalho:hover { text-decoration: underline; }
+
+/* As lojas de cada categoria: a ilustração do catálogo, o nome e a loja. */
+.bens-lojas { display: grid; gap: var(--espaco-3); }
+.bens-lojas__titulo { margin: 0; font-family: var(--fonte-titulo); font-size: var(--texto-lg); }
+
+.bens-lojas__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bens-loja {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  height: 100%;
+  padding: var(--espaco-2) var(--espaco-3) var(--espaco-2) var(--espaco-2);
+  color: inherit;
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  transition: border-color var(--duracao-2) var(--curva-padrao), transform var(--duracao-2) var(--curva-mola);
+}
+
+.bens-loja:hover { border-color: var(--cor-borda-forte); transform: translateY(-2px); }
+.bens-loja:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+
+.bens-loja__imagem {
+  flex: none;
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-2);
+}
+
+.bens-loja__texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.bens-loja__texto b { font-size: var(--texto-sm); }
+.bens-loja__texto small { overflow: hidden; font-size: var(--texto-xs); color: var(--cor-texto-suave); text-overflow: ellipsis; white-space: nowrap; }
+.bens-loja > .icone { flex: none; width: 16px; height: 16px; color: var(--cor-texto-suave); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bens-loja, .bens-loja:hover { transform: none; transition: none; }
+  a.vida-onde__mapa .vida-mapa .vida-mapa__uf { transition: none; }
+}
+
+/* No celular, os bens em duas colunas, como as miniaturas de um app, e não um embaixo do outro. */
+@media (max-width: 600px) {
+  .bens-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-3); }
+  .bens-grade .vitrine-cartao__corpo { padding: var(--espaco-2); }
+  .bens-grade .vitrine-cartao__preco { font-size: var(--texto-sm); }
+}
+
+/* ---------------------------------------------------------------- responsivo */
+@media (max-width: 900px) {
+  .vida-onde { grid-template-columns: 1fr; }
+  .vida-onde__mapa { min-height: 200px; border-left: 0; border-top: 1px solid var(--cor-borda); }
+  .casa-principal { grid-template-columns: 1fr; }
+  .casa-principal__imagem { min-height: 0; aspect-ratio: 16 / 9; }
+  .garagem-cartao { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .vida-dia__item { grid-template-columns: 44px 14px minmax(0, 1fr); }
+  .vida-dia__acao { grid-column: 3; justify-self: start; }
+  .morada-filtros__divisor { display: none; }
+  .morada-filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .morada-filtros .paginas { flex-wrap: nowrap; }
+  /* No celular, a etiqueta do funcional desce para baixo do texto, e o nome cabe numa linha. */
+  .casa-funcional { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--espaco-2) var(--espaco-3); }
+  .casa-funcional .vida-quadrado { grid-row: span 2; }
+  .casa-funcional .etiqueta { justify-self: start; }
+}

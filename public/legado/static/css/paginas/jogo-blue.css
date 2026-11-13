@@ -1,0 +1,4469 @@
+/* Blue: a rede social do jogo (templates/jogo/_blue_base.html, _blue.html e as telas do Blue), com o jeito do X e
+   a pele própria, mais macia (pedido do usuário em 15/10/2026): os posts em cartões de cantos redondos sobre o fundo,
+   o alto grudado e translúcido, as abas em pílula, os botões azuis e a coluna da direita com a busca, os assuntos e
+   quem seguir. No escuro, o azul-noite do antigo tema "Dim" do Twitter, no lugar do preto do X. Os desenhos são os
+   do jogo (os ícones do sprite, a marca do Blue). Nenhum arquivo do X.
+
+   As cores são só do Blue (--bl-*), no <body data-blue> (claro) e no :root[data-tema="escuro"] (escuro), para
+   valerem também nos pop-ups e no menu, que ficam fora da coluna, com os azuis, o rosa e o verde do manual da rede
+   (--cor-blue*, base.css). No perfil do personagem (<body data-perfil>, jogo/_perfil_base.html), as peças do Blue (os
+   posts, o seguir, os pop-ups) tomam as cores e a letra do jogo: o perfil é uma tela do jogo, com o Blue dentro. A
+   letra do Blue é a do sistema. O protótipo usa o prototipo-blue.css. */
+
+/* ================================================================ as cores (claro) */
+.corpo-jogo[data-blue],
+.corpo-jogo[data-perfil] {
+  --bl-fundo: #f3f5f7;
+  --bl-superficie: #ffffff;
+  --bl-superficie-hover: #fafbfc;
+  --bl-fundo-2: #f5f7f9;
+  --bl-hover: rgb(15 20 25 / 0.03);
+  --bl-hover-forte: rgb(15 20 25 / 0.08);
+  --bl-borda: #e9edf0;
+  --bl-borda-cartao: rgb(15 20 25 / 0.07);
+  --bl-borda-forte: #cfd9de;
+  --bl-texto: #0f1419;
+  --bl-texto-2: #5b7083;
+  /* O azul do manual da rede, nos ícones e nos traços; no texto, um tom abaixo, que passa no contraste AA sobre o
+     branco (5,1). */
+  --bl-azul: var(--cor-blue);
+  --bl-azul-texto: #0b72b9;
+  --bl-azul-fundo: rgb(10 143 224 / 0.1);
+  --bl-rosa: var(--cor-blue-curtida);
+  --bl-rosa-fundo: rgb(214 26 111 / 0.1);
+  --bl-verde: var(--cor-blue-repostagem);
+  --bl-verde-fundo: rgb(0 135 90 / 0.1);
+  --bl-perigo: #d0121e;
+  --bl-perigo-fundo: rgb(244 33 46 / 0.1);
+  /* O botão principal no azul da rede, um tom abaixo do dos ícones: o branco passa no contraste AA (4,6). */
+  --bl-botao: #1479c9;
+  --bl-botao-hover: #106ab1;
+  --bl-sobre-botao: #ffffff;
+  --bl-contorno: #cfd9de;
+  --bl-campo: #e8ecf0;
+  --bl-topo: rgb(243 245 247 / 0.82);
+  --bl-veu: rgb(0 0 0 / 0.4);
+  --bl-ampliada: rgb(0 0 0 / 0.9);
+  --bl-sobre-midia: #ffffff;
+  --bl-veu-midia: rgb(0 0 0 / 0.6);
+  --bl-selo: var(--cor-blue);
+  --bl-selo-oficial: #829aab;
+  --bl-visto: #ffffff;
+  --bl-capa: #cfd9de;
+  --bl-novo: rgb(10 143 224 / 0.06);
+  /* Os cartões: os cantos, a borda fina e a sombra quase sem peso, que cresce um pouco ao passar o mouse. */
+  --bl-raio: 20px;
+  --bl-raio-2: 14px;
+  --bl-sombra-cartao: 0 1px 2px rgb(15 20 25 / 0.04);
+  --bl-sombra-cartao-hover: 0 1px 2px rgb(15 20 25 / 0.04), 0 8px 22px -12px rgb(15 20 25 / 0.2);
+  --bl-sombra-menu: 0 0 15px rgb(101 119 134 / 0.2), 0 0 3px 1px rgb(101 119 134 / 0.15);
+  --bl-sombra-flutuante: 0 0 10px rgb(101 119 134 / 0.25), 0 1px 3px 1px rgb(101 119 134 / 0.2);
+  --bl-fonte: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+/* ================================================================ as cores (escuro: o "Dim" do Twitter) */
+/* O azul-noite do Twitter de antes do X, no lugar do preto: o fundo, os cartões um tom acima e as linhas azuladas. */
+:root[data-tema="escuro"] .corpo-jogo[data-blue] {
+  --bl-fundo: #15202b;
+  --bl-superficie: #192734;
+  --bl-superficie-hover: #1c2b39;
+  --bl-fundo-2: #1f2f3e;
+  --bl-hover: rgb(255 255 255 / 0.03);
+  --bl-hover-forte: rgb(255 255 255 / 0.08);
+  --bl-borda: #283847;
+  --bl-borda-cartao: rgb(255 255 255 / 0.06);
+  --bl-borda-forte: #3d5466;
+  --bl-texto: #f2f5f7;
+  --bl-texto-2: #8b98a5;
+  --bl-azul-texto: #1d9bf0;
+  --bl-azul-fundo: rgb(29 155 240 / 0.12);
+  --bl-rosa-fundo: rgb(249 24 128 / 0.12);
+  --bl-verde-fundo: rgb(0 186 124 / 0.12);
+  --bl-perigo: #f4212e;
+  --bl-botao-hover: #1a87dc;
+  --bl-contorno: #3d5466;
+  --bl-campo: #22303c;
+  --bl-topo: rgb(21 32 43 / 0.8);
+  --bl-veu: rgb(91 112 131 / 0.4);
+  --bl-capa: #253341;
+  --bl-novo: rgb(29 155 240 / 0.08);
+  --bl-sombra-cartao: none;
+  --bl-sombra-cartao-hover: 0 10px 24px -16px rgb(0 0 0 / 0.7);
+  --bl-sombra-menu: 0 0 15px rgb(136 153 166 / 0.2), 0 0 3px 1px rgb(136 153 166 / 0.15);
+  --bl-sombra-flutuante: 0 0 10px rgb(136 153 166 / 0.2), 0 1px 3px 1px rgb(136 153 166 / 0.15);
+}
+
+/* ================================================================ o Blue dentro do perfil do personagem */
+/* O perfil é uma tela do jogo (jogo/_perfil_base.html): os posts, o seguir e os pop-ups do Blue tomam as cores, a letra
+   e o botão principal do jogo, e guardam os azuis, o rosa e o verde das ações da rede. */
+.corpo-jogo[data-perfil] {
+  --bl-fundo: var(--cor-fundo);
+  --bl-superficie: var(--cor-superficie);
+  --bl-superficie-hover: var(--cor-superficie);
+  --bl-fundo-2: var(--cor-superficie-suave);
+  --bl-hover: var(--cor-grade);
+  --bl-hover-forte: var(--cor-realce);
+  --bl-borda: var(--cor-borda);
+  --bl-borda-cartao: var(--cor-borda);
+  --bl-borda-forte: var(--cor-borda-forte);
+  --bl-texto: var(--cor-texto);
+  --bl-texto-2: var(--cor-texto-suave);
+  --bl-botao: var(--cor-acao);
+  --bl-botao-hover: var(--cor-acao-forte);
+  --bl-sobre-botao: var(--cor-sobre-acao);
+  --bl-contorno: var(--cor-borda-forte);
+  --bl-campo: var(--cor-superficie-suave);
+  --bl-topo: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
+  --bl-capa: var(--cor-realce);
+  --bl-sombra-cartao: var(--sombra-1);
+  --bl-sombra-cartao-hover: var(--sombra-2);
+  --bl-fonte: var(--fonte-texto);
+}
+
+:root[data-tema="escuro"] .corpo-jogo[data-perfil] {
+  --bl-azul-texto: #1d9bf0;
+  --bl-azul-fundo: rgb(29 155 240 / 0.12);
+  --bl-rosa-fundo: rgb(249 24 128 / 0.12);
+  --bl-verde-fundo: rgb(0 186 124 / 0.12);
+  --bl-perigo: #f4212e;
+  --bl-veu: var(--cor-veu);
+  --bl-novo: rgb(29 155 240 / 0.08);
+  --bl-sombra-menu: var(--sombra-3);
+  --bl-sombra-flutuante: var(--sombra-2);
+}
+
+/* ================================================================ a casca do jogo, nestas telas */
+.corpo-jogo[data-blue] .jogo__principal {
+  background: var(--bl-fundo);
+}
+
+.corpo-jogo[data-blue] .tela {
+  gap: 0;
+  max-width: none;
+  padding: 0;
+}
+
+.corpo-jogo[data-blue] .rodape-curto {
+  color: var(--bl-texto-2);
+  background: var(--bl-fundo);
+  border-top-color: var(--bl-borda);
+}
+
+.corpo-jogo[data-blue] .rodape-curto a {
+  color: var(--bl-texto-2);
+}
+
+/* ================================================================ o esqueleto: a coluna do meio e a da direita */
+.blue {
+  container: blue / inline-size;
+  min-width: 0;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bl-texto);
+  background: var(--bl-fundo);
+}
+
+.blue__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 620px);
+  justify-content: center;
+  column-gap: 24px;
+  padding: 0 16px;
+}
+
+.blue__coluna {
+  min-width: 0;
+  min-height: calc(100vh - var(--altura-sistema) - var(--altura-faixa));
+  padding-bottom: 48px;
+}
+
+.blue__lado {
+  display: none;
+}
+
+@container blue (min-width: 1016px) {
+  .blue__grade {
+    grid-template-columns: 620px 340px;
+  }
+
+  .blue__lado {
+    display: block;
+    min-width: 0;
+    padding: 8px 0 64px;
+  }
+}
+
+@container blue (min-width: 942px) and (max-width: 1015px) {
+  .blue__grade {
+    grid-template-columns: minmax(0, 600px) 290px;
+    column-gap: 20px;
+  }
+
+  .blue__lado {
+    display: block;
+    min-width: 0;
+    padding: 8px 0 64px;
+  }
+}
+
+/* No celular, os cartões quase encostam nas bordas, com os cantos um pouco menores. */
+@container blue (max-width: 600px) {
+  .blue__grade {
+    --bl-raio: 16px;
+    padding: 0 8px;
+  }
+}
+
+/* ================================================================ o menu do computador
+   Como a coluna da esquerda do X (17/10/2026, a pedido do usuário: as páginas do Blue saíram da lateral do jogo para
+   o espaço vazio à esquerda). Só com a lateral do jogo inteira, acima de 1100 px; abaixo, a gaveta e os atalhos do
+   alto. Gruda embaixo da barra do sistema. Com espaço, os nomes; sem, só os ícones, e o nome vira a dica
+   (js/paginas/jogo-blue.js). Cada faixa soma o menu, as colunas, os vãos e as margens da grade (16 px de cada
+   lado). */
+.blue-nav {
+  display: none;
+}
+
+@media (min-width: 1101px) {
+  .blue__grade {
+    grid-template-columns: 64px minmax(0, 600px);
+    column-gap: 16px;
+  }
+
+  .blue-nav {
+    position: sticky;
+    top: calc(var(--altura-sistema) + var(--altura-faixa));
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 0 16px;
+  }
+
+  /* A coluna da direita só entra com espaço para ela ao lado do menu. Na tela de 1280 px, com a barra de rolagem, a
+     coluna do meio encolhe um pouco, e as três cabem. */
+  @container blue (max-width: 977px) {
+    .blue__lado {
+      display: none;
+    }
+  }
+
+  @container blue (min-width: 978px) {
+    .blue__grade {
+      grid-template-columns: 64px minmax(0, 600px) 290px;
+    }
+  }
+
+  @container blue (min-width: 1162px) {
+    .blue__grade {
+      grid-template-columns: 200px 600px 290px;
+      column-gap: 20px;
+    }
+
+    .blue-nav {
+      align-items: stretch;
+    }
+  }
+
+  @container blue (min-width: 1284px) {
+    .blue__grade {
+      grid-template-columns: 244px 620px 340px;
+      column-gap: 24px;
+    }
+  }
+}
+
+.blue-nav__marca {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  transition: background-color var(--duracao-1) ease-out;
+}
+
+.blue-nav__marca:hover {
+  background: var(--bl-hover-forte);
+}
+
+.blue-nav__passaro {
+  width: 34px;
+  height: auto;
+  fill: var(--cor-blue-passaro);
+}
+
+.blue-nav__passaro .marca-blue__olho {
+  fill: var(--bl-fundo);
+}
+
+.blue-nav__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-nav__lista > li {
+  display: flex;
+}
+
+.blue-nav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 52px;
+  padding: 0 13px;
+  font-size: 19px;
+  line-height: 24px;
+  color: var(--bl-texto);
+  border-radius: 9999px;
+  transition: background-color var(--duracao-1) ease-out;
+}
+
+.blue-nav__item:hover {
+  background: var(--bl-hover-forte);
+}
+
+/* A página de agora em negrito, com o traço do ícone mais grosso, no lugar do ícone cheio do X. */
+.blue-nav__item[aria-current="page"] {
+  font-weight: 700;
+}
+
+.blue-nav__item[aria-current="page"] .icone {
+  stroke-width: 2.4;
+}
+
+.blue-nav__icone {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.blue-nav__icone .icone {
+  width: 26px;
+  height: 26px;
+}
+
+/* No canto do ícone, como no X, com e sem o nome ao lado. */
+.blue-nav__contador {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  color: #ffffff;
+  background: var(--bl-azul);
+  border: 2px solid var(--bl-fundo);
+  border-radius: 9999px;
+  box-sizing: border-box;
+}
+
+.blue-nav__postar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--bl-sobre-botao);
+  background: var(--bl-botao);
+  border-radius: 9999px;
+  box-shadow: var(--bl-sombra-cartao);
+  transition: background-color var(--duracao-1) ease-out;
+}
+
+.blue .blue-nav__postar {
+  color: var(--bl-sobre-botao);
+}
+
+.blue-nav__postar:hover {
+  background: var(--bl-botao-hover);
+}
+
+.blue-nav__postar .icone {
+  width: 24px;
+  height: 24px;
+}
+
+/* O Blue Premium, embaixo do Postar (27/10/2026): só o selo, no modo só de ícones; com os nomes, o cartão. */
+.blue-nav__premium {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: 16px;
+  color: var(--bl-selo);
+  border: 1px solid var(--bl-borda);
+  border-radius: 9999px;
+  transition: background-color var(--duracao-1) ease-out;
+}
+
+/* O link do Blue pinta o texto; o bloco fica com o azul do selo. */
+.blue .blue-nav__premium {
+  color: var(--bl-selo);
+}
+
+.blue-nav__premium:hover {
+  background: var(--bl-hover-forte);
+}
+
+.blue-nav__premium-selo .icone {
+  width: 26px;
+  height: 26px;
+}
+
+.blue-nav__premium-texto b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue-nav__premium-texto small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--bl-texto-2);
+}
+
+.blue-gaveta__premium .icone {
+  color: var(--bl-selo);
+}
+
+/* Só os ícones: o nome fica para o leitor de tela e para a dica. */
+.blue-nav__nome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@container blue (min-width: 1162px) {
+  .blue-nav__item {
+    padding: 0 22px 0 13px;
+    font-size: 17px;
+  }
+
+  .blue-nav__nome {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .blue-nav__postar {
+    width: auto;
+    height: 52px;
+  }
+
+  .blue-nav__postar .icone {
+    display: none;
+  }
+
+  .blue-nav__premium {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    place-items: center start;
+    width: auto;
+    height: auto;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+
+  .blue-nav__premium-texto {
+    white-space: normal;
+  }
+}
+
+@container blue (min-width: 1284px) {
+  .blue-nav__item {
+    gap: 20px;
+    font-size: 20px;
+  }
+}
+
+/* ================================================================ a troca de página
+   De uma tela do Blue para outra, o menu e a coluna da direita ficam parados, como num aplicativo: só a coluna do meio
+   troca, com a "tela" da casca (css/paginas/jogo.css). Os nomes só valem na troca de página, como os da casca. Ao
+   entrar no Blue ou sair dele, os dois entram e saem com a tela. */
+:root:active-view-transition-type(pagina-do-jogo) .blue-nav {
+  view-transition-name: blue-menu;
+}
+
+:root:active-view-transition-type(pagina-do-jogo) .blue__lado {
+  view-transition-name: blue-lado;
+}
+
+::view-transition-group(blue-menu),
+::view-transition-group(blue-lado),
+::view-transition-new(blue-menu),
+::view-transition-new(blue-lado) {
+  animation: none;
+}
+
+/* O de antes some na hora, embaixo do novo: a coluna mais curta não deixa a outra aparecer. */
+::view-transition-old(blue-menu),
+::view-transition-old(blue-lado) {
+  opacity: 0;
+  animation: none;
+}
+
+::view-transition-new(blue-menu):only-child,
+::view-transition-new(blue-lado):only-child {
+  animation: tela-entra var(--duracao-2) var(--curva-saida) both;
+}
+
+::view-transition-old(blue-menu):only-child,
+::view-transition-old(blue-lado):only-child {
+  opacity: 1;
+  animation: tela-sai var(--duracao-1) ease-out both;
+}
+
+/* ================================================================ texto, links e botões do Blue */
+/* Os títulos na letra do Blue, sem o traçado dos títulos do jogo. */
+.blue :is(h1, h2, h3, h4),
+.blue-dialogo :is(h1, h2),
+.blue-editar :is(h1, h2) {
+  font-family: var(--bl-fonte);
+  letter-spacing: normal;
+}
+
+.blue a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.blue a:focus-visible,
+.blue button:focus-visible,
+.blue-menu button:focus-visible,
+.blue-gaveta a:focus-visible,
+.blue-gaveta button:focus-visible,
+.blue-editar a:focus-visible,
+.blue-editar button:focus-visible,
+.blue-editar label:focus-within {
+  outline: 2px solid var(--bl-azul);
+  outline-offset: 2px;
+}
+
+.blue-marca {
+  color: var(--bl-azul-texto);
+}
+
+.blue a.blue-marca {
+  color: var(--bl-azul-texto);
+}
+
+.blue a.blue-marca:hover {
+  text-decoration: underline;
+}
+
+/* O endereço no post (uteis.py, link_em_html), no azul do Blue, como no X, também nos pop-ups das páginas dele. */
+.blue a.link-no-texto,
+[data-blue] a.link-no-texto,
+[data-perfil] a.link-no-texto {
+  color: var(--bl-azul-texto);
+}
+
+.blue-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--bl-texto);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida), color var(--duracao-1) var(--curva-saida),
+    border-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue .blue-botao--principal,
+.blue-botao--principal {
+  color: var(--bl-sobre-botao);
+  background: var(--bl-botao);
+}
+
+.blue-botao--principal:hover {
+  background: var(--bl-botao-hover);
+}
+
+.blue-botao--principal[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.blue-botao--contorno {
+  color: var(--bl-texto);
+  border-color: var(--bl-contorno);
+}
+
+.blue-botao--contorno:hover {
+  background: var(--bl-hover-forte);
+}
+
+.blue-botao--perigo {
+  color: #ffffff;
+  background: var(--bl-perigo);
+}
+
+.blue-botao--perigo:hover {
+  background: color-mix(in srgb, var(--bl-perigo) 88%, #000000);
+}
+
+.blue-botao--grande {
+  width: 100%;
+  min-height: 44px;
+}
+
+.blue-botao-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font: inherit;
+  color: var(--bl-texto);
+  background: transparent;
+  border: 1px solid var(--bl-contorno);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-botao-icone:hover {
+  background: var(--bl-hover-forte);
+}
+
+.blue-botao-icone .icone {
+  width: 20px;
+  height: 20px;
+}
+
+/* ================================================================ o retrato: redondo, como no X */
+.blue .retrato,
+.blue-gaveta .retrato,
+.blue-editar .retrato {
+  color: var(--bl-azul-texto);
+  background: var(--bl-azul-fundo);
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.blue .retrato--medio,
+.blue-gaveta .retrato--medio {
+  --lado-do-retrato: 40px;
+}
+
+.blue .retrato--pequeno {
+  --lado-do-retrato: 32px;
+}
+
+/* O perfil oficial: a logo ou o ícone num quadrado de cantos redondos, como as organizações no X. */
+.blue .blue-oficial {
+  color: var(--bl-texto-2);
+  background: var(--bl-fundo-2);
+  border-radius: 22%;
+  box-shadow: inset 0 0 0 1px var(--bl-borda);
+}
+
+.blue .blue-oficial--partido {
+  color: #ffffff;
+  background: var(--cor-do-partido);
+  box-shadow: none;
+}
+
+.blue-oficial__logo {
+  object-fit: contain;
+  background: #ffffff;
+}
+
+/* A logo do instituto de pesquisa já vem no fundo da marca: ocupa o quadrado inteiro. */
+.blue-oficial__logo--instituto {
+  object-fit: cover;
+  background: none;
+}
+
+/* A logo da empresa (a E5) é transparente: fica no fundo do quadrado, com respiro. */
+.blue-oficial__logo--empresa {
+  padding: 10%;
+  background: none;
+}
+
+.blue-oficial__icone {
+  width: 55%;
+  height: 55%;
+}
+
+/* ================================================================ o selo de verificado */
+.blue-selo {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  margin-left: 2px;
+  color: var(--bl-selo);
+  border-radius: 50%;
+  vertical-align: -3px;
+}
+
+/* O cinza: o do perfil oficial e, desde 27/10/2026, o do cargo em exercício. O azul ficou para o Blue Premium e para o
+   que a administração dá. */
+.blue-selo--oficial {
+  color: var(--bl-selo-oficial);
+}
+
+.blue-selo__icone {
+  width: 18.75px;
+  height: 18.75px;
+  stroke-width: 1.6;
+}
+
+/* A forma cheia na cor do selo e o visto por cima dela (o sprite: componentes/_icones.html, "selo-cheio"). O duplo
+   (27/10/2026), do cargo com o azul: a forma no cinza dele e a metade de baixo, na diagonal, no azul. */
+#i-selo-cheio .icone__cheio,
+#i-selo-duplo .icone__cheio {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+#i-selo-duplo .icone__metade {
+  fill: var(--bl-selo, var(--cor-blue));
+  stroke: var(--bl-selo, var(--cor-blue));
+  stroke-width: 1;
+}
+
+#i-selo-cheio .icone__visto,
+#i-selo-duplo .icone__visto {
+  stroke: var(--bl-visto, #ffffff);
+  stroke-width: 2.2;
+}
+
+.blue-selo:focus-visible {
+  outline: 2px solid var(--bl-azul);
+  outline-offset: 1px;
+}
+
+/* ================================================================ o alto grudado */
+.blue-topo {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa));
+  z-index: 3;
+  margin-bottom: 4px;
+  padding: 8px 0;
+  background: var(--bl-topo);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.blue-topo__linha {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+
+.blue-topo__voltar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border-radius: 50%;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-topo__voltar:hover {
+  background: var(--bl-hover-forte);
+}
+
+.blue-topo__voltar .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-topo__titulos {
+  min-width: 0;
+}
+
+.blue-topo__titulo {
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue-topo__detalhe {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+}
+
+/* A linha da marca (o retrato, o passarinho e os atalhos): só no celular, como no app do X. */
+/* Em três colunas, com o passarinho no meio de verdade: o retrato à esquerda e os atalhos (o Explorar, as
+   notificações e as mensagens) à direita, que são mais largos. */
+.blue-topo__linha--marca {
+  display: none;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.blue-topo__eu {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.blue-topo__marca {
+  display: inline-grid;
+  place-items: center;
+}
+
+.blue-topo__passaro {
+  width: 34px;
+  height: auto;
+  fill: var(--cor-blue-passaro);
+}
+
+.blue-topo__passaro .marca-blue__olho {
+  fill: var(--bl-fundo);
+}
+
+.blue-topo__atalhos {
+  display: inline-flex;
+  justify-self: end;
+  gap: 4px;
+}
+
+.blue-topo__atalho {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.blue-topo__atalho .icone {
+  width: 22px;
+  height: 22px;
+}
+
+/* No canto de cima do ícone, sem cobri-lo: o sino e o envelope aparecem por baixo da pílula. */
+.blue-topo__contador {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  color: #ffffff;
+  background: var(--bl-azul);
+  border: 2px solid var(--bl-fundo);
+  border-radius: 9999px;
+  box-sizing: border-box;
+}
+
+.blue-topo__busca {
+  padding: 0;
+}
+
+/* ================================================================ as abas do alto */
+/* Em pílula, como um seletor: o trilho na cor do campo e a escolhida em cartão, por cima dele. */
+.blue-abas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bl-campo);
+  border-radius: 9999px;
+}
+
+.blue-topo__linha:not(.blue-topo__linha--marca) + .blue-abas {
+  margin-top: 8px;
+}
+
+.blue-abas__aba {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  font-weight: 600;
+  color: var(--bl-texto-2);
+  border-radius: 9999px;
+  transition: background-color var(--duracao-2) var(--curva-saida), color var(--duracao-2) var(--curva-saida),
+    box-shadow var(--duracao-2) var(--curva-saida);
+}
+
+.blue .blue-abas__aba {
+  color: var(--bl-texto-2);
+}
+
+.blue .blue-abas__aba:hover {
+  color: var(--bl-texto);
+}
+
+.blue-abas__aba span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue .blue-abas__aba[aria-current="page"] {
+  font-weight: 700;
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+  box-shadow: 0 1px 2px rgb(15 20 25 / 0.08), 0 0 0 1px var(--bl-borda-cartao);
+}
+
+/* Muitas abas: rolam de lado, cada uma do tamanho do nome. */
+.blue-abas--rolam {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.blue-abas--rolam::-webkit-scrollbar {
+  display: none;
+}
+
+.blue-abas--rolam .blue-abas__aba {
+  flex: 1 0 auto;
+}
+
+/* ================================================================ o compositor */
+.blue-escrever {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px 16px 8px;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-escrever__retrato {
+  padding-top: 4px;
+}
+
+.blue-escrever__retrato > span[hidden] {
+  display: none;
+}
+
+.blue-escrever__respondendo {
+  margin: 0 0 2px;
+  font-size: 15px;
+  color: var(--bl-texto-2);
+}
+
+.blue-escrever__respondendo b {
+  font-weight: 400;
+  color: var(--bl-azul-texto);
+}
+
+.blue-escrever__como {
+  margin-bottom: 6px;
+}
+
+/* A pílula do "postar como", como a do público do X: o contorno azul, o texto azul. */
+.blue-escrever__como .selecao {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.blue-escrever__como .selecao__botao,
+.blue-escrever__como .selecao__gatilho {
+  min-height: 24px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bl-azul-texto);
+  background: transparent;
+  border: 1px solid var(--bl-borda-forte);
+  border-radius: 9999px;
+}
+
+/* Antes de o JS montar a seleção (o DOMContentLoaded espera todos os scripts da página, e no celular isso leva
+   segundos), o <select> já é a pílula: o mesmo tamanho, a mesma letra e a seta no mesmo lugar (a da seleção tem 1,25em,
+   a 8px do texto e a 12px da borda). A troca não aparece nem empurra o campo de baixo (24/10/2026, a pedido do
+   usuário). A largura segue a opção escolhida onde o navegador sabe (field-sizing); nos outros, a mais comprida. */
+.blue-escrever__como .selecao:not(.selecao--pronta) .selecao__nativo {
+  display: block;
+  width: auto;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 37.5px 0 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--bl-azul-texto);
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b7083' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-size: 17.5px;
+  border-color: var(--bl-borda-forte);
+  border-radius: 9999px;
+  field-sizing: content;
+}
+
+:root[data-tema="escuro"] .blue-escrever__como .selecao:not(.selecao--pronta) .selecao__nativo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b98a5' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.blue-escrever__campo .campo {
+  gap: 0;
+}
+
+.blue-escrever__campo .campo__rotulo,
+.blue-escrever__campo .campo__ajuda {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.blue-escrever__campo .campo__controle {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.blue-escrever__campo textarea.campo__entrada {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  max-height: 60vh;
+  padding: 12px 0 8px;
+  overflow-y: auto;
+  font-family: var(--bl-fonte);
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--bl-texto);
+  resize: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.blue-escrever--resposta .blue-escrever__campo textarea.campo__entrada {
+  min-height: 44px;
+  font-size: 17px;
+}
+
+.blue-escrever__campo textarea.campo__entrada::placeholder {
+  color: var(--bl-texto-2);
+}
+
+.blue-escrever__campo .campo__erro {
+  font-size: 13px;
+}
+
+.blue-escrever__rodape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-top: 4px;
+  border-top: 1px solid transparent;
+}
+
+.blue-escrever:focus-within .blue-escrever__rodape,
+.blue-escrever--pagina .blue-escrever__rodape {
+  border-top-color: var(--bl-borda);
+}
+
+.blue-escrever__ferramentas {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  margin-left: -8px;
+}
+
+.blue-escrever__ferramenta {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--bl-azul);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-escrever__ferramenta:hover {
+  background: var(--bl-azul-fundo);
+}
+
+.blue-escrever__ferramenta .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-escrever__arquivo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.blue-escrever__arquivo:focus-visible + * {
+  outline: 2px solid var(--bl-azul);
+}
+
+.blue-escrever__ferramenta:focus-within {
+  outline: 2px solid var(--bl-azul);
+  outline-offset: 1px;
+}
+
+/* O botão do emoji (a mídia é um rótulo, com o arquivo dentro): o contorno só no foco do teclado. */
+button.blue-escrever__ferramenta {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+button.blue-escrever__ferramenta:hover,
+button.blue-escrever__ferramenta[aria-expanded="true"] {
+  background: var(--bl-azul-fundo);
+}
+
+button.blue-escrever__ferramenta:focus-within:not(:focus-visible) {
+  outline: none;
+}
+
+/* ================================================================ o painel de emojis */
+/* Como o do X (24/10/2026, a pedido do usuário): a caixa junto do botão do emoji do compositor e das mensagens, com a
+   busca, as abas e a grade, que rola por dentro (js/paginas/jogo-blue-emojis.js). */
+.blue-emojis {
+  position: fixed;
+  inset: auto;
+  width: min(352px, calc(100vw - 16px));
+  height: min(400px, calc(100dvh - 16px));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--bl-fonte);
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--bl-sombra-menu);
+}
+
+.blue-emojis:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sem o popover (o Safari antes do 17), o JS abre o painel com a classe; regras à parte, como as do menu. */
+.sem-popover .blue-emojis {
+  z-index: var(--camada-flutuante);
+  display: none;
+}
+
+.sem-popover .blue-emojis.blue-emojis--aberto {
+  display: flex;
+  flex-direction: column;
+}
+
+.blue-emojis__busca {
+  position: relative;
+  flex: none;
+  padding: 12px 12px 8px;
+}
+
+.blue-emojis__lupa {
+  position: absolute;
+  top: 12px;
+  left: 26px;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  color: var(--bl-texto-2);
+  pointer-events: none;
+}
+
+.blue-emojis__lupa .icone {
+  width: 17px;
+  height: 17px;
+}
+
+.blue-emojis__campo {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px 0 40px;
+  font-size: 15px;
+  color: var(--bl-texto);
+  background: var(--bl-fundo-2);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  outline: none;
+}
+
+.blue-emojis__campo::placeholder {
+  color: var(--bl-texto-2);
+}
+
+.blue-emojis__campo:focus {
+  background: var(--bl-superficie);
+  border-color: var(--bl-azul);
+}
+
+.blue-emojis__abas {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--bl-borda);
+}
+
+.blue-emojis__aba {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 40px;
+  padding: 0;
+  color: var(--bl-texto-2);
+  background: transparent;
+  border: 0;
+}
+
+.blue-emojis__aba[hidden] {
+  display: none;
+}
+
+.blue-emojis__aba .icone {
+  width: 19px;
+  height: 19px;
+}
+
+.blue-emojis__figura {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.55;
+  transition: filter var(--duracao-2) var(--curva-saida), opacity var(--duracao-2) var(--curva-saida);
+}
+
+.blue-emojis__aba:hover .blue-emojis__figura {
+  opacity: 0.85;
+}
+
+.blue-emojis__aba[aria-selected="true"] {
+  color: var(--bl-azul);
+}
+
+.blue-emojis__aba[aria-selected="true"] .blue-emojis__figura {
+  filter: none;
+  opacity: 1;
+}
+
+/* O traço azul embaixo da aba da categoria à vista. */
+.blue-emojis__aba[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 3px;
+  background: var(--bl-azul);
+  border-radius: 3px 3px 0 0;
+}
+
+.blue-emojis__grade {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.blue-emojis__titulo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 6px 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+}
+
+.blue-emojis__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+}
+
+.blue-emojis__emoji {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.blue-emojis__emoji:hover,
+.blue-emojis__emoji:focus-visible {
+  background: var(--bl-azul-fundo);
+}
+
+.blue-emojis__emoji:focus-visible {
+  outline: 2px solid var(--bl-azul);
+  outline-offset: -2px;
+}
+
+.blue-emojis__aviso {
+  margin: 0;
+  padding: 28px 12px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--bl-texto-2);
+}
+
+/* O contador em anel: aparece ao escrever, fica âmbar nos últimos 20 e vermelho passado o limite. */
+.blue-escrever__contador {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+
+.blue-escrever__contador[hidden] {
+  display: none;
+}
+
+.blue-escrever__contador svg {
+  width: 30px;
+  height: 30px;
+  transform: rotate(-90deg);
+  transition: width var(--duracao-1) var(--curva-saida), height var(--duracao-1) var(--curva-saida);
+}
+
+.blue-escrever__trilho {
+  fill: none;
+  stroke: var(--bl-borda);
+  stroke-width: 2;
+}
+
+.blue-escrever__anel {
+  fill: none;
+  stroke: var(--bl-azul);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  stroke-linecap: round;
+}
+
+.blue-escrever__contador[data-estado="perto"] .blue-escrever__anel {
+  stroke: #ffd400;
+}
+
+.blue-escrever__contador[data-estado="cheio"] .blue-escrever__anel {
+  stroke: var(--bl-perigo);
+}
+
+.blue-escrever__resta {
+  position: absolute;
+  font-size: 13px;
+  color: var(--bl-texto-2);
+}
+
+.blue-escrever__contador[data-estado="cheio"] .blue-escrever__resta {
+  color: var(--bl-perigo);
+}
+
+.blue-escrever__enviar {
+  margin-left: auto;
+}
+
+.blue-escrever-fora {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--bl-texto-2);
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+}
+
+.blue-escrever-fora .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* As prévias das mídias escolhidas, antes de postar. */
+.blue-escrever__midias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.blue-escrever__midias[hidden] {
+  display: none;
+}
+
+.blue-previa {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--bl-fundo-2);
+  border-radius: var(--bl-raio-2);
+}
+
+.blue-previa__midia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blue-previa__tipo {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bl-sobre-midia);
+  background: var(--bl-veu-midia);
+  border-radius: 4px;
+}
+
+.blue-previa__tirar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--bl-sobre-midia);
+  background: rgb(15 20 25 / 0.75);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.blue-previa__tirar:hover {
+  background: rgb(39 44 48 / 0.75);
+}
+
+.blue-previa__tirar .icone {
+  width: 18px;
+  height: 18px;
+}
+
+/* O envio do post com mídia (js/paginas/jogo-blue.js, subir): a barra fina e a porcentagem, embaixo das prévias. Enquanto
+   sobe, a mídia não sai nem entra outra. */
+.blue-escrever__envio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.blue-escrever__envio-barra {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  background: var(--bl-borda);
+  border-radius: 999px;
+}
+
+.blue-escrever__envio-cheio {
+  display: block;
+  height: 100%;
+  background: var(--bl-azul);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+
+.blue-escrever__envio-texto {
+  flex: none;
+  font-size: 13px;
+  color: var(--bl-texto-2);
+}
+
+.blue-escrever[data-blue-subindo] .blue-previa__tirar,
+.blue-escrever[data-blue-subindo] .blue-escrever__ferramenta {
+  visibility: hidden;
+}
+
+.blue-escrever[data-blue-subindo] .blue-previa__midia {
+  opacity: 0.6;
+}
+
+/* ================================================================ os posts */
+/* Cada post é um cartão, com um respiro entre eles; na conversa, o fio e o post aberto ficam num cartão só. */
+.blue-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-post {
+  position: relative;
+  padding: 14px 16px 2px;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+  cursor: pointer;
+  transition: background-color var(--duracao-2) var(--curva-saida), box-shadow var(--duracao-2) var(--curva-saida);
+}
+
+.blue-post:hover {
+  background-color: var(--bl-superficie-hover);
+  box-shadow: var(--bl-sombra-cartao-hover);
+}
+
+.blue-post--nova {
+  background-image: linear-gradient(var(--bl-novo), var(--bl-novo));
+}
+
+.blue-post:target {
+  animation: blue-chegou 1.6s var(--curva-saida);
+}
+
+@keyframes blue-chegou {
+  from {
+    background-color: color-mix(in srgb, var(--bl-azul) 16%, var(--bl-superficie));
+  }
+}
+
+.blue-conversa {
+  gap: 0;
+  overflow: hidden;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-conversa > .blue-post {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.blue-conversa > .blue-post:hover {
+  background: var(--bl-hover);
+  box-shadow: none;
+}
+
+.blue-post__contexto {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  margin: -4px 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+}
+
+.blue-post__contexto .icone {
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+}
+
+.blue .blue-post__contexto a {
+  overflow: hidden;
+  color: var(--bl-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue .blue-post__contexto a:hover {
+  text-decoration: underline;
+}
+
+.blue-post__grade {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+.blue-post__lado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.blue-post__retrato {
+  display: block;
+  border-radius: 50%;
+  transition: filter var(--duracao-1) var(--curva-saida);
+}
+
+.blue-post__retrato:hover {
+  filter: brightness(0.9);
+}
+
+/* O fio da conversa: do retrato ao post de baixo. */
+.blue-post__fio {
+  flex: 1;
+  width: 2px;
+  min-height: 12px;
+  margin-top: 4px;
+  background: var(--bl-borda-forte);
+}
+
+:root[data-tema="escuro"] .blue-post__fio {
+  background: var(--bl-borda);
+}
+
+/* Na conversa, o post de quem tem bloqueio com quem olha: o círculo no lugar do retrato, que segura o fio, e a caixa
+   cinza com o "Ver", como no X (24/10/2026). */
+.blue-post__sem-retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--bl-texto-2);
+  background: var(--bl-fundo-2);
+  border: 1px solid var(--bl-borda);
+  border-radius: 50%;
+}
+
+.blue-post__sem-retrato .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.blue-post__bloqueio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 0;
+  padding: 10px 14px;
+  color: var(--bl-texto-2);
+}
+
+.blue .blue-post__bloqueio a {
+  font-weight: 700;
+  color: var(--bl-azul);
+}
+
+.blue .blue-post__bloqueio a:hover {
+  text-decoration: underline;
+}
+
+.blue-post__corpo {
+  min-width: 0;
+  padding-bottom: 12px;
+}
+
+/* O link com #post-N para o post embaixo do alto grudado do Blue, não atrás dele. */
+.blue-post,
+.blue-aberto {
+  scroll-margin-top: 56px;
+}
+
+.blue-post__cabecalho {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-right: 32px;
+  color: var(--bl-texto-2);
+}
+
+.blue-post__ponto {
+  flex: none;
+}
+
+.blue-post__quando {
+  flex: none;
+  white-space: nowrap;
+}
+
+.blue .blue-post__quando {
+  color: var(--bl-texto-2);
+}
+
+.blue .blue-post__quando:hover {
+  text-decoration: underline;
+}
+
+/* O "Mais" do canto: os três pontos, que acendem em azul. */
+.blue-post__mais {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--bl-texto-2);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida), color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-post__mais:hover,
+.blue-post__mais[aria-expanded="true"] {
+  color: var(--bl-azul);
+  background: var(--bl-azul-fundo);
+}
+
+.blue-post__mais .icone {
+  width: 19px;
+  height: 19px;
+  stroke-width: 3;
+}
+
+/* O nome, o selo e o @, numa linha que corta com reticências. */
+.blue-nome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Sem espaço, o @ encolhe primeiro, como no X: o nome só corta quando sozinho não cabe. */
+.blue-nome__nome {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue .blue-nome__nome {
+  color: var(--bl-texto);
+}
+
+.blue-nome__texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue-nome__nome:hover .blue-nome__texto {
+  text-decoration: underline;
+}
+
+.blue-nome__arroba {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bl-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nas listas de pessoas: o nome em cima e o @ embaixo. */
+.blue-nome--pilha {
+  display: grid;
+  gap: 0;
+}
+
+.blue-post__resposta-a {
+  margin: 0 0 2px;
+  color: var(--bl-texto-2);
+}
+
+.blue .blue-post__resposta-a a {
+  color: var(--bl-azul-texto);
+}
+
+.blue .blue-post__resposta-a a:hover {
+  text-decoration: underline;
+}
+
+.blue-post__texto {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ================================================================ o post citado, dentro do outro */
+.blue-citado {
+  margin-top: 12px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  background: var(--bl-fundo-2);
+  border: 1px solid var(--bl-borda);
+  border-radius: var(--bl-raio-2);
+  transition: border-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-citado[data-blue-abrir] {
+  cursor: pointer;
+}
+
+.blue-citado[data-blue-abrir]:hover {
+  border-color: var(--bl-borda-forte);
+}
+
+.blue-citado__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 12px 0;
+  white-space: nowrap;
+}
+
+.blue-citado__retrato {
+  display: inline-flex;
+  flex: none;
+  margin-right: 2px;
+}
+
+.blue-citado__retrato .retrato {
+  --lado-do-retrato: 20px;
+  border-radius: 50%;
+}
+
+.blue-citado__retrato .blue-oficial {
+  border-radius: 5px;
+}
+
+.blue-citado .blue-nome {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.blue-citado .blue-nome__nome {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue-citado .blue-nome__texto,
+.blue-citado .blue-nome__arroba {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blue-citado__texto {
+  margin: 0;
+  padding: 4px 12px 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  overflow: hidden;
+}
+
+.blue-citado__cabecalho + .blue-citado__midia {
+  margin-top: 12px;
+}
+
+.blue-citado__midia img,
+.blue-citado__midia video {
+  display: block;
+  width: 100%;
+  max-height: 290px;
+  object-fit: cover;
+  background: var(--bl-fundo-2);
+}
+
+.blue-citado--fora {
+  margin-top: 12px;
+}
+
+.blue-escrever__citado .blue-citado {
+  margin: 4px 0 4px;
+}
+
+/* ================================================================ as ações do post */
+.blue-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 12px;
+  margin-left: -8px;
+}
+
+.blue-acao__formulario {
+  display: contents;
+}
+
+.blue-acao {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  min-height: 20px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.blue .blue-acao {
+  color: var(--bl-texto-2);
+}
+
+.blue-acao--compartilhar {
+  flex: none;
+}
+
+/* O salvar e o compartilhar andam juntos no fim, como no X. */
+.blue-acoes__fim {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+/* O post salvo que saiu do ar: só o marcador, no fim, para tirar dos salvos. */
+.blue-acoes.blue-acoes--so-salvar {
+  justify-content: flex-end;
+}
+
+.blue-acao--parada,
+.blue-acao--vistas {
+  cursor: default;
+}
+
+.blue-acao__icone {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -7px 0;
+  border-radius: 50%;
+  transition: background-color var(--duracao-1) var(--curva-saida), color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-acao__icone .icone {
+  width: 18.75px;
+  height: 18.75px;
+}
+
+.blue-acao__numero {
+  min-width: 0;
+  padding: 0 4px 0 2px;
+  white-space: nowrap;
+  transition: color var(--duracao-1) var(--curva-saida);
+}
+
+.blue .blue-acao--responder:hover,
+.blue .blue-acao--vistas:hover,
+.blue .blue-acao--compartilhar:hover,
+.blue .blue-acao--salvar:hover,
+.blue .blue-acao--salvar[aria-pressed="true"] {
+  color: var(--bl-azul);
+}
+
+.blue-acao--responder:hover .blue-acao__icone,
+.blue-acao--vistas:hover .blue-acao__icone,
+.blue-acao--compartilhar:hover .blue-acao__icone,
+.blue-acao--salvar:hover .blue-acao__icone {
+  background: var(--bl-azul-fundo);
+}
+
+.blue-acao--salvar[aria-pressed="true"] .icone {
+  fill: currentColor;
+}
+
+.blue .blue-acao--repostar:not(.blue-acao--parada):hover,
+.blue .blue-acao--repostar[aria-pressed="true"] {
+  color: var(--bl-verde);
+}
+
+.blue-acao--repostar:not(.blue-acao--parada):hover .blue-acao__icone {
+  background: var(--bl-verde-fundo);
+}
+
+.blue .blue-acao--curtir:not(.blue-acao--parada):hover,
+.blue .blue-acao--curtir[aria-pressed="true"] {
+  color: var(--bl-rosa);
+}
+
+.blue-acao--curtir:not(.blue-acao--parada):hover .blue-acao__icone {
+  background: var(--bl-rosa-fundo);
+}
+
+.blue-acao--curtir[aria-pressed="true"] .icone {
+  fill: currentColor;
+}
+
+.blue-acao--repostar[aria-pressed="true"] .icone {
+  stroke-width: 2.4;
+}
+
+/* O estalo da curtida e do RT, como no X: o coração cresce e um anel se abre em volta. */
+.blue-acao.acabou-de-subir .blue-acao__icone .icone {
+  animation: blue-estalo 0.45s var(--curva-saida);
+}
+
+.blue-acao--curtir.acabou-de-subir .blue-acao__icone::after {
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--bl-rosa);
+  border-radius: 50%;
+  animation: blue-anel 0.5s ease-out both;
+  content: "";
+}
+
+@keyframes blue-estalo {
+  0% {
+    transform: scale(0.4);
+  }
+
+  55% {
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes blue-anel {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* ================================================================ o link do fato, nos posts automáticos */
+.blue-fato {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--bl-fundo-2);
+  border: 1px solid var(--bl-borda);
+  border-radius: var(--bl-raio-2);
+  transition: border-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-fato:hover {
+  border-color: var(--bl-borda-forte);
+}
+
+.blue-fato__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--bl-texto-2);
+  background: var(--bl-fundo-2);
+  border-radius: 12px;
+}
+
+.blue-fato__texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.blue-fato__texto small {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+}
+
+.blue-fato__seta {
+  flex: none;
+  color: var(--bl-texto-2);
+}
+
+/* ================================================================ as mídias do post */
+.blue-midias {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: var(--bl-borda);
+  border: 1px solid var(--bl-borda);
+  border-radius: var(--bl-raio-2);
+}
+
+.blue-midias--2,
+.blue-midias--3,
+.blue-midias--4 {
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+}
+
+.blue-midias--3,
+.blue-midias--4 {
+  grid-template-rows: 1fr 1fr;
+}
+
+.blue-midias--3 .blue-midias__item:first-child {
+  grid-row: span 2;
+}
+
+.blue-midias__item {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bl-fundo-2);
+}
+
+.blue-midias__abrir {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.blue-midias__imagem,
+.blue-midias__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blue-midias--1 .blue-midias__imagem,
+.blue-midias--1 .blue-midias__video {
+  height: auto;
+  max-height: 510px;
+}
+
+.blue-midias__video {
+  background: #000000;
+}
+
+.blue-midias__selo {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--bl-sobre-midia);
+  background: var(--bl-veu-midia);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.blue-midias__analise {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bl-sobre-midia);
+  background: var(--bl-veu-midia);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.blue-midias__analise .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.blue-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--bl-texto-2);
+}
+
+.blue-aviso .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* O post apagado ou tirado do ar: a caixa cinza do X. */
+.blue-aviso--caixa {
+  margin-top: 4px;
+  padding: 16px;
+  background: var(--bl-fundo-2);
+  border: 1px solid var(--bl-borda);
+  border-radius: var(--bl-raio-2);
+}
+
+.blue-aviso--faixa {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  color: var(--bl-perigo);
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+}
+
+/* ================================================================ o post aberto, na conversa */
+.blue-aberto {
+  padding: 16px 16px 0;
+}
+
+.blue-aberto__topo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+}
+
+.blue-aberto__quem {
+  display: grid;
+  min-width: 0;
+}
+
+.blue-aberto__topo .blue-post__mais {
+  top: 2px;
+}
+
+.blue-aberto__texto {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.blue-aberto__data {
+  margin: 16px 0 0;
+  padding-bottom: 16px;
+  font-size: 15px;
+  color: var(--bl-texto-2);
+  border-bottom: 1px solid var(--bl-borda);
+}
+
+.blue-aberto__data b {
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+/* De onde vieram as visualizações, só para o autor: a linha logo embaixo da data, que quebra no celular */
+.blue-aberto__origens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px 0;
+  font-size: 14px;
+  color: var(--bl-texto-2);
+  border-bottom: 1px solid var(--bl-borda);
+}
+
+.blue-aberto__origens b {
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue-acoes--aberto {
+  justify-content: space-around;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 4px;
+}
+
+.blue-acoes--aberto .blue-acao {
+  flex: 0 1 auto;
+}
+
+.blue-acoes--aberto .blue-acao__icone .icone {
+  width: 22.5px;
+  height: 22.5px;
+}
+
+.blue-conversa .blue-post--no-fio .blue-post__corpo {
+  padding-bottom: 16px;
+}
+
+.blue-stf {
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+}
+
+.blue-conversa + .blue-escrever,
+.blue-conversa + .blue-escrever-fora {
+  margin-top: 12px;
+}
+
+/* ================================================================ os posts novos, a página seguinte e o vazio */
+.blue-novos {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa) + 110px);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  height: 0;
+}
+
+.blue-novos__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--bl-azul);
+  border-radius: 9999px;
+  box-shadow: var(--bl-sombra-flutuante);
+}
+
+.blue .blue-novos__botao {
+  color: #ffffff;
+}
+
+.blue-novos__botao[hidden] {
+  display: none;
+}
+
+.blue-novos__botao .icone {
+  width: 18px;
+  height: 18px;
+}
+
+/* "Mostrar mais" e "Voltar aos mais novos": a pílula no meio, entre os cartões. */
+.blue-recomecar,
+.blue-mais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 40px;
+  margin: 14px auto 0;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bl-azul-texto);
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: 9999px;
+  box-shadow: var(--bl-sombra-cartao);
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-recomecar {
+  margin: 0 auto 12px;
+}
+
+.blue a.blue-recomecar,
+.blue a.blue-mais {
+  color: var(--bl-azul-texto);
+}
+
+.blue-recomecar:hover,
+.blue-mais:hover {
+  background: var(--bl-superficie-hover);
+}
+
+.blue-recomecar .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.blue-vazio {
+  margin: 0;
+  padding: 32px 16px;
+  font-size: 15px;
+  text-align: center;
+  color: var(--bl-texto-2);
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+}
+
+/* Dentro de um cartão (a seção, a caixa da direita), o vazio é só o texto. */
+:is(.blue-secao, .blue-caixa, .blue-cartao) .blue-vazio {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.blue-vazio--lado {
+  padding: 12px 16px 16px;
+  text-align: left;
+}
+
+/* O vazio grande: o título forte, uma linha e, às vezes, o botão. */
+.blue-vazio--grande {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 40px 32px;
+  text-align: left;
+}
+
+.blue-vazio--grande h2 {
+  margin: 0;
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 36px;
+  color: var(--bl-texto);
+}
+
+.blue-vazio--grande p {
+  margin: 0 0 12px;
+}
+
+.blue-vazio--grande .blue-botao {
+  min-height: 44px;
+  padding: 0 24px;
+}
+
+/* ================================================================ as seções (o Explorar, os oficiais) */
+/* Cada seção é um cartão; a dos posts achados fica solta, com o título em cima e os cartões dos posts embaixo. */
+.blue-secao,
+.blue-cartao {
+  margin-bottom: 12px;
+  overflow: hidden;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-secao__titulo {
+  margin: 0;
+  padding: 14px 16px 6px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 24px;
+}
+
+.blue-secao--solta {
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.blue-secao--solta .blue-secao__titulo {
+  padding: 6px 4px 10px;
+}
+
+/* ================================================================ as pessoas e o botão de seguir */
+.blue-pessoas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-pessoa {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-pessoa:hover {
+  background: var(--bl-hover);
+}
+
+.blue-pessoa__texto {
+  display: grid;
+  min-width: 0;
+}
+
+.blue-pessoa__detalhe {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue-seguir {
+  display: inline-flex;
+  margin: 0;
+}
+
+.blue-seguir__botao {
+  min-height: 32px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--bl-sobre-botao);
+  background: var(--bl-botao);
+}
+
+.blue-perfil__acoes .blue-seguir__botao {
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.blue-seguir__botao:hover {
+  background: var(--bl-botao-hover);
+}
+
+.blue-seguir__deixar {
+  display: none;
+}
+
+/* No cabeçalho do post, ao lado do nome e da hora: o mesmo botão, menor (15/10/2026, a pedido do usuário). */
+.blue-post__cabecalho .blue-seguir {
+  flex: none;
+  margin-left: 6px;
+}
+
+.blue-seguir__botao.blue-seguir__botao--no-post {
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.blue-seguir__botao.blue-seguir__botao--no-post[aria-pressed="true"] {
+  min-width: 0;
+}
+
+/* Seguindo: o contorno; ao passar o mouse, "Deixar de seguir", em vermelho, como no X. */
+.blue-seguir__botao[aria-pressed="true"] {
+  min-width: 102px;
+  color: var(--bl-texto);
+  background: transparent;
+  border-color: var(--bl-contorno);
+}
+
+.blue-seguir__botao[aria-pressed="true"]:hover {
+  color: var(--bl-perigo);
+  background: var(--bl-perigo-fundo);
+  border-color: color-mix(in srgb, var(--bl-perigo) 45%, transparent);
+}
+
+.blue-seguir__botao[aria-pressed="true"]:hover .blue-seguir__texto {
+  display: none;
+}
+
+.blue-seguir__botao[aria-pressed="true"]:hover .blue-seguir__deixar {
+  display: inline;
+}
+
+/* Bloqueado: o botão vermelho no lugar do seguir, no perfil de quem quem olha bloqueou; ao passar o mouse,
+   "Desbloquear", como no X (24/10/2026). O clique abre a confirmação. */
+.blue-seguir__botao.blue-seguir__botao--bloqueado {
+  min-width: 112px;
+  color: #ffffff;
+  background: var(--bl-perigo);
+}
+
+.blue-seguir__botao.blue-seguir__botao--bloqueado:hover {
+  background: color-mix(in srgb, var(--bl-perigo) 86%, #000000);
+}
+
+.blue-seguir__botao--bloqueado:is(:hover, :focus-visible) .blue-seguir__texto {
+  display: none;
+}
+
+.blue-seguir__botao--bloqueado:is(:hover, :focus-visible) .blue-seguir__deixar {
+  display: inline;
+}
+
+/* ================================================================ a coluna da direita */
+.blue__lado-busca {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa));
+  z-index: 2;
+  margin-top: -8px;
+  padding: 8px 0 12px;
+  background: var(--bl-fundo);
+}
+
+.blue-busca {
+  position: relative;
+  margin: 0;
+}
+
+.blue-busca .campo {
+  gap: 0;
+}
+
+.blue-busca .campo__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.blue-busca .campo__erro {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.blue-busca__lupa {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  color: var(--bl-texto-2);
+  pointer-events: none;
+}
+
+.blue-busca__lupa .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.blue-busca .campo__controle {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.blue-busca .campo__entrada {
+  width: 100%;
+  height: 42px;
+  padding: 0 16px 0 48px;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  color: var(--bl-texto);
+  background: var(--bl-campo);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  outline: 0;
+  box-shadow: none;
+}
+
+.blue-busca .campo__entrada::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.blue-busca .campo__entrada::placeholder {
+  color: var(--bl-texto-2);
+}
+
+.blue-busca .campo__entrada:focus {
+  background: var(--bl-superficie);
+  border-color: var(--bl-azul);
+  box-shadow: 0 0 0 1px var(--bl-azul);
+}
+
+.blue-busca:focus-within .blue-busca__lupa {
+  color: var(--bl-azul);
+}
+
+/* ================================================================ a busca enquanto se escreve
+   A lista embaixo da busca da coluna da direita (jogo/_blue.html, achados_da_busca; js/paginas/jogo-blue.js), como a
+   do X: a linha que leva à busca inteira, os perfis e os posts com o termo, num cartão que flutua por cima das
+   caixas. */
+.blue-busca__lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  max-height: min(560px, calc(100vh - var(--altura-sistema) - var(--altura-faixa) - 80px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: 16px;
+  box-shadow: var(--bl-sombra-menu);
+  scrollbar-width: thin;
+}
+
+.blue-busca__lista[hidden] {
+  display: none;
+}
+
+.blue-achados {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.blue-achados__titulo {
+  margin-top: 6px;
+  padding: 12px 16px 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--bl-texto-2);
+  border-top: 1px solid var(--bl-borda);
+}
+
+.blue .blue-achados__item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 8px 16px;
+  color: var(--bl-texto);
+  text-decoration: none;
+}
+
+.blue .blue-achados__item:hover,
+.blue .blue-achados__item[aria-selected="true"] {
+  background: var(--bl-hover-forte);
+}
+
+.blue-achados__lupa {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.blue-achados__lupa .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-achados__retrato {
+  display: inline-grid;
+}
+
+.blue .blue-achados__retrato .retrato {
+  --lado-do-retrato: 40px;
+}
+
+.blue-achados__texto {
+  display: grid;
+  min-width: 0;
+  line-height: 20px;
+}
+
+.blue-achados__nome {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.blue-achados__buscar .blue-achados__nome {
+  font-weight: 400;
+}
+
+.blue-achados__corta,
+.blue-achados__detalhe {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue-achados__quando {
+  flex: none;
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--bl-texto-2);
+}
+
+.blue-achados__detalhe {
+  font-size: 14px;
+  color: var(--bl-texto-2);
+}
+
+.blue-achados__post {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--bl-texto-2);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.blue-achados__post mark {
+  font-weight: 700;
+  color: var(--bl-texto);
+  background: none;
+}
+
+/* ================================================================ o @ e o "postar como", com as cores do Blue
+   A lista das menções (css/componentes/mencoes.css) e a pílula do "postar como" (o componente da seleção) tomam as
+   cores, a letra e os cantos do Blue, no lugar do verde do jogo: o perfil com o retrato redondo, o nome e o selo,
+   como no X. */
+.corpo-jogo[data-blue] .mencoes,
+.corpo-jogo[data-blue] .blue-escrever__como .selecao {
+  --cor-superficie: var(--bl-superficie);
+  --cor-borda: var(--bl-borda-cartao);
+  --cor-borda-forte: var(--bl-borda-forte);
+  --cor-realce: var(--bl-hover-forte);
+  --cor-marca: var(--bl-azul);
+  --cor-texto: var(--bl-texto);
+  --cor-texto-suave: var(--bl-texto-2);
+  --sombra-3: var(--bl-sombra-menu);
+}
+
+.corpo-jogo[data-blue] .mencoes {
+  gap: 0;
+  padding: 6px 0;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  border-radius: 16px;
+}
+
+.corpo-jogo[data-blue] .mencoes__item {
+  padding: 10px 16px;
+  border-radius: 0;
+}
+
+.corpo-jogo[data-blue] .mencoes__item--perfil {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.corpo-jogo[data-blue] .mencoes__retrato .retrato {
+  --lado-do-retrato: 40px;
+}
+
+.corpo-jogo[data-blue] .mencoes__perfil {
+  line-height: 20px;
+}
+
+.corpo-jogo[data-blue] .mencoes__rotulo {
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.corpo-jogo[data-blue] .mencoes__arroba,
+.corpo-jogo[data-blue] .mencoes__detalhe,
+.corpo-jogo[data-blue] .mencoes__tipo {
+  font-size: 14px;
+}
+
+.corpo-jogo[data-blue] .mencoes .blue-selo__icone {
+  width: 18px;
+  height: 18px;
+}
+
+.blue-escrever__como .selecao__painel {
+  min-width: 200px;
+  font-family: var(--bl-fonte);
+  border-radius: 16px;
+}
+
+/* Quem seguir no alto do Para você, para quem segue pouca gente (templates/jogo/blue.html): só sem a coluna da direita,
+   que já mostra quem seguir. */
+.blue-comecar {
+  margin-top: 12px;
+}
+
+@container blue (min-width: 942px) {
+  .blue-comecar {
+    display: none;
+  }
+}
+
+.blue-caixa {
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-caixa__titulo {
+  margin: 0;
+  padding: 14px 16px 6px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 24px;
+}
+
+.blue-caixa__mais {
+  display: block;
+  padding: 16px;
+  font-size: 15px;
+  color: var(--bl-azul-texto);
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue a.blue-caixa__mais {
+  color: var(--bl-azul-texto);
+}
+
+.blue-caixa__mais:hover {
+  background: var(--bl-hover);
+}
+
+.blue-pessoas--lado .blue-pessoa {
+  column-gap: 8px;
+}
+
+/* Os assuntos do momento, como o "O que está acontecendo" do X. */
+.blue-assuntos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-assunto {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-assunto:hover {
+  background: var(--bl-hover);
+}
+
+.blue-assunto small {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+}
+
+.blue-assunto b {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ================================================================ as notificações */
+.blue-notificacao {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 14px 16px;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+  cursor: pointer;
+  transition: background-color var(--duracao-2) var(--curva-saida), box-shadow var(--duracao-2) var(--curva-saida);
+}
+
+.blue-notificacao:hover {
+  background-color: var(--bl-superficie-hover);
+  box-shadow: var(--bl-sombra-cartao-hover);
+}
+
+.blue-notificacao--nova {
+  background-image: linear-gradient(var(--bl-novo), var(--bl-novo));
+}
+
+.blue-notificacao__icone {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+  color: var(--bl-azul);
+}
+
+.blue-notificacao__icone .icone {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* O RT e a tendência não são cheios: o traço deles. */
+.blue-notificacao--repost .blue-notificacao__icone .icone,
+.blue-notificacao--marco .blue-notificacao__icone .icone {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.blue-notificacao--curtida .blue-notificacao__icone {
+  color: var(--bl-rosa);
+}
+
+.blue-notificacao--repost .blue-notificacao__icone {
+  color: var(--bl-verde);
+}
+
+.blue-notificacao__corpo {
+  min-width: 0;
+}
+
+.blue-notificacao__retratos {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.blue-notificacao__texto {
+  margin: 0;
+}
+
+.blue .blue-notificacao__nome {
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue .blue-notificacao__nome:hover {
+  text-decoration: underline;
+}
+
+.blue-notificacao__quando {
+  color: var(--bl-texto-2);
+}
+
+.blue-notificacao__post {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--bl-texto-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: pre-wrap;
+}
+
+.blue .blue-notificacao__post {
+  color: var(--bl-texto-2);
+}
+
+/* ================================================================ o perfil oficial */
+/* O alto do perfil oficial (blue_oficial.html), num cartão: a capa em cima, de canto a canto. */
+.blue-perfil {
+  margin-bottom: 12px;
+  padding-bottom: 16px;
+  overflow: hidden;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-perfil + .blue-abas {
+  margin-bottom: 12px;
+}
+
+/* A capa, em 3 por 1: a escolhida ou, sem ela, a da cor do partido. */
+.blue-perfil__capa {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--cor-do-partido) 78%, var(--bl-fundo)) 0%,
+      color-mix(in srgb, var(--cor-do-partido) 42%, var(--bl-capa)) 100%);
+}
+
+.blue-perfil__capa[data-partido="0"] {
+  background: var(--bl-capa);
+}
+
+.blue-perfil__capa-imagem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blue-perfil__capa-analise {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bl-sobre-midia);
+  background: var(--bl-veu-midia);
+  border-radius: 9999px;
+}
+
+.blue-perfil__capa-analise .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.blue-perfil__alto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 0;
+}
+
+.blue-perfil__retrato {
+  flex: none;
+  width: 25%;
+  min-width: 80px;
+  max-width: 142px;
+  margin-top: -15%;
+}
+
+.blue-perfil__retrato .retrato {
+  --lado-do-retrato: 100%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--bl-fundo-2);
+  border: 4px solid var(--bl-superficie);
+}
+
+.blue-perfil__retrato .retrato__iniciais {
+  font-size: clamp(26px, 9cqi, 48px);
+}
+
+.blue-perfil--oficial .blue-perfil__retrato .blue-oficial {
+  border-radius: 22%;
+}
+
+.blue-perfil__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.blue-perfil__acoes form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.blue-perfil__identidade {
+  margin-top: 4px;
+  padding: 0 16px;
+}
+
+.blue-perfil__nome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.blue-perfil__nome .blue-selo__icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-perfil__arroba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--bl-texto-2);
+}
+
+.blue-perfil__segue-voce {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+  background: var(--bl-fundo-2);
+  border-radius: 4px;
+}
+
+:root[data-tema="escuro"] .blue-perfil__segue-voce {
+  background: #202327;
+}
+
+.blue-perfil__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 16px 0;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-radius: 9999px;
+}
+
+.blue-perfil__etiqueta .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.blue-perfil__bio {
+  margin: 12px 0 0;
+  padding: 0 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.blue .blue-perfil__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  padding: 0 16px;
+  list-style: none;
+  color: var(--bl-texto-2);
+}
+
+.blue-perfil__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.blue-perfil__meta .icone {
+  flex: none;
+  width: 18.75px;
+  height: 18.75px;
+}
+
+.blue-perfil__meta a:hover span {
+  text-decoration: underline;
+}
+
+.blue-perfil__partido {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.blue .blue-perfil__partido {
+  color: var(--bl-azul-texto);
+}
+
+.blue-perfil__meta-alerta {
+  color: var(--bl-perigo);
+}
+
+.blue-perfil__numeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin: 12px 0 0;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--bl-texto-2);
+}
+
+.blue-perfil__numeros b {
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue .blue-perfil__numeros a {
+  color: var(--bl-texto-2);
+}
+
+.blue .blue-perfil__numeros a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--bl-texto);
+}
+
+.blue-variacao {
+  margin-left: -14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.blue-variacao--sobe {
+  color: var(--bl-verde);
+}
+
+.blue-variacao--cai {
+  color: var(--bl-perigo);
+}
+
+.blue-perfil__seguido-por {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+}
+
+.blue a.blue-perfil__seguido-por {
+  color: var(--bl-texto-2);
+}
+
+.blue a.blue-perfil__seguido-por:hover span:last-child {
+  text-decoration: underline;
+}
+
+.blue-perfil__seguido-retratos {
+  display: inline-flex;
+  flex: none;
+}
+
+.blue-perfil__seguido-retratos .retrato {
+  --lado-do-retrato: 20px;
+  box-shadow: 0 0 0 2px var(--bl-superficie);
+}
+
+.blue-perfil__seguido-retratos .retrato + .retrato {
+  margin-left: -6px;
+}
+
+.blue-perfil__seguido-retratos .retrato__iniciais {
+  font-size: 8px;
+}
+
+.blue-perfil__recusada {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--bl-perigo);
+}
+
+.blue-perfil__recusada .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* A aba Mídia: a grade de três, quadrada, que leva ao post. */
+.blue-grade-de-midias {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-grade-de-midias__item {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bl-fundo-2);
+  border-radius: var(--bl-raio-2);
+}
+
+.blue-grade-de-midias__item img,
+.blue-grade-de-midias__item video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter var(--duracao-1) var(--curva-saida);
+}
+
+.blue-grade-de-midias__item:hover img,
+.blue-grade-de-midias__item:hover video {
+  filter: brightness(0.88);
+}
+
+.blue-grade-de-midias__selo,
+.blue-grade-de-midias__analise {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bl-sobre-midia);
+  background: var(--bl-veu-midia);
+  border-radius: 4px;
+}
+
+.blue-grade-de-midias__analise {
+  top: 6px;
+  bottom: auto;
+}
+
+.blue-grade-de-midias__selo .icone,
+.blue-grade-de-midias__analise .icone {
+  width: 14px;
+  height: 14px;
+}
+
+/* ================================================================ o menu "Mais" do post */
+/* O height: auto tira a altura fit-content que o navegador dá ao popover: no Safari 26 do iPhone, a caixa fixa em grid
+   com essa altura esticava até o pé da tela, com os itens espalhados (bug 270334 do WebKit). */
+.blue-menu {
+  position: fixed;
+  inset: auto;
+  height: auto;
+  min-width: 220px;
+  max-width: min(340px, calc(100vw - 16px));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--bl-sombra-menu);
+}
+
+.blue-menu:popover-open {
+  display: grid;
+}
+
+/* Sem o popover (o Safari antes do 17), o JS abre o menu com a classe (js/paginas/jogo-blue.js, menusSemPopover).
+   Regras à parte: o navegador que não conhece o :popover-open descarta a regra inteira em que ele aparece. */
+.sem-popover .blue-menu {
+  z-index: var(--camada-flutuante);
+  display: none;
+}
+
+.sem-popover .blue-menu.blue-menu--aberto {
+  display: grid;
+}
+
+.blue-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  color: var(--bl-texto);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.blue-menu__item[hidden] {
+  display: none;
+}
+
+.blue-menu__formulario {
+  display: contents;
+}
+
+.blue-menu a.blue-menu__item {
+  color: var(--bl-texto);
+  text-decoration: none;
+}
+
+.blue-menu__item:hover,
+.blue-menu__item:focus-visible {
+  background: var(--bl-hover);
+  outline: 0;
+}
+
+.blue-menu__item .icone {
+  flex: none;
+  width: 18.75px;
+  height: 18.75px;
+}
+
+.blue-menu__item--perigo {
+  color: var(--bl-perigo);
+}
+
+/* ================================================================ os pop-ups do Blue */
+.corpo-jogo[data-blue] .dialogo::backdrop {
+  background: var(--bl-veu);
+}
+
+/* Apagar: o pop-up pequeno, com os botões em pílula, um embaixo do outro. */
+.blue-dialogo {
+  width: min(320px, calc(100vw - 32px));
+  padding: 32px;
+  font-family: var(--bl-fonte);
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+  border: 0;
+  border-radius: var(--bl-raio);
+}
+
+.blue-dialogo__titulo {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.blue-dialogo__texto {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bl-texto-2);
+}
+
+.blue-dialogo__botoes {
+  display: grid;
+  gap: 12px;
+}
+
+/* A foto ampliada: o escuro de ponta a ponta, as setas e o X redondos. */
+.blue-ampliada {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.blue-ampliada[open] {
+  display: grid;
+  place-items: center;
+}
+
+.blue-ampliada::backdrop {
+  background: var(--bl-ampliada);
+}
+
+.corpo-jogo[data-blue] .blue-ampliada::backdrop {
+  background: var(--bl-ampliada);
+}
+
+.blue-ampliada__imagem {
+  max-width: calc(100vw - 128px);
+  max-height: calc(100dvh - 48px);
+  object-fit: contain;
+}
+
+.blue-ampliada__botao {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #ffffff;
+  background: rgb(15 20 25 / 0.75);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.blue-ampliada__botao:hover {
+  background: rgb(39 44 48 / 0.75);
+}
+
+.blue-ampliada__botao[hidden] {
+  display: none;
+}
+
+.blue-ampliada__botao .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-ampliada__fechar {
+  top: 12px;
+  left: 12px;
+}
+
+.blue-ampliada__anterior {
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+}
+
+.blue-ampliada__proxima {
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+}
+
+/* ================================================================ o "Editar perfil" */
+.blue-editar {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(650px, calc(100dvh - 32px));
+  padding: 0;
+  overflow: hidden auto;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+  border: 0;
+  border-radius: var(--bl-raio);
+}
+
+.blue-editar__formulario {
+  margin: 0;
+}
+
+.blue-editar__topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 53px;
+  padding: 0 16px;
+  background: var(--bl-topo);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.blue-editar__topo .blue-botao-icone {
+  border: 0;
+}
+
+.blue-editar__titulo {
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.blue-editar__capa {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--cor-do-partido) 78%, var(--bl-fundo)) 0%,
+      color-mix(in srgb, var(--cor-do-partido) 42%, var(--bl-capa)) 100%);
+  touch-action: none;
+}
+
+.blue-editar__capa[data-partido="0"] {
+  background: var(--bl-capa);
+}
+
+.blue-editar__capa[data-arrastando] {
+  cursor: grabbing;
+}
+
+.blue-editar__capa[data-pode-arrastar] {
+  cursor: grab;
+}
+
+.blue-editar__imagem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.blue-editar__imagem[hidden] {
+  display: none;
+}
+
+/* Os botões de cima da capa, no véu escuro, como os do X. */
+.blue-editar__botoes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgb(0 0 0 / 0.3);
+}
+
+.blue-editar__capa[data-arrastando] .blue-editar__botoes {
+  opacity: 0;
+}
+
+.blue-editar__botao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: #ffffff;
+  background: rgb(15 20 25 / 0.75);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-editar__botao:hover {
+  background: rgb(39 44 48 / 0.75);
+}
+
+.blue-editar__botao .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.blue-editar__arquivo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.blue-editar__arrastar {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgb(15 20 25 / 0.75);
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.blue-editar__arrastar[hidden] {
+  display: none;
+}
+
+.blue-editar__arrastar .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.blue-editar__retrato {
+  position: relative;
+  z-index: 1;
+  width: 112px;
+  margin: -48px 0 0 16px;
+}
+
+.blue-editar__retrato .retrato {
+  --lado-do-retrato: 112px;
+  background: var(--bl-fundo-2);
+  border: 4px solid var(--bl-superficie);
+}
+
+/* A foto do personagem: o retrato com a câmera por cima, num véu, como a capa; a nova aparece no lugar, na hora. */
+.blue-editar__foto {
+  position: relative;
+  display: grid;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.blue-editar__foto > .retrato,
+.blue-editar__foto-nova,
+.blue-editar__foto-camera {
+  grid-area: 1 / 1;
+}
+
+.blue-editar__foto-nova {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 4px solid var(--bl-superficie);
+  border-radius: inherit;
+}
+
+.blue-editar__foto-nova[hidden] {
+  display: none;
+}
+
+.blue-editar__foto-camera {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin: 4px;
+  color: #ffffff;
+  background: rgb(0 0 0 / 0.35);
+  border-radius: inherit;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-editar__foto:hover .blue-editar__foto-camera {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.blue-editar__foto:focus-within {
+  outline: 2px solid var(--bl-azul);
+  outline-offset: 2px;
+}
+
+.blue-editar__foto-camera .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.blue-editar__foto .blue-editar__arquivo {
+  z-index: 3;
+}
+
+.blue-editar__corpo {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px 20px;
+}
+
+.blue-editar__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  font-size: 14px;
+  color: var(--bl-texto-2);
+  background: var(--bl-fundo-2);
+  border-radius: 12px;
+}
+
+.blue-editar__aviso .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.blue-editar__aviso--erro {
+  color: var(--bl-perigo);
+}
+
+.blue-editar__formato {
+  margin: 0;
+  font-size: 13px;
+  color: var(--bl-texto-2);
+}
+
+/* ================================================================ a gaveta do celular */
+.blue-gaveta {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(280px, 82vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bl-texto);
+  background: var(--bl-superficie);
+  border: 0;
+  border-radius: 0 var(--bl-raio) var(--bl-raio) 0;
+  box-shadow: var(--bl-sombra-menu);
+}
+
+.blue-gaveta[open] {
+  animation: blue-gaveta-entra var(--duracao-2) var(--curva-saida);
+}
+
+@keyframes blue-gaveta-entra {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.blue-gaveta__alto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.blue-gaveta__fechar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--bl-texto);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.blue-gaveta__fechar:hover {
+  background: var(--bl-hover-forte);
+}
+
+.blue-gaveta__nome,
+.blue-gaveta a.blue-gaveta__nome {
+  display: grid;
+  margin-top: 8px;
+  color: var(--bl-texto);
+  text-decoration: none;
+}
+
+.blue-gaveta__nome b {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 17px;
+}
+
+.blue-gaveta__nome span {
+  color: var(--bl-texto-2);
+}
+
+.blue-gaveta__numeros {
+  display: flex;
+  gap: 20px;
+  margin: 12px 0 8px;
+  font-size: 14px;
+}
+
+.blue-gaveta__numeros a {
+  color: var(--bl-texto-2);
+  text-decoration: none;
+}
+
+.blue-gaveta__numeros b {
+  color: var(--bl-texto);
+}
+
+.blue-gaveta__menu {
+  display: grid;
+  margin: 8px -16px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--bl-borda);
+}
+
+.blue-gaveta__menu a {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 52px;
+  padding: 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--bl-texto);
+  text-decoration: none;
+}
+
+.blue-gaveta__menu a:hover {
+  background: var(--bl-hover);
+}
+
+.blue-gaveta__menu .icone {
+  width: 24px;
+  height: 24px;
+}
+
+.blue-gaveta__contador {
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  color: #ffffff;
+  background: var(--bl-azul);
+  border-radius: 9999px;
+}
+
+/* ================================================================ o botão flutuante do celular */
+.blue-escrever-flutuante {
+  display: none;
+}
+
+/* ================================================================ a tela estreita */
+@media (max-width: 1100px) {
+  /* Sem o menu do Blue: a linha da marca, com a gaveta e os atalhos, como no app do X. */
+  .blue-topo__linha--marca {
+    display: grid;
+  }
+
+  .blue-topo--inicio .blue-abas {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .blue {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  /* O post novo vai pelo botão flutuante, como no X do celular: o compositor sai da linha do tempo. */
+  .blue-escrever--linha {
+    display: none;
+  }
+
+  .blue-escrever-flutuante {
+    position: fixed;
+    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: var(--bl-sobre-botao);
+    background: var(--bl-botao);
+    border-radius: 50%;
+    box-shadow: var(--bl-sombra-flutuante);
+    transition: transform var(--duracao-1) var(--curva-saida), background-color var(--duracao-1) var(--curva-saida);
+  }
+
+  .blue-escrever-flutuante:hover {
+    background: var(--bl-botao-hover);
+  }
+
+  .blue-escrever-flutuante:active {
+    transform: scale(0.94);
+  }
+
+  /* O ".blue a" herda a cor do texto e pesa mais que a classe: o lápis saía preto no azul (chamado 0486). */
+  .blue a.blue-escrever-flutuante {
+    color: var(--bl-sobre-botao);
+  }
+
+  .blue-escrever-flutuante .icone {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+  }
+
+  /* O selo #VemosNoRP (css/paginas/jogo.css) fica no mesmo canto: sobe para cima do botão (bug de 27/10/2026). */
+  .corpo-jogo:has(.blue-escrever-flutuante) .selo-rp {
+    bottom: calc(76px + env(safe-area-inset-bottom) + 56px + var(--espaco-3));
+  }
+
+  .blue-novos {
+    top: calc(var(--altura-sistema) + var(--altura-faixa) + 112px);
+  }
+
+  .blue-post,
+  .blue-aberto {
+    scroll-margin-top: 112px;
+  }
+}
+
+@media (max-width: 600px) {
+  .blue-perfil__retrato {
+    margin-top: -12%;
+  }
+
+  .blue-perfil__acoes .blue-botao,
+  .blue-perfil__acoes .blue-seguir__botao {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .blue-ampliada__imagem {
+    max-width: 100vw;
+  }
+
+  .blue-editar {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .blue-vazio--grande h2 {
+    font-size: 26px;
+    line-height: 30px;
+  }
+}
+
+/* ================================================================ menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .blue-post:target,
+  .blue-gaveta[open],
+  .blue-acao.acabou-de-subir .blue-acao__icone .icone,
+  .blue-acao--curtir.acabou-de-subir .blue-acao__icone::after {
+    animation: none;
+  }
+
+  .blue-escrever__envio-cheio {
+    transition: none;
+  }
+}
+
+/* ================================================================ a eleição no alto do Blue
+   (templates/jogo/_eleicao_no_blue.html): no dia do turno, a urna aberta, verde; das 18h às 20h50, a apuração ao
+   vivo, no escuro do telão, com o ponto vermelho, as seções apuradas e os primeiros. */
+.blue-eleicao {
+  display: grid;
+  gap: 10px;
+  margin: 12px 16px 4px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  color: #fff;
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-eleicao--urna {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.16), transparent 55%),
+    linear-gradient(135deg, var(--cor-verde-profundo, #0f5a3c), var(--cor-verde-principal, #17885a));
+}
+
+.blue-eleicao--apuracao {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(255 90 80 / 0.18), transparent 60%),
+    linear-gradient(160deg, #1b1f26, #101317);
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.blue-eleicao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.blue-eleicao__rotulo {
+  color: rgb(255 255 255 / 0.72);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.blue-eleicao__selo {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.blue-eleicao__selo .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.blue-eleicao__ao-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 80 70 / 0.18);
+  color: #ff8a80;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.blue-eleicao__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a4f;
+  animation: blue-eleicao-pulso 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes blue-eleicao-pulso {
+  to {
+    opacity: 0.3;
+  }
+}
+
+.blue-eleicao__titulo {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.blue-eleicao__texto {
+  margin: 0;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 15px;
+}
+
+.blue-eleicao__progresso {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 6px 10px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 14px;
+}
+
+.blue-eleicao__progresso b {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.blue-eleicao__trilho {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.blue-eleicao__trilho > span {
+  display: block;
+  width: calc(var(--fracao, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3dd68c, #b6f5d4);
+  transition: width 900ms ease-out;
+}
+
+.blue-eleicao__lideres {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-eleicao__lideres li {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.blue-eleicao__lideres li::before {
+  content: "";
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--cor-do-partido);
+}
+
+.blue-eleicao__nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.blue-eleicao__nome small {
+  color: rgb(255 255 255 / 0.6);
+  font-weight: 700;
+}
+
+.blue-eleicao__lideres b {
+  font-size: 17px;
+}
+
+.blue-eleicao__botao {
+  justify-self: start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.blue-eleicao--urna .blue-eleicao__botao,
+.blue-eleicao--apuracao .blue-eleicao__botao {
+  color: #0f1114;
+  background: #fff;
+}
+
+.blue-eleicao .blue-eleicao__botao:hover {
+  background: rgb(255 255 255 / 0.88);
+}
+
+.blue-eleicao__botao .icone {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blue-eleicao__ponto {
+    animation: none;
+  }
+
+  .blue-eleicao__trilho > span {
+    transition: none;
+  }
+}
+
+/* ================================================================ a edição do post (servicos/edicoes_do_blue.py)
+   A marca "Editado" depois do tempo, do tamanho dele, que abre as versões; o pop-up das versões, da de agora para a
+   original; e o contador em anel do pop-up de editar, embaixo do campo. */
+.blue-post__editado {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.blue .blue-post__editado,
+[data-perfil] .blue-post__editado {
+  color: var(--bl-texto-2);
+}
+
+.blue-post__editado:hover {
+  text-decoration: underline;
+}
+
+.blue-post__editado:focus-visible {
+  outline: 2px solid var(--bl-azul);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.blue-versoes {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blue-versoes__item {
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--bl-borda);
+}
+
+.blue-versoes__item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.blue-versoes__quando {
+  margin: 0 0 4px;
+  font-size: var(--texto-sm);
+  color: var(--bl-texto-2);
+}
+
+.blue-versoes__quando b {
+  font-weight: 700;
+  color: var(--bl-texto);
+}
+
+.blue-versoes__texto {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.blue-versoes__texto--vazio {
+  color: var(--bl-texto-2);
+}
+
+/* No rodapé do pop-up de editar, à esquerda dos botões, como no compositor. */
+.blue-editar-post__contador {
+  align-self: center;
+  margin-right: auto;
+}

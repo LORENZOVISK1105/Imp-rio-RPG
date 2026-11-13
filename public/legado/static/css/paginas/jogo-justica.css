@@ -1,0 +1,2261 @@
+/* Justiça (templates/prototipo/justica.html): STF, pauta, decisão estruturada, PGR, PF, OAB,
+   processos públicos e rastros revelados. Peças comuns em jogo.css. */
+
+/* ================================================================ STF */
+.justica__stf-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.justica__presidente {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.justica__presidente .avatar {
+  --anel: var(--cor-ouro);
+}
+
+.justica__presidente > div {
+  display: grid;
+  gap: 2px;
+}
+
+.justica__presidente b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.justica__presidente small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* As cadeiras do STF numa fileira, com o presidente no meio (jogo/_justica.html, `bancada_do_stf`). Era um arco raso,
+   com a do meio mais alta: com cadeira vaga, parecia torto. */
+.justica__bancada {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-4) var(--espaco-2) var(--espaco-3);
+  list-style: none;
+  background:
+    radial-gradient(ellipse 60% 90% at 50% 110%, var(--cor-marca-suave), transparent 70%),
+    var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.justica__ministro {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+  cursor: default;
+}
+
+.justica__ministro--presidente .avatar {
+  --anel: var(--cor-ouro);
+}
+
+/* A bancada de 3 cadeiras (o preset de 30 jogadores): o presidente no meio, com o anel dourado. */
+.justica__bancada.justica__bancada--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: var(--espaco-4);
+}
+
+.justica__ministro-link {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.justica__ministro-link:hover .justica__ministro-nome {
+  text-decoration: underline;
+}
+
+.justica__ministro--presidente .retrato {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--cor-ouro);
+}
+
+.justica__ministro-nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  font-weight: 620;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.justica__ministro-papel {
+  margin-top: -4px;
+  font-size: 10px;
+  color: var(--cor-texto-suave);
+}
+
+/* A cadeira vaga, do tamanho do retrato médio, para a bancada não parecer torta. */
+.justica__vaga-marca {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--cor-texto-suave);
+  border: 2px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.justica__vaga-marca .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.justica__ministro--vaga .justica__ministro-nome {
+  color: var(--cor-texto-suave);
+}
+
+/* O indicado no Senado ocupa a cadeira vaga, tracejado até a posse. */
+.justica__ministro--indicado .retrato {
+  outline: 2px dashed var(--cor-borda-forte);
+  outline-offset: 2px;
+}
+
+.justica__ministro--indicado .justica__ministro-nome {
+  color: var(--cor-texto-suave);
+}
+
+.justica__indicados {
+  margin-top: var(--espaco-3);
+}
+
+/* Os últimos posts do órgão no Blue (orgao_no_blue, jogo/_justica.html): o texto, que leva ao post, e o dia. */
+.justica__posts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__post {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-2) 0;
+}
+
+.justica__post + .justica__post {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.justica__post-texto {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.justica__post-texto:hover {
+  text-decoration: underline;
+}
+
+.justica__post small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__nota-vaga {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__nota-vaga .icone {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+/* ================================================================ pauta */
+.justica__pauta {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.justica__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.justica__item:last-child {
+  padding-bottom: 0;
+}
+
+.justica__ordem {
+  padding-top: 2px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__item-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.justica__item-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.justica__numero {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-marca);
+}
+
+.justica__classe {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__item-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.justica__item-texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__detalhe {
+  font-size: var(--texto-2xs) !important;
+}
+
+/* ================================================================ decisão estruturada */
+/* Papel continua claro no tema escuro: a tinta do documento é sempre escura. */
+.justica__decisao {
+  --cor-texto: var(--cor-grafite);
+  --cor-texto-secundario: color-mix(in srgb, var(--cor-grafite) 76%, var(--cor-papel));
+  --cor-texto-suave: color-mix(in srgb, var(--cor-grafite) 60%, var(--cor-papel));
+  --cor-borda: color-mix(in srgb, var(--cor-grafite) 14%, var(--cor-papel));
+  --cor-borda-forte: color-mix(in srgb, var(--cor-grafite) 28%, var(--cor-papel));
+  --cor-superficie: color-mix(in srgb, var(--cor-grafite) 3%, var(--cor-papel));
+  --cor-superficie-suave: color-mix(in srgb, var(--cor-grafite) 5%, var(--cor-papel));
+  --cor-marca: color-mix(in srgb, var(--cor-verde-principal) 45%, var(--cor-verde-profundo));
+  --cor-marca-suave: color-mix(in srgb, var(--cor-verde-principal) 16%, var(--cor-papel));
+  --cor-voto-sim: color-mix(in srgb, var(--cor-verde-principal) 45%, var(--cor-verde-profundo));
+  --cor-voto-nao: color-mix(in srgb, var(--cor-voto-nao) 72%, var(--cor-grafite));
+  --cor-sucesso: var(--cor-voto-sim);
+  --cor-sucesso-suave: var(--cor-marca-suave);
+  --cor-erro: var(--cor-voto-nao);
+  --cor-erro-suave: color-mix(in srgb, var(--cor-voto-nao) 12%, var(--cor-papel));
+
+  position: relative;
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  color: var(--cor-texto);
+  background:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px) 0 0 / 100% 28px,
+    var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  box-shadow: var(--sombra-1);
+}
+
+.justica__decisao-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 2px solid var(--cor-texto);
+}
+
+.justica__decisao-cabecalho p {
+  margin: 0;
+}
+
+.justica__decisao-numero {
+  margin-top: 4px !important;
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.justica__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3) var(--espaco-4);
+  margin: 0;
+}
+
+.justica__campos > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.justica__campos dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.justica__campos dd {
+  display: grid;
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+}
+
+.justica__campos dd small {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.justica__resultado {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.justica__resultado > p {
+  margin: 0;
+}
+
+.justica__resultado-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.justica__campo-enum {
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-2);
+}
+
+.justica__campo-enum small {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.justica__campo-enum--sim {
+  color: var(--cor-sucesso);
+  background: var(--cor-sucesso-suave);
+}
+
+.justica__campo-enum--nao {
+  color: var(--cor-erro);
+  background: var(--cor-erro-suave);
+}
+
+.justica__placar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.justica__placar > .mono:first-child {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.justica__placar-sim { color: var(--cor-voto-sim); }
+.justica__placar-nao { color: var(--cor-voto-nao); }
+
+.justica__placar-barra {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.justica__voto {
+  height: 10px;
+  border-radius: 2px;
+}
+
+.justica__voto--sim { background: var(--cor-voto-sim); }
+.justica__voto--nao { background: var(--cor-voto-nao); }
+
+.justica__placar-regra {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__decisao .nota-do-motor {
+  background: var(--cor-superficie);
+}
+
+.justica__texto {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-1) 0 var(--espaco-1) var(--espaco-4);
+  border-left: 2px solid var(--cor-borda-forte);
+}
+
+.justica__texto p {
+  margin: 0;
+}
+
+.justica__texto p:last-child {
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-md);
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--cor-texto-secundario);
+}
+
+/* O carimbo: torto, em caixa alta, cai quando aparece. */
+.justica__carimbo {
+  --carimbo-cor: var(--cor-sucesso);
+
+  flex: none;
+  padding: 3px 10px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--carimbo-cor);
+  border: 2.5px solid var(--carimbo-cor);
+  border-radius: var(--raio-1);
+  opacity: 0.88;
+  transform: rotate(-8deg);
+}
+
+.justica__carimbo--sucesso { --carimbo-cor: var(--cor-sucesso); }
+.justica__carimbo--erro { --carimbo-cor: var(--cor-voto-nao); }
+
+.js [data-revelar].esta-visivel .justica__carimbo,
+.js [data-revelar].esta-visivel.justica__rastro .justica__carimbo {
+  animation: justica-carimbar var(--duracao-4) var(--curva-mola) 350ms both;
+}
+
+@keyframes justica-carimbar {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2.2);
+  }
+
+  60% {
+    opacity: 0.95;
+    transform: rotate(-8deg) scale(0.94);
+  }
+}
+
+.justica__fora {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.justica__fora-numero {
+  margin: 0;
+  font-size: var(--titulo-md);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cor-sucesso);
+}
+
+.justica__fora-texto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+/* ================================================================ PGR, PF e OAB */
+.justica__orgao .pessoa__texto small {
+  white-space: normal;
+}
+
+.justica__contagem {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--cor-borda);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.justica__contagem > div {
+  display: grid;
+  align-content: space-between;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+}
+
+.justica__contagem dt {
+  line-height: 1.3;
+}
+
+.justica__contagem dd {
+  margin: 0;
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.justica__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__nota .icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+
+.justica__capacidade {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__capacidade li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.5rem;
+  align-items: center;
+  gap: 4px var(--espaco-3);
+}
+
+.justica__capacidade-nome {
+  grid-column: 1 / -1;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.justica__capacidade-valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.justica__subtitulo {
+  margin: var(--espaco-2) 0 0;
+}
+
+.justica__sirene {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-start;
+  width: 30px;
+  height: 30px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: 50%;
+}
+
+.justica__sirene .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.justica__fase {
+  margin-left: 4px;
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.justica__oab {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.justica__oab p {
+  margin: 0;
+}
+
+.justica__oab-numero {
+  font-size: var(--titulo-md);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.justica__oab-estados {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__oab-estados li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 38px;
+  padding: 6px 4px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.justica__oab-estados b {
+  font-size: var(--texto-md);
+  color: var(--cor-texto);
+}
+
+.justica__exame {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-3);
+}
+
+.justica__exame > div {
+  display: grid;
+  gap: 2px;
+}
+
+.justica__exame p {
+  margin: 0;
+}
+
+.justica__exame b {
+  font-size: var(--texto-sm);
+}
+
+.justica__exame small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.justica__exame-icone .icone {
+  width: 20px;
+  height: 20px;
+  color: var(--cor-marca);
+}
+
+/* ================================================================ processos */
+.justica__tabela {
+  background: transparent;
+}
+
+.justica__tabela .tabela td {
+  vertical-align: middle;
+}
+
+.justica__tabela-classe {
+  display: block;
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.justica__movimento {
+  font-size: var(--texto-xs);
+}
+
+/* ================================================================ rastros */
+.justica__rastros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__rastro {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.justica__rastro-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.justica__rastro-ato {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+}
+
+.justica__rastro-dados {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.justica__rastro-dados > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--espaco-2);
+}
+
+/* As penas têm rótulos mais longos ("Cargo perdido", "Chapa cassada"): a coluna cabe neles numa linha. */
+.justica__penas > div {
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+}
+
+.justica__rastro-dados dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  line-height: 1.9;
+  color: var(--cor-texto-suave);
+}
+
+.justica__rastro-dados dd {
+  margin: 0;
+}
+
+.justica__exposicao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-xs);
+}
+
+.justica__exposicao .mono {
+  text-align: right;
+}
+
+.justica__rastros-nota {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ o jogo: o órgão, os inquéritos e o convite */
+.justica__titular,
+.justica__vaga {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.justica__titular:hover b {
+  text-decoration: underline;
+}
+
+.justica__titular-texto,
+.justica__vaga > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.justica__titular b,
+.justica__vaga b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.justica__vaga b {
+  color: var(--cor-texto-suave);
+}
+
+.justica__vaga > .icone {
+  flex: none;
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 13px;
+  color: var(--cor-texto-suave);
+  border: 2px dashed var(--cor-borda-forte);
+  border-radius: 50%;
+}
+
+.justica__inqueritos {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__inquerito {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.justica__inquerito-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  min-width: 0;
+}
+
+.justica__inquerito-topo > b,
+.justica__inquerito-alvo {
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.justica__inquerito-alvo {
+  color: inherit;
+}
+
+.justica__inquerito-topo .etiqueta {
+  margin-left: auto;
+}
+
+.justica__achados {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.justica__achados li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.justica__achados .icone {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--cor-alerta);
+}
+
+.justica__pedidos {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-2xs);
+  line-height: 1.7;
+  color: var(--cor-texto-suave);
+}
+
+.justica__pedidos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--espaco-2);
+}
+
+.justica__inquerito-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.justica__equipes {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espaco-2);
+  margin-right: auto;
+}
+
+.justica__equipes .campo {
+  width: 6.5rem;
+}
+
+.justica__alerta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-start;
+  width: 30px;
+  height: 30px;
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-radius: 50%;
+}
+
+.justica__alerta .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.justica__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.justica__convite {
+  margin-bottom: var(--espaco-5);
+}
+
+.justica__convite-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* ================================================================ a OAB: o exame, a lista e a defesa */
+.justica__nota-da-prova {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin: 0 0 var(--espaco-3);
+}
+
+.justica__nota-da-prova b {
+  font-size: var(--texto-xl);
+  font-weight: 600;
+}
+
+.justica__nota-da-prova span {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.justica__estudar {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: var(--espaco-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__estudar a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+}
+
+.justica__estudar .icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.justica__advogado {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.justica__advogado:hover b {
+  text-decoration: underline;
+}
+
+.justica__prova {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.justica__questoes {
+  display: grid;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__questao .campo__rotulo {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.justica__defesa {
+  margin: var(--espaco-4) 0 var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--cor-superficie-suave);
+  border-left: 3px solid var(--cor-marca);
+  border-radius: var(--raio-2);
+}
+
+.justica__defender,
+.justica__constituir {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.justica__defender {
+  margin-top: var(--espaco-4);
+}
+
+.justica__defender .botao,
+.justica__constituir .botao {
+  justify-self: start;
+}
+
+.justica__convite-da-defesa p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+}
+
+/* ================================================================ o julgamento no plenário */
+.justica__votar {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.justica__votar .rotulo {
+  margin: 0;
+}
+
+.justica__botoes-do-voto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.justica__opcao {
+  --cor-do-voto: var(--cor-texto-suave);
+
+  justify-content: center;
+}
+
+.justica__opcao .icone {
+  color: var(--cor-do-voto);
+}
+
+.justica__opcao--sim { --cor-do-voto: var(--cor-voto-sim); }
+.justica__opcao--nao { --cor-do-voto: var(--cor-voto-nao); }
+
+/* O voto escolhido: a borda e um fundo leve na cor do voto, como na votação do Congresso. */
+.justica__opcao[aria-pressed="true"] {
+  --botao-fundo: color-mix(in srgb, var(--cor-do-voto) 16%, var(--cor-superficie));
+  --botao-fundo-realce: color-mix(in srgb, var(--cor-do-voto) 24%, var(--cor-superficie));
+  --botao-borda: var(--cor-do-voto);
+
+  box-shadow: inset 0 0 0 1px var(--cor-do-voto);
+}
+
+.justica__voto-do-ministro {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__voto-do-ministro::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--cor-voto-ausente);
+  border-radius: 50%;
+}
+
+.justica__voto-do-ministro--sim {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.justica__voto-do-ministro--sim::before { background: var(--cor-voto-sim); }
+
+.justica__voto-do-ministro--nao {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.justica__voto-do-ministro--nao::before { background: var(--cor-voto-nao); }
+
+.justica__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica__legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.justica__cor {
+  width: 10px;
+  height: 10px;
+  background: var(--cor-voto-ausente);
+  border-radius: 50%;
+}
+
+.justica__cor--sim { background: var(--cor-voto-sim); }
+.justica__cor--nao { background: var(--cor-voto-nao); }
+
+/* ================================================================ larguras */
+@media (max-width: 1100px) {
+  .justica__oab-cartao {
+    grid-column: 1 / -1;
+  }
+
+  .justica__campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .justica__bancada {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--espaco-3);
+  }
+
+  .justica__bancada .justica__ministro {
+    padding-top: 0;
+  }
+
+  .justica__bancada.justica__bancada--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .justica__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .justica__ordem {
+    display: none;
+  }
+
+  .justica__item .etiqueta {
+    justify-self: start;
+  }
+
+  .justica__decisao {
+    padding: var(--espaco-4);
+  }
+
+  .justica__placar {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .justica__placar-regra {
+    grid-column: 1 / -1;
+  }
+
+  .justica__rastros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .justica__oab {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ================================================================ a extração do LegApp (jogo/justica_extracao.html)
+   O resumo, a linha, a agenda e os bloqueios no visual do jogo; a transcrição no do LegApp (css/paginas/jogo-legapp.css,
+   o .legapp com os balões, sem o .legapp-app), na altura dela, com as marcas da perícia embaixo de cada balão. */
+
+/* O link de cada extração, no item do inquérito. */
+.justica__extracoes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.justica__extracoes a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-weight: 560;
+}
+
+.justica__extracoes .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.justica-extracao {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.justica-extracao__trilha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-5);
+  font-size: var(--texto-sm);
+}
+
+.justica-extracao__trilha a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.justica-extracao__trilha .icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* O alto: o que é a cópia à esquerda, os números à direita (embaixo, na tela estreita). */
+.justica-extracao__topo {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4) var(--espaco-6);
+  padding: var(--espaco-5);
+}
+
+.justica-extracao__topo-texto {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.justica-extracao__numeros {
+  flex: 0 1 360px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Os rótulos da linha e da privacidade são mais longos que os do rastro. */
+.justica-extracao__ficha > div {
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+}
+
+.justica-extracao__ficha dd {
+  overflow-wrap: anywhere;
+}
+
+/* A conversa aberta: a coluna do cartão fica na largura dele (o balão da mídia tem largura fixa). */
+.justica-extracao__conversa .cartao-jogo__corpo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.justica-extracao__topo .cartao-jogo__titulo {
+  overflow-wrap: anywhere;
+}
+
+.justica-extracao__meta {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.justica-extracao__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie-suave);
+  border-radius: 50%;
+}
+
+.justica-extracao__icone .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.justica-extracao__historico {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0 0 0 var(--espaco-4);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica-extracao__participantes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  list-style: none;
+}
+
+.justica-extracao__participantes li {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--espaco-3);
+  font-size: var(--texto-sm);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.justica-extracao__participantes b {
+  overflow-wrap: anywhere;
+}
+
+.justica-extracao__participantes small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.justica-extracao__paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+/* A transcrição: o fundo da conversa do LegApp (a cor e o papel de parede), na altura das mensagens. */
+.legapp .justica-extracao__fundo {
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--lg-divisoria);
+  border-radius: var(--raio-3);
+}
+
+.justica-extracao__coluna {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 16px;
+}
+
+/* A data não gruda no alto: a página rola inteira, por baixo da barra do jogo. */
+.justica-extracao__legapp .legapp-dia__data {
+  position: static;
+}
+
+.justica-extracao__legapp a.legapp-citacao:hover {
+  text-decoration: none;
+}
+
+.justica-extracao__balao-audio {
+  width: min(336px, 100%);
+}
+
+.justica-extracao__audio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0 18px;
+  color: var(--lg-texto-2);
+}
+
+.justica-extracao__audio audio {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+
+.justica-extracao__audio .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.justica-extracao__audio .mono {
+  font-size: 12px;
+}
+
+/* As marcas da perícia: embaixo do balão, do lado dele (o recebido à esquerda, o enviado à direita, o aviso no meio). */
+.justica-pericia {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 4px 0 2px;
+  padding: 0 var(--lg-margem, var(--espaco-4));
+}
+
+.justica-pericia--enviada {
+  justify-items: end;
+}
+
+.justica-pericia--sistema {
+  justify-items: center;
+}
+
+.justica-pericia__marcas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: min(100%, 640px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica-pericia--enviada .justica-pericia__marcas {
+  justify-content: flex-end;
+}
+
+.justica-pericia--sistema .justica-pericia__marcas {
+  justify-content: center;
+}
+
+.justica-pericia__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 9px;
+  font-family: var(--fonte-texto);
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  overflow-wrap: anywhere;
+}
+
+.justica-pericia__marca .icone {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.justica-pericia__marca--erro {
+  color: var(--cor-erro);
+  background: var(--cor-erro-suave);
+  border-color: color-mix(in srgb, var(--cor-erro) 35%, var(--cor-borda));
+}
+
+.justica-pericia__marca--alerta {
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-color: color-mix(in srgb, var(--cor-alerta) 35%, var(--cor-borda));
+}
+
+.justica-pericia__versoes {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: min(100%, 640px);
+  margin: 0;
+  padding: 6px 10px;
+  list-style: none;
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+}
+
+.justica-pericia__versoes li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.justica-pericia__versoes .mono {
+  color: var(--cor-texto-suave);
+}
+
+/* O Status na extração (jogo/justica_extracao.html, status_publicado): cada status que o investigado publicou, fechado
+   na lista (a capa, o tipo, a hora e as contagens) e aberto no visual do visualizador do LegApp, a tela escura com o
+   texto no fundo e na letra dele, ou a foto e o vídeo com a legenda. O fundo vem pelo índice da paleta (core/legapp.py,
+   CORES_DO_STATUS, na mesma ordem: o teste confere), porque a política de segurança barra o estilo no HTML. */
+.justica-status {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica-status__item {
+  min-width: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.justica-status > li:first-child .justica-status__item {
+  border-top: 0;
+}
+
+.justica-status__resumo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-2) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.justica-status__resumo::-webkit-details-marker {
+  display: none;
+}
+
+.justica-status__resumo:focus-visible {
+  outline: 2px solid var(--cor-foco, var(--cor-marca));
+  outline-offset: 2px;
+  border-radius: var(--raio-1);
+}
+
+.justica-status__capa {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  overflow: hidden;
+  font-size: 7px;
+  line-height: 1.1;
+  color: #ffffff;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  background: #075e54;
+  border-radius: 50%;
+}
+
+.justica-status__corpo {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+  padding: 0 0 var(--espaco-4);
+}
+
+/* A tela do visualizador: escura nos dois temas, como no LegApp. */
+.legapp.justica-status__tela {
+  display: grid;
+  place-items: center;
+  gap: var(--espaco-2);
+  width: min(100%, 360px);
+  min-height: 240px;
+  padding: var(--espaco-4);
+  color: #e9edef;
+  background: #0b141a;
+  border-radius: var(--raio-3);
+}
+
+.justica-status__texto {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 208px;
+  padding: var(--espaco-5) var(--espaco-4);
+  font-size: 20px;
+  line-height: 1.35;
+  color: #ffffff;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #075e54;
+  border-radius: var(--raio-2);
+}
+
+.justica-status__texto[data-fonte="serif"] { font-family: var(--fonte-serifada); }
+.justica-status__texto[data-fonte="manuscrita"] { font-family: "Segoe Script", "Bradley Hand", "Brush Script MT", cursive; }
+.justica-status__texto[data-fonte="marcador"] { font-family: "Marker Felt", "Segoe Print", "Comic Sans MS", cursive; }
+.justica-status__texto[data-fonte="condensada"] {
+  font-family: "Arial Narrow", "Roboto Condensed", var(--fonte-titulo);
+  font-weight: 700;
+  font-stretch: condensed;
+}
+
+.justica-status__midia,
+.justica-status__midia img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 440px;
+  object-fit: contain;
+}
+
+.justica-status__legenda {
+  width: 100%;
+  font-size: var(--texto-sm);
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.justica-status__fora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-style: italic;
+  color: #aebac1;
+}
+
+.justica-status__fora .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.justica-status__vistas {
+  display: grid;
+  gap: var(--espaco-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.justica-status__vistas li {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.justica-status__vistas small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica-status__coracao {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  color: var(--cor-erro);
+  vertical-align: -1px;
+}
+
+.justica-status__rotulo {
+  margin: var(--espaco-4) 0 var(--espaco-2);
+}
+
+.justica-status__capa[data-fundo="0"],
+.justica-status__texto[data-fundo="0"] { background: #075E54; }
+.justica-status__capa[data-fundo="1"],
+.justica-status__texto[data-fundo="1"] { background: #00796B; }
+.justica-status__capa[data-fundo="2"],
+.justica-status__texto[data-fundo="2"] { background: #2E7D32; }
+.justica-status__capa[data-fundo="3"],
+.justica-status__texto[data-fundo="3"] { background: #556B2F; }
+.justica-status__capa[data-fundo="4"],
+.justica-status__texto[data-fundo="4"] { background: #7A5C00; }
+.justica-status__capa[data-fundo="5"],
+.justica-status__texto[data-fundo="5"] { background: #BF360C; }
+.justica-status__capa[data-fundo="6"],
+.justica-status__texto[data-fundo="6"] { background: #B3261E; }
+.justica-status__capa[data-fundo="7"],
+.justica-status__texto[data-fundo="7"] { background: #AD1457; }
+.justica-status__capa[data-fundo="8"],
+.justica-status__texto[data-fundo="8"] { background: #792138; }
+.justica-status__capa[data-fundo="9"],
+.justica-status__texto[data-fundo="9"] { background: #6E257E; }
+.justica-status__capa[data-fundo="10"],
+.justica-status__texto[data-fundo="10"] { background: #5B3BA8; }
+.justica-status__capa[data-fundo="11"],
+.justica-status__texto[data-fundo="11"] { background: #0D47A1; }
+.justica-status__capa[data-fundo="12"],
+.justica-status__texto[data-fundo="12"] { background: #1565C0; }
+.justica-status__capa[data-fundo="13"],
+.justica-status__texto[data-fundo="13"] { background: #0E7490; }
+.justica-status__capa[data-fundo="14"],
+.justica-status__texto[data-fundo="14"] { background: #5D4037; }
+.justica-status__capa[data-fundo="15"],
+.justica-status__texto[data-fundo="15"] { background: #37474F; }
+
+@media (max-width: 600px) {
+  .justica-extracao__topo {
+    padding: var(--espaco-4);
+  }
+
+  .justica-extracao__numeros {
+    flex-basis: 100%;
+  }
+
+  /* As margens do WhatsApp do Android: os balões quase de ponta a ponta. */
+  .legapp.justica-extracao__legapp {
+    --lg-margem: 8px;
+  }
+}
+
+/* Os textos dos atos (jogo/_justica.html, textos_do_ato): o pedido, a decisão, o voto, a ementa, o relatório. O título
+   e quem escreveu numa linha, e o texto embaixo, com as quebras de linha de quem escreveu e as menções em link. */
+.justica__ato {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border-left: 3px solid var(--cor-marca);
+  border-radius: var(--raio-2);
+}
+
+.justica__ato + .justica__ato {
+  margin-top: var(--espaco-3);
+}
+
+.justica__ato--compacto {
+  padding: var(--espaco-2) var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.justica__ato-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.justica__ato-topo small {
+  color: var(--cor-texto-suave);
+}
+
+.justica__ato-corpo {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* As páginas públicas do STF: os processos e a jurisprudência. */
+.justica__busca {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espaco-3);
+  align-items: end;
+}
+
+.justica__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-3);
+}
+
+.justica__julgados {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica__julgado {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.justica__julgado:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.justica__julgado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+@media (max-width: 560px) {
+  .justica__busca {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* As impugnações de candidatura (jogo/_justica.html, impugnacoes): o retrato do candidato, o nome e, ao lado, a
+   situação, com a defesa embaixo. No estreito, o lado desce para baixo do nome. A compacta (as outras impugnações da
+   mesma candidatura) fica sem o retrato. */
+.linhas.impugnacoes > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.linhas.impugnacoes--compacta > li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.impugnacoes__lado {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+@media (max-width: 560px) {
+  .linhas.impugnacoes:not(.impugnacoes--compacta) > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .impugnacoes__lado {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+/* A candidatura, ao lado dos autos da impugnação: a situação por extenso, e as outras impugnações dela embaixo. */
+.autos-pedidos dd.impugnacao__situacao {
+  font-family: inherit;
+}
+
+.impugnacao__outras {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px dashed var(--cor-borda);
+}
+
+.impugnacoes__lado small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* Os autos da impugnação (jogo/justica_impugnacao.html), na grade da ação das partes (jogo-acoes.css): com o que quem
+   olha faz agora, a candidatura desce para baixo dos autos, e a coluna da direita fica só para a ação, alta. */
+.autos-grade--impugnacao:not(.autos-grade--sem-agora) {
+  grid-template-areas: "autos agora" "lado agora";
+  grid-template-rows: auto 1fr;
+}
+
+@media (max-width: 900px) {
+  .autos-grade--impugnacao:not(.autos-grade--sem-agora) {
+    grid-template-areas: "agora" "autos" "lado";
+    grid-template-rows: auto;
+  }
+}
+
+/* A decisão do relator na impugnação: a impugnação temerária só aparece na rejeição (sem script, pelo :has()). */
+.impugnacao-decisao [data-se-rejeitar] {
+  display: none;
+}
+
+.impugnacao-decisao:has(input[name="decisao"][value="rejeitar"]:checked) [data-se-rejeitar] {
+  display: grid;
+}
+
+/* A pena da acolhida por abuso (a cassação do registro e a multa) só aparece na acolhida. */
+.impugnacao-decisao [data-se-acolher] {
+  display: none;
+  gap: var(--espaco-3);
+}
+
+.impugnacao-decisao:has(input[name="decisao"][value="acolher"]:checked) [data-se-acolher] {
+  display: grid;
+}
+
+/* ================================================================ a extração do e-mail (justica_extracao_de_email.html)
+   A caixa como a perícia mostra: as pastas em pílulas, cada e-mail fechado numa linha e aberto inteiro, com o titular de
+   cada endereço, o corpo com o HTML do core (core/correio.py, corpo_em_html, com as classes ce-*) e os anexos em
+   cartões. */
+.justica-email__caixa .cartao-jogo__corpo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.justica-email__pastas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 var(--espaco-3);
+}
+
+.justica-email__pasta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.justica-email__pasta:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.justica-email__pasta:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.justica-email__pasta[aria-current="page"] {
+  color: var(--cor-marca-forte);
+  background: var(--cor-marca-suave);
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, transparent);
+}
+
+.justica-email__pasta .mono {
+  font-size: var(--texto-2xs);
+}
+
+.justica-email__lista {
+  display: grid;
+  min-width: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.justica-email__mensagem {
+  min-width: 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.justica-email__resumo {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.justica-email__resumo::-webkit-details-marker {
+  display: none;
+}
+
+.justica-email__resumo:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+  border-radius: var(--raio-1);
+}
+
+.justica-email__resumo .linhas__principal b,
+.justica-email__resumo .linhas__principal small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.justica-email__mensagem--nova .justica-email__resumo b {
+  font-weight: 800;
+}
+
+.justica-email__corpo-da-mensagem {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: 0 0 var(--espaco-4) calc(32px + var(--espaco-3));
+}
+
+.justica-email__enderecos > div {
+  grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+}
+
+.justica-email__enderecos dd {
+  overflow-wrap: anywhere;
+}
+
+.justica-email__titular {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica-email__texto {
+  white-space: pre-wrap;
+}
+
+.justica-email__fora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.justica-email__fora .icone {
+  width: 15px;
+  height: 15px;
+}
+
+/* O corpo, com as quebras e a formatação de quem escreveu (o HTML do core, todo escapado). */
+.justica-email__corpo {
+  min-width: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.justica-email__corpo p,
+.justica-email__corpo ul,
+.justica-email__corpo ol,
+.justica-email__corpo blockquote {
+  margin: 0 0 var(--espaco-2);
+}
+
+.justica-email__corpo > :last-child {
+  margin-bottom: 0;
+}
+
+.justica-email__corpo ul,
+.justica-email__corpo ol {
+  padding-left: 22px;
+}
+
+.justica-email__corpo .ce-citacao {
+  padding-left: 10px;
+  color: var(--cor-texto-secundario);
+  border-left: 3px solid var(--cor-borda-forte);
+}
+
+.justica-email__corpo .ce-centro { text-align: center; }
+.justica-email__corpo .ce-direita { text-align: right; }
+.justica-email__corpo .ce-tam-p { font-size: 0.85em; }
+.justica-email__corpo .ce-tam-g { font-size: 1.2em; }
+.justica-email__corpo .ce-tam-e { font-size: 1.5em; }
+
+.justica-email__anexos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica-email__anexos > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.justica-email__anexo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  max-width: 100%;
+  padding: 6px 10px;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+a.justica-email__anexo:hover {
+  border-color: var(--cor-borda-forte);
+}
+
+a.justica-email__anexo:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.justica-email__anexo .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+}
+
+.justica-email__anexo > span {
+  display: grid;
+  min-width: 0;
+}
+
+.justica-email__anexo b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.justica-email__anexo small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica-email__anexo--fora {
+  color: var(--cor-texto-suave);
+  border-style: dashed;
+}
+
+@media (max-width: 600px) {
+  .justica-email__corpo-da-mensagem {
+    padding-left: 0;
+  }
+}
+
+/* ================================================================ a extração do Blue (jogo/justica_extracao_do_blue.html)
+   A conversa como uma transcrição: quem mandou e a hora no alto de cada mensagem, o investigado com a marca à
+   esquerda; os posts apagados e os salvos em linhas, com o texto como ele escreveu. */
+.justica-blue__arroba {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.justica-blue__mensagens,
+.justica-blue__posts {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justica-blue__mensagem,
+.justica-blue__post {
+  display: grid;
+  gap: var(--espaco-1);
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.justica-blue__mensagem--investigado {
+  border-left: 3px solid var(--cor-marca);
+}
+
+.justica-blue__mensagem-alto,
+.justica-blue__post-alto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+}
+
+.justica-blue__mensagem-alto small,
+.justica-blue__post-alto small,
+.justica-blue__nota {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica-blue__texto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Os textos de antes das edições do post apagado (servicos/edicoes_do_blue.py), do mais velho, cada um até a troca. */
+.justica-blue__versoes {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-2) 0 0;
+  padding: 0 0 0 var(--espaco-3);
+  list-style: none;
+  border-left: 2px solid var(--cor-borda);
+}
+
+.justica-blue__versoes small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.justica-blue__versoes .justica-blue__texto {
+  color: var(--cor-texto-suave);
+}

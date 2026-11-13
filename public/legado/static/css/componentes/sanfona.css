@@ -1,0 +1,99 @@
+/* Sanfona (perguntas e respostas, detalhes que abrem e fecham).
+   Usa <details class="sanfona__item"><summary class="sanfona__pergunta">.
+   O navegador cuida do teclado; a abertura é animada onde o navegador permite. */
+
+.sanfona {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.sanfona__item {
+  border-bottom: 1px solid var(--cor-borda);
+  interpolate-size: allow-keywords;
+}
+
+.sanfona__item::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height var(--duracao-4) var(--curva-saida),
+    content-visibility var(--duracao-4) allow-discrete;
+}
+
+.sanfona__item[open]::details-content {
+  height: auto;
+}
+
+.sanfona__pergunta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5) 0;
+  font-size: var(--texto-lg);
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--duracao-2);
+}
+
+.sanfona__pergunta::-webkit-details-marker {
+  display: none;
+}
+
+.sanfona__pergunta:hover {
+  color: var(--cor-marca);
+}
+
+.sanfona__pergunta:focus-visible {
+  outline: none;
+  color: var(--cor-marca);
+}
+
+/* O "+" gira e vira "×" quando abre. */
+.sanfona__sinal {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  transition:
+    transform var(--duracao-4) var(--curva-mola),
+    background-color var(--duracao-2),
+    border-color var(--duracao-2);
+}
+
+.sanfona__sinal::before,
+.sanfona__sinal::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -6px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.sanfona__sinal::after {
+  transform: rotate(90deg);
+}
+
+.sanfona__item[open] .sanfona__sinal {
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+  border-color: var(--cor-marca);
+  transform: rotate(135deg);
+}
+
+.sanfona__resposta {
+  max-width: 70ch;
+  padding: 0 var(--espaco-8) var(--espaco-5) 0;
+  color: var(--cor-texto-secundario);
+}
+
+.sanfona__resposta > * + * {
+  margin-top: var(--espaco-3);
+}

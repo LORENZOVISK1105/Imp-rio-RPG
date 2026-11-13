@@ -1,0 +1,948 @@
+/* Carteira do personagem: a de verdade (templates/jogo/carteira.html) e o desenho completo, no protótipo
+   (templates/prototipo/carteira.html): patrimônio, extrato, malha fina da Receita, conta do salário, as
+   tabelas do IR e do custo de vida, bens e ações. As peças comuns ficam em jogo.css. */
+
+.carteira__nota {
+  margin: var(--espaco-3) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* A nota que é o conteúdo do cartão, sem nada antes dela. */
+.carteira__nota--solta {
+  margin-top: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+/* ================================================================ patrimônio */
+.carteira-patrimonio {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.carteira-patrimonio__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.carteira-patrimonio__topo p {
+  margin: 0;
+}
+
+.carteira-patrimonio__valor {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.carteira-patrimonio__variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-sucesso);
+}
+
+.carteira-patrimonio__variacao .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.carteira-patrimonio__variacao--baixa {
+  color: var(--cor-texto-secundario);
+}
+
+.carteira-patrimonio__grafico {
+  height: 150px;
+}
+
+.carteira-composicao {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-4) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.carteira-composicao__item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 56px 132px;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.carteira-composicao__nome {
+  font-weight: 560;
+}
+
+.carteira-composicao__parte,
+.carteira-composicao__valor {
+  font-size: var(--texto-xs);
+  text-align: right;
+  color: var(--cor-texto-secundario);
+}
+
+.carteira-composicao__valor {
+  color: var(--cor-texto);
+}
+
+/* Bens na cor de informação, para não confundir com o ouro das ações. */
+.barra--carteira-bens > span {
+  background: var(--cor-info);
+}
+
+/* ================================================================ extrato */
+.cartao-jogo__cabecalho > .carteira-extrato__filtro:not([hidden]) {
+  display: flex;
+}
+
+.carteira-extrato td.tabela__principal {
+  min-width: 220px;
+}
+
+.carteira-extrato__filtro .abas__aba[aria-pressed="true"] {
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--cor-borda);
+}
+
+.carteira-extrato__filtro .abas__aba {
+  padding: 4px 12px;
+  font-size: var(--texto-xs);
+}
+
+.carteira-extrato tr[hidden] {
+  display: none;
+}
+
+.carteira-extrato__lancamento {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.carteira-extrato__lancamento b {
+  display: block;
+  font-weight: 620;
+}
+
+.carteira-extrato__lancamento small {
+  display: block;
+  line-height: 1.4;
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.carteira-extrato__icone {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio-2);
+}
+
+.carteira-extrato__icone .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.carteira-extrato__icone--entrada {
+  color: var(--cor-sucesso);
+  background: var(--cor-sucesso-suave);
+}
+
+.carteira-extrato__icone--saida {
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+}
+
+.carteira-extrato__quando {
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.carteira-extrato__quando small {
+  display: block;
+  color: var(--cor-texto-suave);
+}
+
+.carteira-extrato .tabela__numero {
+  white-space: nowrap;
+}
+
+.carteira-extrato td {
+  vertical-align: middle;
+}
+
+.carteira-extrato__valor {
+  font-weight: 600;
+}
+
+.carteira-extrato__valor--entrada {
+  color: var(--cor-sucesso);
+}
+
+.carteira-extrato__valor--saida {
+  color: var(--cor-texto);
+}
+
+.carteira-extrato__totais {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: var(--espaco-4) 0 0;
+}
+
+.carteira-extrato__totais div {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.carteira-extrato__totais dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ================================================================ malha fina */
+.carteira-malha {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  overflow: hidden;
+  background:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, var(--cor-grade) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--cor-superficie);
+  border: 1px solid color-mix(in srgb, var(--cor-sucesso) 36%, var(--cor-borda));
+  border-radius: var(--raio-4);
+  box-shadow: 0 0 0 4px var(--cor-sucesso-suave), var(--sombra-1);
+}
+
+.carteira-malha__selo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-sucesso);
+  background: var(--cor-sucesso-suave);
+  border-radius: 50%;
+}
+
+.carteira-malha__selo .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.carteira-malha__texto {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.carteira-malha__texto p {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.carteira-malha__texto .rotulo {
+  color: var(--cor-sucesso);
+}
+
+.carteira-malha__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracado-titulo);
+}
+
+.carteira-malha__conta {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.carteira-malha__conta dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.carteira-malha__conta dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.carteira-malha__medidor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.carteira-malha__medidor p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.carteira-malha__medidor .etiqueta .icone {
+  width: 12px;
+  height: 12px;
+}
+
+/* ================================================================ conta do salário */
+.carteira-conta {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.carteira-conta li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  border-top: 1px dashed var(--cor-borda);
+}
+
+.carteira-conta li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.carteira-conta b {
+  font-weight: 600;
+}
+
+.carteira-conta__menos {
+  color: var(--cor-texto-secundario);
+}
+
+.carteira-conta__total {
+  font-weight: 620;
+}
+
+.carteira-conta li.carteira-conta__total {
+  border-top: 1px solid var(--cor-borda-forte);
+}
+
+.carteira-conta__total b {
+  color: var(--cor-marca);
+}
+
+/* ================================================================ tabelas do IR e do custo de vida */
+.carteira-faixas th,
+.carteira-faixas td {
+  padding: 9px 12px;
+}
+
+/* ================================================================ páginas do extrato */
+.carteira-extrato__paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+}
+
+.carteira-extrato__onde {
+  margin: 0 auto;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ bens */
+.carteira-bens,
+.carteira-acoes {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carteira-bens__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.carteira-bens__icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: var(--raio-2);
+}
+
+.carteira-bens__icone .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.carteira-bens__texto,
+.carteira-bens__valor,
+.carteira-acoes__nome,
+.carteira-acoes__valor {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.carteira-bens__texto b,
+.carteira-acoes__nome b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.carteira-bens__texto small,
+.carteira-acoes__nome small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.carteira-bens__valor,
+.carteira-acoes__valor {
+  justify-items: end;
+  text-align: right;
+}
+
+.carteira-bens__valor b,
+.carteira-acoes__valor b {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.carteira-bens__valor small,
+.carteira-acoes__valor small {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+}
+
+.carteira-bens__variacao--alta { color: var(--cor-sucesso); }
+.carteira-bens__variacao--baixa { color: var(--cor-erro); }
+
+/* ================================================================ ações */
+.carteira-acoes__item {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.carteira-acoes__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.carteira-acoes__topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.carteira-acoes__codigo {
+  padding: 4px 8px;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-1);
+}
+
+.carteira-acoes__grafico {
+  height: 56px;
+}
+
+/* ================================================================ larguras */
+.carteira-extrato__cabecalho {
+  flex-wrap: wrap;
+}
+
+/* O que se faz por fora (docs/09, "A Justiça no jogo"): os atos de quem joga, com a maleta. */
+.carteira-por-fora > li {
+  align-items: center;
+}
+
+.carteira-por-fora__icone {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--cor-ouro);
+  background: color-mix(in srgb, var(--cor-ouro) 14%, transparent);
+  border-radius: var(--raio-2);
+}
+
+.carteira-por-fora__icone .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.carteira-por-fora__nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 600px) {
+  /* Dinheiro não quebra no meio: o valor encolhe um pouco no celular. */
+  [data-tela="carteira"] .indicador__valor {
+    font-size: var(--texto-md);
+    white-space: nowrap;
+  }
+
+  .carteira-extrato td.tabela__principal {
+    min-width: 0;
+  }
+
+  .carteira-composicao__item {
+    grid-template-columns: 52px minmax(0, 1fr) 48px;
+  }
+
+  .carteira-composicao__valor {
+    display: none;
+  }
+
+  .carteira-extrato__totais {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carteira-extrato__totais div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .carteira-extrato .tabela__numero {
+    text-align: left;
+  }
+
+  .carteira-malha {
+    padding: var(--espaco-4);
+  }
+
+  .carteira-bens__item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .carteira-bens__valor {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+/* A carteira bloqueada pela administração, no alto de todas as páginas da Carteira. */
+.carteira__bloqueio {
+  margin-bottom: var(--espaco-5);
+}
+
+/* ================================================================ guias judiciais */
+/* As guias da Justiça a pagar, no alto dos Bancos; e cada guia numa linha, com o valor e o Pagar à direita (no
+   celular, o lado desce para baixo do texto). */
+.carteira__guias {
+  margin-bottom: var(--espaco-5);
+}
+
+.carteira-guia {
+  align-items: center;
+}
+
+.carteira-guia__lado {
+  display: grid;
+  justify-items: end;
+  gap: var(--espaco-2);
+}
+
+.carteira-guia__valor {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  color: var(--cor-texto);
+}
+
+@media (max-width: 600px) {
+  .carteira-guia {
+    flex-wrap: wrap;
+  }
+
+  .carteira-guia__lado {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-left: calc(32px + var(--espaco-3));
+  }
+}
+
+/* ================================================================ Pix */
+/* Cada Pix numa linha: o ícone do lado do dinheiro, quem está do outro lado com a mensagem embaixo, e o valor com as
+   ações à direita (no celular, as ações descem para baixo do valor). */
+.carteira-pix {
+  align-items: flex-start;
+}
+
+.carteira-pix__mensagem {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--texto-xs);
+  font-style: italic;
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.carteira-pix__mensagem::before { content: "“"; }
+.carteira-pix__mensagem::after { content: "”"; }
+
+.carteira-pix__lado {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: var(--espaco-2);
+}
+
+.carteira-pix__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.carteira-pix__acoes form {
+  margin: 0;
+}
+
+/* A chave do Pix novo e, embaixo, de quem é a conta (jogo/_pix.html, quem_recebe). */
+.carteira-pix__para { display: grid; gap: var(--espaco-3); min-width: 0; }
+.carteira-pix__quem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+.carteira-pix__quem[hidden] { display: none; }
+.carteira-pix__quem[data-estado="achou"] { border-color: var(--cor-sucesso); }
+.carteira-pix__quem-texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.carteira-pix__quem-texto b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.carteira-pix__quem-texto small { color: var(--cor-texto-suave); font-size: var(--texto-sm); }
+.carteira-pix__quem-marca { flex: none; width: 20px; height: 20px; color: var(--cor-sucesso); }
+.carteira-pix__quem-erro { margin: 0; color: var(--cor-erro); font-size: var(--texto-sm); }
+
+.carteira-pix__formulario .opcoes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+
+/* ================================================================ as contas nos bancos */
+/* Cada conta num cartão (docs/11, "As contas nos bancos"): a logo do banco num quadro branco, como na página das
+   estatais, o nome, a agência e o número, e o saldo grande; a principal com a borda da marca. */
+.contas-bancarias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-content: start;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-bancaria {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+}
+
+.conta-bancaria--principal {
+  border-color: var(--cor-marca);
+}
+
+.conta-bancaria__topo {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+/* A logo do banco aparece como é, transparente, sem fundo (pedido do usuário em 15/10/2026); só as iniciais, do banco
+   sem logo, ganham o quadro. */
+.conta-bancaria__logo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--raio-3);
+}
+
+.conta-bancaria__logo:has(.conta-bancaria__iniciais) {
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+}
+
+.conta-bancaria__logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.conta-bancaria__iniciais {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.conta-bancaria__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.conta-bancaria__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.conta-bancaria__saldo {
+  font-size: var(--texto-xl);
+}
+
+.conta-bancaria__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* ================================================================ os empréstimos */
+/* Os números de cada empréstimo em linha (docs/11, "Os empréstimos"): as parcelas, a parcela, os juros, o que falta e
+   o atraso, na cor do erro. */
+.emprestimo__numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.emprestimo__numeros dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.emprestimo__numeros dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.emprestimo__atraso dd {
+  color: var(--cor-erro);
+}
+
+/* A chave Pix de cada conta, com copiar e trocar. */
+.conta-bancaria__chave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+}
+
+.conta-bancaria__chave small {
+  width: 100%;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.conta-bancaria__chave .mono {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A conta da oferta e a proposta de renegociação, no cartão do empréstimo. */
+.emprestimo__conta {
+  padding-top: var(--espaco-3);
+  border-top: 1px dashed var(--cor-borda);
+}
+
+.emprestimo__renegociacao {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-3);
+}
+
+.emprestimo__renegociacao .rotulo {
+  margin: 0;
+}
+
+/* O cartão do Por fora, no fim dos Bancos (20/10/2026; era uma página da Carteira): os atos de um lado e, para quem o
+   cargo deixa, o desvio e o caixa 2 do partido do outro. Fica um pouco abaixo dos outros cartões, e a âncora (#por-fora)
+   não gruda na barra do alto. */
+.carteira-fora {
+  margin-top: var(--espaco-2);
+  scroll-margin-top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+}
+
+.carteira-fora__corpo {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.carteira-fora__corpo--com-acoes {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.carteira-fora__atos,
+.carteira-fora__acoes,
+.carteira-fora__bloco {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.carteira-fora__acoes {
+  gap: var(--espaco-5);
+}
+
+.carteira-fora__bloco + .carteira-fora__bloco {
+  padding-top: var(--espaco-5);
+  border-top: 1px solid var(--cor-borda);
+}
+
+@media (max-width: 900px) {
+  .carteira-fora__corpo--com-acoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* O dinheiro vivo (a D1 da DLC Dinheiro Sujo): o total em espécie, os botões do saque e do depósito e o saque agendado. */
+.carteira-especie { padding: var(--espaco-4) var(--espaco-5); }
+.carteira-especie__resumo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-4); }
+.carteira-especie__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: var(--raio-3);
+}
+.carteira-especie__icone .icone { width: 22px; height: 22px; }
+.carteira-especie__valor { margin: 0; font-size: var(--texto-xl); font-weight: 700; }
+.carteira-especie__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin-left: auto; }
+/* Os saques agendados embaixo do resumo, separados por uma linha: o banco e a agência, o que espera nela e os botões.
+   No celular, os botões descem para a linha de baixo. O valor é o mesmo dos últimos saques e depósitos. */
+.carteira-especie__saques {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.carteira-especie__saques > li { flex-wrap: wrap; }
+.carteira-especie__agendado { flex: none; font-size: var(--texto-sm); font-weight: 600; white-space: nowrap; }
+.carteira-especie__botoes { display: flex; flex: none; gap: var(--espaco-2); }
+
+@media (max-width: 640px) {
+  .carteira-especie__acoes { width: 100%; margin-left: 0; }
+  .carteira-especie__botoes { width: 100%; }
+  .carteira-especie__botoes > * { flex: 1; }
+  .carteira-especie__botoes .botao { width: 100%; justify-content: center; }
+}
+
+/* O espécie, pela prancha "Carteira, sacar em espécie": a conta do saque e da retirada (as linhas com o valor em mono
+   à direita, numa caixa do fundo) e o aviso da norma em caixa de informação. */
+
+.carteira-conta {
+  display: grid;
+  padding: 12px 16px;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 14px;
+}
+
+.carteira-conta__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.carteira-conta__linha + .carteira-conta__linha { border-top: 1px solid var(--cor-borda); }
+.carteira-conta__linha span { color: var(--cor-texto-secundario); }
+.carteira-conta__linha b { font-weight: 600; white-space: nowrap; }
+
+.carteira-aviso {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-info-suave);
+  border: 1px solid color-mix(in srgb, var(--cor-info) 25%, transparent);
+  border-radius: 12px;
+}
+
+.carteira-aviso .icone { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--cor-info); }
+
+/* O Onde e o Leva em em botões compactos, dois por linha, com o indicador no canto, como na prancha. */
+.carteira-saque .opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.carteira-saque .opcao { position: relative; }
+.carteira-saque .opcao__corpo { gap: 2px; padding: 12px 14px; }
+.carteira-saque .opcao__topo { position: absolute; top: 12px; right: 14px; }
+.carteira-saque .opcao__titulo { padding-right: 24px; font-size: 14px; }
+.carteira-saque .opcao__descricao { font-size: 12px; }

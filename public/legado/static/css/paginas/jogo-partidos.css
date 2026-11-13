@@ -1,0 +1,2384 @@
+/* Partidos: no jogo (templates/jogo/), a lista (o registro por ideologia e o mapa ideológico), as páginas de um
+   partido e a fundação; e o protótipo (templates/prototipo/partidos.html), que ainda usa os cartões, a faixa e o mapa
+   de antes. A cor de cada partido vem do data-partido (--cor-do-partido, de base.css). */
+
+.partidos__so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ================================================================ os 8 partidos */
+.partidos__lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos__cartao {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-4) calc(var(--espaco-4) + 4px);
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  box-shadow: var(--sombra-1);
+  transition: border-color var(--duracao-2), transform var(--duracao-3) var(--curva-saida), box-shadow var(--duracao-2);
+}
+
+/* A faixa da cor do partido na borda esquerda. */
+.partidos__cartao::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--cor-do-partido);
+}
+
+.partidos__cartao:hover {
+  border-color: var(--cor-borda-forte);
+  box-shadow: var(--sombra-2);
+  transform: translateY(-2px);
+}
+
+.partidos__cartao--meu {
+  border-color: color-mix(in srgb, var(--cor-do-partido) 55%, var(--cor-borda));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-do-partido) 18%, transparent), var(--sombra-1);
+}
+
+.partidos__cartao-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.partidos__numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: var(--texto-md);
+  font-weight: 700;
+  color: var(--cor-do-partido);
+  background: color-mix(in srgb, var(--cor-do-partido) 12%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--cor-do-partido) 50%, transparent);
+  border-radius: var(--raio-2);
+}
+
+.partidos__cartao-nome {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.partidos__cartao-nome b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.partidos__cartao-nome small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.partidos__bancadas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3) 0;
+  border-block: 1px solid var(--cor-borda);
+}
+
+.partidos__bancadas dd {
+  margin: 2px 0 0;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.partidos__ideologia,
+.partidos__presidente {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos__ideologia {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.partidos__presidente {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.partidos__presidente .icone {
+  width: 14px;
+  height: 14px;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ mapa ideológico */
+.partidos__mapa {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--espaco-5) var(--espaco-6);
+}
+
+.partidos__mapa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.partidos__mapa-fundo {
+  fill: var(--cor-superficie-suave);
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.partidos__mapa-grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.partidos__mapa-eixo {
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.partidos__mapa-ponto circle {
+  fill: color-mix(in srgb, var(--cor-do-partido) 78%, transparent);
+  stroke: var(--cor-superficie);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duracao-3) var(--curva-mola), fill var(--duracao-2);
+}
+
+.partidos__mapa-ponto text,
+.partidos__mapa-eu text {
+  font-family: var(--fonte-mono);
+  font-size: 3.4px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--cor-texto);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.partidos__mapa-ponto,
+.partidos__mapa-eu {
+  cursor: default;
+  outline: none;
+}
+
+.partidos__mapa-ponto:hover circle,
+.partidos__mapa-ponto:focus-visible circle {
+  fill: var(--cor-do-partido);
+  transform: scale(1.12);
+}
+
+.partidos__mapa-ponto:focus-visible circle,
+.partidos__mapa-eu:focus-visible circle {
+  stroke: var(--cor-texto);
+  stroke-width: 2;
+}
+
+.partidos__mapa-ponto--meu circle {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-texto);
+  stroke-width: 2;
+}
+
+.partidos__mapa-eu circle {
+  fill: none;
+  stroke: var(--cor-ouro);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.partidos__mapa-eu text {
+  font-size: 3px;
+  fill: var(--cor-ouro);
+}
+
+.partidos__composicao {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.partidos__composicao p {
+  margin: 0;
+}
+
+.partidos__composicao-lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos__composicao-lista li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.partidos__composicao-sigla {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.partidos__composicao-valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.partidos__mapa-rotulo {
+  position: absolute;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.partidos__mapa-rotulo--cima { top: 0; left: 50%; transform: translateX(-50%); }
+.partidos__mapa-rotulo--baixo { bottom: 0; left: 50%; transform: translateX(-50%); }
+.partidos__mapa-rotulo--esquerda { top: 50%; left: 0; transform: translate(-38%, -50%) rotate(-90deg); }
+.partidos__mapa-rotulo--direita { top: 50%; right: 0; transform: translate(38%, -50%) rotate(90deg); }
+
+.partidos__mapa-nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ o partido de quem joga */
+.partidos__detalhe {
+  display: grid;
+  gap: var(--espaco-5);
+  margin-top: var(--espaco-4);
+  scroll-margin-top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+}
+
+.partidos__faixa {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-5);
+  padding: var(--espaco-6);
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--cor-do-partido) 18%, transparent), transparent 62%),
+    var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-do-partido) 40%, var(--cor-borda));
+}
+
+.partidos__faixa-numero {
+  position: absolute;
+  left: 52%;
+  bottom: -0.3em;
+  font-size: 10rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: color-mix(in srgb, var(--cor-do-partido) 12%, transparent);
+  pointer-events: none;
+}
+
+.partidos__faixa-texto {
+  position: relative;
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.partidos__faixa-texto p {
+  margin: 0;
+}
+
+.partidos__faixa-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.partidos__faixa-titulo .mono {
+  margin-left: var(--espaco-2);
+  padding: 2px 10px;
+  font-size: var(--texto-md);
+  font-weight: 600;
+  vertical-align: 0.2em;
+  color: var(--cor-sobre-acao);
+  background: var(--cor-do-partido);
+  border-radius: var(--raio-pilula);
+}
+
+.partidos__faixa-sub {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos__faixa-numeros {
+  position: relative;
+  display: flex;
+  gap: var(--espaco-6);
+  margin: 0;
+}
+
+.partidos__faixa-numeros dd {
+  margin: 4px 0 0;
+  font-size: var(--titulo-sm);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* ================================================================ direção */
+.partidos__direcao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.partidos__cargo {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.partidos__cargo p {
+  margin: 0;
+}
+
+.partidos__filiados .pessoa__texto small,
+.partidos__cargo .pessoa__texto small {
+  white-space: normal;
+}
+
+.partidos__pontos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.partidos__pontos p {
+  margin: 0;
+}
+
+.partidos__pontos-lista {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos__pontos-lista li {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--cor-marca);
+  border-radius: 50%;
+}
+
+.partidos__pontos-lista .partidos__ponto--usado {
+  background: var(--cor-borda-forte);
+  border-color: var(--cor-borda-forte);
+}
+
+.partidos__pontos-texto {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ DRAP */
+.partidos__drap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: var(--espaco-3);
+}
+
+.partidos__documento {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding: var(--espaco-4);
+  overflow: hidden;
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.partidos__documento p {
+  margin: 0;
+}
+
+.partidos__documento--julgado {
+  align-content: start;
+  min-height: 150px;
+}
+
+.partidos__documento-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.partidos__protocolo {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cor-marca);
+  overflow-wrap: anywhere;
+}
+
+.partidos__documento-texto {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+/* Carimbo do TSE, torto como de verdade. */
+.partidos__carimbo {
+  position: absolute;
+  right: var(--espaco-3);
+  bottom: var(--espaco-3);
+  padding: 4px 10px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cor-sucesso);
+  border: 2.5px solid var(--cor-sucesso);
+  border-radius: var(--raio-1);
+  opacity: 0.85;
+  transform: rotate(-9deg);
+}
+
+.js .partidos__documento.esta-visivel .partidos__carimbo,
+.js [data-revelar].esta-visivel .partidos__carimbo {
+  animation: partidos-carimbar var(--duracao-4) var(--curva-mola) 300ms both;
+}
+
+@keyframes partidos-carimbar {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(2.2);
+  }
+
+  60% {
+    opacity: 0.95;
+    transform: rotate(-9deg) scale(0.94);
+  }
+}
+
+.partidos__conferencia-titulo {
+  margin-top: var(--espaco-2) !important;
+}
+
+.partidos__conferencia {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos__conferencia-item {
+  --cor-do-item: var(--cor-texto-suave);
+
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-2);
+}
+
+.partidos__conferencia-item--ok { --cor-do-item: var(--cor-sucesso); }
+.partidos__conferencia-item--alerta { --cor-do-item: var(--cor-alerta); }
+
+.partidos__conferencia-marca {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--cor-do-item);
+  background: color-mix(in srgb, var(--cor-do-item) 14%, transparent);
+  border-radius: 50%;
+}
+
+.partidos__conferencia-marca .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.partidos__conferencia-texto {
+  display: grid;
+  line-height: 1.3;
+}
+
+.partidos__conferencia-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.partidos__conferencia-texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ coligações e votos */
+.partidos__coligacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.partidos__mais {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.partidos__rodape {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.partidos__rodape .icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.partidos__voto {
+  --cor-do-voto: var(--cor-texto-suave);
+
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-do-voto);
+  background: color-mix(in srgb, var(--cor-do-voto) 12%, transparent);
+  border: 1.5px solid var(--cor-do-voto);
+  border-radius: var(--raio-pilula);
+}
+
+.partidos__voto--sim { --cor-do-voto: var(--cor-voto-sim); }
+.partidos__voto--nao { --cor-do-voto: var(--cor-voto-nao); }
+.partidos__voto--obstrucao { --cor-do-voto: var(--cor-voto-abstencao); }
+
+.partidos__aberta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.partidos__aberta > div,
+.partidos__ultima-topo > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.partidos__aberta p,
+.partidos__ultima p {
+  margin: 0;
+}
+
+.partidos__aberta b,
+.partidos__ultima b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.partidos__aberta b .mono,
+.partidos__ultima b .mono {
+  margin-right: 6px;
+  color: var(--cor-marca);
+}
+
+.partidos__ultima {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.partidos__ultima-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.partidos__orientou {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos__proporcao svg {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-realce);
+}
+
+.partidos__proporcao-sim { fill: var(--cor-voto-sim); }
+.partidos__proporcao-nao { fill: var(--cor-voto-nao); }
+.partidos__proporcao-abstencao { fill: var(--cor-voto-abstencao); }
+
+/* ================================================================ marca */
+.partidos__marca {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos__marca li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 3rem 3rem;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.partidos__marca-uf {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.partidos__marca-valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
+.partidos__marca-variacao {
+  font-size: var(--texto-xs);
+  text-align: right;
+  color: var(--cor-texto-suave);
+}
+
+.partidos__marca-variacao--alta { color: var(--cor-sucesso); }
+.partidos__marca-variacao--baixa { color: var(--cor-erro); }
+
+.partidos__motivos {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ larguras */
+@media (max-width: 1100px) {
+  .partidos__lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partidos__drap,
+  .partidos__direcao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partidos__faixa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .partidos__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .partidos__direcao,
+  .partidos__drap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .partidos__drap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partidos__carrossel {
+    --carrossel-item: 78%;
+  }
+
+  .partidos__direcao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partidos__faixa {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+
+  .partidos__faixa-numero {
+    left: auto;
+    right: -0.05em;
+    font-size: 7rem;
+  }
+
+  .partidos__faixa-numeros {
+    gap: var(--espaco-5);
+  }
+
+  .partidos__mapa {
+    padding: var(--espaco-5) var(--espaco-5);
+  }
+
+  .partidos__aberta {
+    align-items: flex-start;
+  }
+}
+
+.partidos__logo {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: var(--raio-2);
+}
+
+.partidos__logo--grande {
+  width: 64px;
+  height: 64px;
+}
+
+.partidos__numero--grande {
+  width: 64px;
+  height: 64px;
+  font-size: var(--texto-xl);
+}
+
+/* A faixa do partido com a logo: a logo, o texto e os números lado a lado, acima do número grande do fundo. */
+.partidos__faixa--com-logo {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.partidos__faixa--com-logo .partidos__logo {
+  position: relative;
+}
+
+@media (max-width: 1100px) {
+  .partidos__faixa--com-logo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .partidos__faixa--com-logo .partidos__faixa-numeros {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .partidos__faixa--com-logo {
+    column-gap: var(--espaco-4);
+  }
+
+  .partidos__faixa--com-logo .partidos__logo--grande {
+    align-self: start;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* Quem está na direção e entre os filiados: o retrato e o nome. */
+.partidos-pessoa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.partidos-pessoa:hover {
+  color: var(--cor-texto);
+}
+
+.partidos-pessoa__texto {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.partidos-pessoa__texto b {
+  overflow-wrap: anywhere;
+}
+
+.partidos-pessoa__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.partidos__vaga {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.partidos__nota {
+  margin: var(--espaco-4) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+  color: var(--cor-texto-suave);
+}
+
+.partidos__nota--solta {
+  margin-top: 0;
+  font-size: var(--texto-sm);
+}
+
+/* O pop-up de filiar, trocar e sair. */
+.partidos-dialogo {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.partidos-dialogo__partido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-weight: 600;
+}
+
+.partidos-dialogo__lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-dialogo__alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  background: var(--cor-alerta-suave);
+  border-radius: var(--raio-2);
+}
+
+.partidos-dialogo__alerta .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--cor-alerta);
+}
+
+/* Nenhum partido ainda. */
+.jogo-vazio-cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.jogo-vazio-cartao p {
+  margin: 0;
+}
+
+.jogo-vazio-cartao .icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ a eleição interna (partido_eleicao_interna.html) */
+.partidos-interna__agenda .cartao-jogo__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+/* As três etapas lado a lado, com a de agora em destaque na cor do partido. */
+.partidos-interna__etapas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos-interna__etapa {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.partidos-interna__etapa b {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.partidos-interna__etapa small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-interna__etapa--agora {
+  background: color-mix(in srgb, var(--cor-do-partido) 10%, var(--cor-superficie));
+  border-color: var(--cor-do-partido);
+  box-shadow: inset 3px 0 0 var(--cor-do-partido);
+}
+
+.partidos-chapas {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos-chapa {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.partidos-chapa--eleita {
+  border-color: var(--cor-do-partido);
+  box-shadow: inset 3px 0 0 var(--cor-do-partido);
+}
+
+.partidos-chapa__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.partidos-chapa__votos {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.partidos-chapa__pessoas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.partidos-chapa__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.partidos-chapa__acoes form {
+  margin: 0;
+}
+
+.partidos-interna__vazio,
+.partidos-interna__votantes {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-interna__votantes {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.partidos-interna__votantes .icone {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-sucesso);
+}
+
+.partidos-interna__fora {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.partidos-interna__fora .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.partidos-interna__caidas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.partidos-interna__caidas small {
+  display: block;
+  color: var(--cor-texto-secundario);
+}
+
+/* Na coluna do lado, a direção vai uma embaixo da outra. */
+.partidos-interna .partidos__direcao {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 600px) {
+  .partidos-interna__etapas,
+  .partidos-chapa__pessoas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ================================================================ a marca (templates/jogo/partido_marca.html) */
+.partidos-marca__estados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-5) var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos-marca__estado {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.partidos-marca__valor {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.partidos-marca__grafico {
+  grid-column: 1 / -1;
+}
+
+/* A variação: a setinha e o número, na cor do lado, como no mercado. */
+.partidos-marca__variacao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cor-texto-suave);
+}
+
+.partidos-marca__variacao--alta,
+.partidos-marca__variacao--baixa {
+  color: var(--cor-da-variacao);
+}
+
+.partidos-marca__variacao--alta { --cor-da-variacao: var(--cor-voto-sim); }
+.partidos-marca__variacao--baixa { --cor-da-variacao: var(--cor-voto-nao); }
+
+.partidos-marca__variacao--alta::before,
+.partidos-marca__variacao--baixa::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-inline: 4px solid transparent;
+}
+
+.partidos-marca__variacao--alta::before { border-bottom: 6px solid currentColor; }
+.partidos-marca__variacao--baixa::before { border-top: 6px solid currentColor; }
+
+/* O que mexeu na marca: cada origem numa linha, com os estados que ela mexeu. */
+.partidos-marca__origens {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partidos-marca__origens li {
+  display: grid;
+  gap: var(--espaco-1);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.partidos-marca__origens li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.partidos-marca__origem {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.partidos-marca__nos-estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-4);
+}
+
+.partidos-marca__no-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+@media (max-width: 600px) {
+  .partidos-marca__estados {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ================================================================ o pedido de filiação e a fundação */
+/* O número do LegApp que o pedido (ou a assinatura) leva, no pop-up. */
+.partidos-dialogo__numero {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-dialogo__numero .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--cor-sucesso);
+}
+
+.partidos-dialogo__numero b {
+  color: var(--cor-texto);
+}
+
+/* Os pedidos que esperam quem decide: a pessoa, o número do LegApp e as ações. */
+.partidos-pedidos > li.partidos-pedido {
+  flex-wrap: wrap;
+}
+
+.partidos-pedido .partidos-pessoa {
+  flex: 1 1 14rem;
+}
+
+.partidos-pedido__numero {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-pedido__numero .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.partidos-pedido__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-left: auto;
+}
+
+.partidos-pedido__acoes form {
+  margin: 0;
+}
+
+/* As cores no formulário de fundar: a amostra de cada cor da paleta e a de "Outra cor", que o JS pinta com o
+   código escrito (js/paginas/jogo-partidos.js). */
+.partidos-cores {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.partidos-cores__amostra {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cor-da-amostra, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-texto) 15%, transparent);
+}
+
+.partidos-cores__amostra[data-paleta="1"] { --cor-da-amostra: var(--cor-da-paleta-1); }
+.partidos-cores__amostra[data-paleta="2"] { --cor-da-amostra: var(--cor-da-paleta-2); }
+.partidos-cores__amostra[data-paleta="3"] { --cor-da-amostra: var(--cor-da-paleta-3); }
+.partidos-cores__amostra[data-paleta="4"] { --cor-da-amostra: var(--cor-da-paleta-4); }
+.partidos-cores__amostra[data-paleta="5"] { --cor-da-amostra: var(--cor-da-paleta-5); }
+.partidos-cores__amostra[data-paleta="6"] { --cor-da-amostra: var(--cor-da-paleta-6); }
+.partidos-cores__amostra[data-paleta="7"] { --cor-da-amostra: var(--cor-da-paleta-7); }
+.partidos-cores__amostra[data-paleta="8"] { --cor-da-amostra: var(--cor-da-paleta-8); }
+.partidos-cores__amostra[data-paleta="9"] { --cor-da-amostra: var(--cor-da-paleta-9); }
+.partidos-cores__amostra[data-paleta="10"] { --cor-da-amostra: var(--cor-da-paleta-10); }
+.partidos-cores__amostra[data-paleta="11"] { --cor-da-amostra: var(--cor-da-paleta-11); }
+.partidos-cores__amostra[data-paleta="12"] { --cor-da-amostra: var(--cor-da-paleta-12); }
+.partidos-cores__amostra[data-paleta="13"] { --cor-da-amostra: var(--cor-da-paleta-13); }
+.partidos-cores__amostra[data-paleta="14"] { --cor-da-amostra: var(--cor-da-paleta-14); }
+.partidos-cores__amostra[data-paleta="15"] { --cor-da-amostra: var(--cor-da-paleta-15); }
+.partidos-cores__amostra[data-paleta="16"] { --cor-da-amostra: var(--cor-da-paleta-16); }
+
+.partidos-cores__amostra--livre {
+  border: 1.5px dashed var(--cor-borda-forte);
+  box-shadow: none;
+}
+
+.partidos-cores__amostra--pronta {
+  border-color: transparent;
+}
+
+/* A logo no formulário de fundar: o quadro com a prévia, sobre a grade que mostra a transparência, como a logo
+   aparece no jogo (inteira, sem recorte), e os botões ao lado (js/paginas/jogo-partidos.js). */
+.partidos-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-5);
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.partidos-logo__previa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, var(--cor-grade) 1px, transparent 1px) 0 0 / 12px 12px,
+    var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.partidos-logo--com-logo .partidos-logo__previa {
+  border-color: var(--cor-marca);
+}
+
+.partidos-logo__previa img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--espaco-2);
+  object-fit: contain;
+}
+
+.partidos-logo__previa img[hidden],
+.partidos-logo__vazio[hidden] {
+  display: none;
+}
+
+.partidos-logo__vazio {
+  display: grid;
+  color: var(--cor-texto-suave);
+}
+
+.partidos-logo__vazio .icone {
+  width: 28px;
+  height: 28px;
+}
+
+.partidos-logo__texto {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.partidos-logo__texto p {
+  margin: 0;
+}
+
+.partidos-logo__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* O "Tirar" só com a logo escolhida: o display do botão venceria o atributo. */
+.partidos-logo__botoes [hidden] {
+  display: none;
+}
+
+/* A logo na página da fundação, para quem funda: a de agora (ou o número na cor) e os botões. */
+.partidos-logo-da-fundacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+@media (max-width: 600px) {
+  .partidos-logo {
+    align-items: flex-start;
+    gap: var(--espaco-4);
+  }
+
+  .partidos-logo__previa {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (max-width: 600px) {
+  .partidos-pedido__acoes {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ================================================================ o registro (templates/jogo/partidos.html) */
+/* 24/10/2026, a pedido do usuário ("que se pareça mais com uma tela de algum sistema"): a filiação de quem joga numa
+   faixa, a tabela dos registrados por ideologia, os em formação à parte e o mapa ideológico ao lado, preso na rolagem.
+   O número e a logo na cor de cada partido vêm do data-partido da linha. */
+
+/* A filiação de quem joga: quem é, os dois prazos e o "Abrir", numa linha; os avisos, embaixo. */
+.partidos-filiacao {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-6);
+  padding: var(--espaco-4) var(--espaco-5);
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.partidos-filiacao--filiado::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--cor-do-partido);
+}
+
+.partidos-filiacao__quem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.partidos-filiacao__sem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--cor-texto-suave);
+  border: 1.5px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+}
+
+.partidos-filiacao__sem .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.partidos-filiacao__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.partidos-filiacao__texto p {
+  margin: 0;
+}
+
+.partidos-filiacao__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.partidos-filiacao__linha {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-filiacao__prazos {
+  display: flex;
+  gap: var(--espaco-6);
+  margin: 0;
+}
+
+.partidos-filiacao__prazos div {
+  display: grid;
+  gap: 4px;
+}
+
+.partidos-filiacao__prazos dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cor-texto);
+}
+
+.partidos-filiacao__abrir {
+  justify-self: end;
+}
+
+.partidos-filiacao__notas {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.partidos-filiacao__nota {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-filiacao__nota .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-marca);
+}
+
+.partidos-filiacao__nota--alerta .icone {
+  color: var(--cor-alerta);
+}
+
+/* A tabela e o mapa lado a lado; abaixo de 1200 px, o mapa desce. */
+.partidos-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  align-items: start;
+  gap: var(--espaco-5);
+  margin-top: var(--espaco-5);
+}
+
+.partidos-painel__principal {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.partidos-painel__lado {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+  min-width: 0;
+}
+
+/* Um painel de registro: o alto com o título e a quantidade, e a tabela embaixo. Serve à lista dos registrados, à dos
+   em formação e à dos filiados de um partido. */
+.partidos-registro {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.partidos-registro__alto,
+.partidos-mapa__alto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  min-height: 52px;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.partidos-registro__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+}
+
+.partidos-registro__total {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-realce);
+  border-radius: var(--raio-pilula);
+}
+
+.partidos-registro__ordem {
+  margin: 0 0 0 auto;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.partidos-registro__aviso {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partidos-registro__aviso .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-info);
+}
+
+.partidos-registro__rolagem {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.partidos-registro__tabela th:first-child,
+.partidos-registro__tabela td:first-child {
+  padding-left: var(--espaco-4);
+}
+
+.partidos-registro__tabela th:last-child,
+.partidos-registro__tabela td:last-child {
+  padding-right: var(--espaco-4);
+}
+
+.partidos-registro__tabela thead th {
+  background: transparent;
+}
+
+.partidos-registro__tabela td {
+  vertical-align: middle;
+}
+
+/* Os números à direita e na largura deles: mais forte que o text-align da .tabela, para a coluna do partido ficar com
+   o espaço. */
+.partidos-registro__tabela .tabela__numero {
+  width: 1%;
+  padding-right: var(--espaco-3);
+  padding-left: var(--espaco-3);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* O grupo de cada ideologia: uma linha fina, como a quebra de um relatório, com o nome e a quantidade. */
+.partidos-registro__ideologia th {
+  padding-top: 9px;
+  padding-bottom: 8px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+}
+
+.partidos-registro__ideologia th > span[data-dica] {
+  cursor: help;
+  border-radius: var(--raio-1);
+}
+
+.partidos-registro__ideologia th > span[data-dica]:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.partidos-registro__ideologia b {
+  margin-left: var(--espaco-2);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.partidos-registro__tabela tbody tr.partidos-registro__ideologia:hover {
+  background: transparent;
+}
+
+/* A linha do partido leva a ele (o clique na linha toda, pelo JS, e o link do nome), com o filete da cor dele. */
+.partidos-registro__linha {
+  cursor: pointer;
+}
+
+.partidos-registro__linha td:first-child {
+  box-shadow: inset 3px 0 0 var(--cor-do-partido);
+}
+
+.partidos-registro__linha--formacao td:first-child {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--cor-do-partido) 45%, transparent);
+}
+
+.partidos-registro__tabela tbody tr.partidos-registro__linha:hover,
+.partidos-registro__tabela tbody tr.partidos-registro__linha--realce {
+  background: color-mix(in srgb, var(--cor-do-partido) 9%, var(--cor-superficie));
+}
+
+.partidos-registro__linha--meu {
+  background: color-mix(in srgb, var(--cor-do-partido) 5%, transparent);
+}
+
+.partidos-registro__partido {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 250px;
+}
+
+.partidos-registro__partido .partidos__numero,
+.partidos-registro__partido .partidos__logo {
+  width: 34px;
+  height: 34px;
+  font-size: var(--texto-sm);
+}
+
+.partidos-registro--formacao .partidos__numero {
+  background: transparent;
+  border-style: dashed;
+}
+
+.partidos-registro__nome {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.partidos-registro__nome > a {
+  font-weight: 500;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.partidos-registro__nome > a b {
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+.partidos-registro__nome > a:focus-visible {
+  border-radius: var(--raio-1);
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.partidos-registro__linha:hover .partidos-registro__nome > a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--cor-texto) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.partidos-registro__nome small {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.partidos-registro__marca {
+  display: grid;
+  grid-template-columns: minmax(56px, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 112px;
+}
+
+.partidos-registro__marca b {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.partidos-registro__vaga {
+  color: var(--cor-texto-suave);
+}
+
+/* A presidência, o prazo e quem funda numa linha só: a coluna do partido é a que quebra. */
+.partidos-registro__curta {
+  white-space: nowrap;
+}
+
+.partidos-registro__vazio {
+  margin: 0;
+  padding: var(--espaco-5) var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+/* ================================================================ o mapa ideológico (jogo/_partidos.html) */
+.partidos-mapa {
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.mapa-ideologico {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4) 0;
+}
+
+.cartao-jogo .mapa-ideologico {
+  padding: 0;
+}
+
+.mapa-ideologico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mapa-ideologico__area {
+  fill: var(--cor-superficie-suave);
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+}
+
+.mapa-ideologico__grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.mapa-ideologico__eixo {
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1.25;
+}
+
+.mapa-ideologico__eixos text {
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--cor-texto-suave);
+}
+
+.mapa-ideologico__ponto {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--duracao-2);
+}
+
+.mapa-ideologico__ponto circle {
+  fill: var(--cor-do-partido);
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duracao-2) var(--curva-saida), stroke var(--duracao-2);
+}
+
+/* O rótulo com um contorno na cor do fundo, para ler por cima da grade e de outro ponto. */
+.mapa-ideologico__ponto text {
+  font-family: var(--fonte-mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  fill: var(--cor-texto);
+  paint-order: stroke;
+  stroke: var(--cor-superficie-suave);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.mapa-ideologico__ponto--meu circle {
+  stroke: var(--cor-texto);
+  stroke-width: 2.5;
+}
+
+.mapa-ideologico__ponto--fundacao circle {
+  fill: color-mix(in srgb, var(--cor-do-partido) 16%, transparent);
+  stroke: var(--cor-do-partido);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2.5;
+}
+
+.mapa-ideologico__ponto--fundacao text {
+  font-weight: 500;
+  fill: var(--cor-texto-secundario);
+}
+
+.mapa-ideologico__ponto--voce {
+  cursor: default;
+}
+
+.mapa-ideologico__ponto--voce circle {
+  fill: none;
+  stroke: var(--cor-ouro);
+  stroke-width: 2;
+  stroke-dasharray: 2.5 2.5;
+}
+
+.mapa-ideologico__ponto--voce text {
+  font-size: 10.5px;
+  fill: var(--cor-ouro);
+}
+
+.mapa-ideologico__ponto:hover circle,
+.mapa-ideologico__ponto:focus-visible circle,
+.mapa-ideologico__ponto--realce circle {
+  transform: scale(1.18);
+}
+
+.mapa-ideologico__ponto:focus-visible circle {
+  stroke: var(--cor-marca);
+  stroke-width: 3;
+}
+
+/* A linha da tabela acesa apaga os outros pontos; na página de um partido, os outros ficam apagados de vez. */
+.mapa-ideologico--com-realce .mapa-ideologico__ponto:not(.mapa-ideologico__ponto--realce),
+.mapa-ideologico--destaque .mapa-ideologico__ponto:not(.mapa-ideologico__ponto--destaque) {
+  opacity: 0.28;
+}
+
+.mapa-ideologico--destaque .mapa-ideologico__ponto--destaque circle {
+  stroke: var(--cor-texto);
+  stroke-width: 2.5;
+}
+
+/* Mais forte que o ul[class] do base.css, que zera o espaço das listas. */
+.partidos-mapa .mapa-ideologico__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--espaco-4);
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-4);
+  list-style: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.mapa-ideologico__legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mapa-ideologico__amostra {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--cor-texto-suave);
+  border-radius: 50%;
+}
+
+.mapa-ideologico__amostra--fundacao {
+  background: transparent;
+  border: 1.5px dashed var(--cor-texto-suave);
+}
+
+.mapa-ideologico__amostra--voce {
+  background: transparent;
+  border: 1.5px dashed var(--cor-ouro);
+}
+
+/* ================================================================ as páginas de um partido */
+/* O alto (jogo/_partidos.html, cabecalho_do_partido): a logo, o nome e, embaixo, a sigla, o número, a ideologia e as
+   etiquetas; depois, as abas do partido, com as da direção depois de um traço. */
+.partidos__logo--alto,
+.partidos__numero--alto {
+  width: 56px;
+  height: 56px;
+}
+
+.partidos__numero--alto {
+  font-size: var(--texto-xl);
+  border-radius: var(--raio-3);
+}
+
+.partido-alto--fundacao .partidos__numero--alto {
+  background: transparent;
+  border-style: dashed;
+}
+
+.partido-alto__dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--espaco-3);
+  margin: 2px 0 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partido-alto__sigla {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.partido-alto__sigla::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--cor-do-partido);
+  border-radius: 2px;
+}
+
+.partido-abas__traco {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  background: var(--cor-borda-forte);
+}
+
+.partido-abas__interna {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.partido-abas__interna .icone {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+
+/* A Visão geral: os números, a direção e os prazos, a posição no mapa e a marca de cada estado. */
+.partido-visao {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.partido-visao__posicao {
+  margin: var(--espaco-3) 0 0;
+  font-size: var(--texto-xs);
+  text-align: center;
+  color: var(--cor-texto-secundario);
+}
+
+.partido-visao__assinaturas .barra {
+  margin-top: var(--espaco-2);
+}
+
+/* A direção como uma ficha de registro: os campos em caixas, separados por linhas finas. */
+.partido-ficha {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.partido-ficha__alto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-5);
+  background: var(--cor-superficie-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.partido-ficha__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+}
+
+.partido-ficha__blue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-blue);
+  text-decoration: none;
+}
+
+.partido-ficha__blue:hover {
+  text-decoration: underline;
+}
+
+.partido-ficha__blue .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.partido-ficha__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--cor-borda);
+}
+
+.partido-ficha__campo {
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-5) var(--espaco-4);
+  background: var(--cor-superficie);
+}
+
+.partido-ficha__campo dt {
+  margin-bottom: var(--espaco-2);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.partido-ficha__campo dd {
+  margin: 0;
+}
+
+.partido-ficha__vaga {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+/* O convite do partido para quem joga, no alto da Visão geral (jogo/_partidos.html, convite_para_mim): o texto à
+   esquerda e os botões à direita; na tela estreita, os botões embaixo. */
+.partido-convite-de-filiacao {
+  display: flex;
+  flex-direction: row; /* o cartao-jogo é uma coluna */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-5);
+  padding: var(--espaco-5);
+}
+
+.partido-convite-de-filiacao__texto {
+  display: grid;
+  flex: 1 1 320px;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.partido-convite-de-filiacao__texto p {
+  margin: 0;
+}
+
+.partido-convite-de-filiacao__de {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.partido-convite-de-filiacao__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* Os convites da direção, na página Filiados: o Convidar no alto da lista. */
+.partidos-convites__acao {
+  margin: 0 0 var(--espaco-3);
+}
+
+/* Os pedidos de filiação que esperam a direção, no alto da Visão geral: leva aos Filiados. */
+.partido-pendencia {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-alerta-suave);
+  border: 1px solid color-mix(in srgb, var(--cor-alerta) 35%, transparent);
+  border-radius: var(--raio-3);
+  transition: border-color var(--duracao-2);
+}
+
+.partido-pendencia:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-alerta);
+}
+
+.partido-pendencia:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.partido-pendencia__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--cor-alerta);
+  background: color-mix(in srgb, var(--cor-alerta) 16%, transparent);
+  border-radius: 50%;
+}
+
+.partido-pendencia__icone .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.partido-pendencia__texto {
+  flex: 1;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.partido-pendencia__seta {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-secundario);
+}
+
+/* A cor da fundação, ao lado do nome dela. */
+.partidos-cor {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--espaco-2);
+  vertical-align: -1px;
+  background: var(--cor-do-partido);
+  border-radius: 3px;
+}
+
+/* Os filiados (templates/jogo/partido_filiados.html): a tabela, a linha de quem olha e a expulsão. */
+.partidos-filiados .partidos-pessoa__texto b {
+  font-weight: 600;
+}
+
+.partidos-filiados .partidos-pessoa__texto small {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-marca);
+}
+
+.partidos-filiados__funcao {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.partidos-filiados__acao {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.partidos-dialogo__pessoa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+/* ================================================================ larguras do registro e das páginas */
+@media (max-width: 1200px) {
+  .partidos-painel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partidos-painel__lado {
+    position: static;
+  }
+
+  .partidos-mapa {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .partidos-filiacao {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .partidos-filiacao__prazos {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .partidos-filiacao {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--espaco-4);
+  }
+
+  .partidos-filiacao--filiado {
+    padding-left: calc(var(--espaco-4) + 4px);
+  }
+
+  .partidos-filiacao__prazos {
+    grid-row: auto;
+    flex-wrap: wrap;
+    gap: var(--espaco-3) var(--espaco-5);
+  }
+
+  .partidos-filiacao__abrir {
+    justify-self: stretch;
+  }
+
+  .partidos-mapa {
+    max-width: none;
+  }
+
+  /* No celular, cada linha vira uma ficha (.tabela--empilhavel): o filete da cor passa para a ficha inteira, e a
+     linha do grupo continua uma faixa só. */
+  .partidos-registro__tabela .partidos-registro__ideologia {
+    display: block;
+    padding: 0;
+  }
+
+  .partidos-registro__ideologia th {
+    display: block;
+    padding: 8px var(--espaco-4);
+  }
+
+  .partidos-registro__linha td:first-child,
+  .partidos-registro__linha--formacao td:first-child {
+    box-shadow: none;
+  }
+
+  .partidos-registro__tabela tbody tr.partidos-registro__linha {
+    box-shadow: inset 3px 0 0 var(--cor-do-partido);
+  }
+
+  .partidos-registro__partido {
+    min-width: 0;
+  }
+
+  .partidos-registro__tabela td.partidos-filiados__acao {
+    display: block;
+    width: auto;
+    text-align: left;
+  }
+
+  .partidos-registro__tabela td.partidos-filiados__acao::before {
+    content: none;
+  }
+
+  .partido-ficha__campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .partido-ficha__campo {
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .partido-alto .tela__identidade {
+    align-items: flex-start;
+  }
+
+  .partidos__logo--alto,
+  .partidos__numero--alto {
+    width: 44px;
+    height: 44px;
+  }
+
+  .partidos__numero--alto {
+    font-size: var(--texto-lg);
+  }
+}

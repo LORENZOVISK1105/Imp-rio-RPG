@@ -1,0 +1,1442 @@
+/* Perfil do personagem (templates/jogo/_perfil_base.html e as abas; templates/prototipo/perfil.html): o cartão do
+   personagem, a grade com a ficha, o radar ideológico, os rankings, os cargos, os votos nominais e, no protótipo, a
+   capa antiga e os posts do Blue. As peças comuns ficam em jogo.css. */
+
+/* ================================================================ capa */
+.perfil-capa {
+  position: relative;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.perfil-capa__faixa {
+  position: relative;
+  height: 132px;
+  background:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, var(--cor-grade) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--cor-do-partido) 38%, var(--cor-superficie)) 0%,
+      color-mix(in srgb, var(--cor-do-partido) 12%, var(--cor-superficie)) 55%,
+      var(--cor-superficie-suave) 100%);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+/* Linha fina na cor do partido, como a tarja de um documento oficial. */
+.perfil-capa__faixa::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--cor-do-partido);
+}
+
+.perfil-capa__protocolo {
+  position: absolute;
+  top: var(--espaco-4);
+  right: var(--espaco-5);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.perfil-capa__corpo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--espaco-4) var(--espaco-6);
+  padding: 0 var(--espaco-6) var(--espaco-6);
+}
+
+.perfil-capa__avatar {
+  position: relative;
+  z-index: 1;
+  margin-top: -64px;
+}
+
+.perfil-capa__avatar .avatar--enorme {
+  --tamanho: 136px;
+
+  background: var(--cor-realce);
+}
+
+.perfil-capa__identidade {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding-top: var(--espaco-4);
+}
+
+.perfil-capa__nome {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--tracado-titulo);
+}
+
+.perfil-capa__verificado {
+  display: inline-grid;
+  place-items: center;
+  color: var(--cor-blue);
+  border-radius: 50%;
+}
+
+.perfil-capa__verificado .icone {
+  width: 24px;
+  height: 24px;
+}
+
+.perfil-capa__verificado:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.perfil-capa__arroba {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.perfil-capa__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: var(--espaco-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+}
+
+.perfil-capa__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.perfil-capa__meta .icone {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+}
+
+/* O partido leva à tela dele: o selo e o nome. */
+.perfil-capa__partido {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.perfil-capa__partido:hover > span:last-child {
+  color: var(--cor-texto);
+  text-decoration: underline;
+}
+
+.perfil-capa__bio {
+  max-width: 62ch;
+  margin: var(--espaco-1) 0 0;
+  color: var(--cor-texto-secundario);
+}
+
+/* O @ do Blue, logo embaixo do nome, e o botão de seguir (css/paginas/jogo-blue.css). */
+.perfil-capa__arroba {
+  margin: -4px 0 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.perfil-capa__seguir {
+  justify-self: start;
+  margin-top: var(--espaco-1);
+}
+
+/* Os jogadores que seguem, com os retratos pequenos encavalados, como nas redes. */
+.perfil-capa__seguido {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.perfil-capa__seguido a {
+  font-weight: 600;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.perfil-capa__seguido a:hover {
+  color: var(--cor-blue);
+  text-decoration: underline;
+}
+
+.perfil-capa__seguido a:focus-visible {
+  outline: none;
+  border-radius: var(--raio-1);
+  box-shadow: var(--anel-foco);
+}
+
+.perfil-capa__seguido-retratos {
+  display: inline-flex;
+  flex: none;
+}
+
+.perfil-capa__seguido-retratos .retrato {
+  --lado-do-retrato: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cor-superficie);
+}
+
+.perfil-capa__seguido-retratos .retrato + .retrato {
+  margin-left: -4px;
+}
+
+/* Os seguidores e quem segue levam às listas, na aba do Blue. */
+.perfil-capa__numero {
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.perfil-capa__numero:hover {
+  color: var(--cor-blue);
+}
+
+.perfil-capa__numero:focus-visible {
+  outline: none;
+  border-radius: var(--raio-1);
+  box-shadow: var(--anel-foco);
+}
+
+.perfil-capa__numeros {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0;
+  margin: var(--espaco-5) 0 0;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.perfil-capa__numeros div {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-left: 1px solid var(--cor-borda);
+}
+
+.perfil-capa__numeros div:first-child {
+  border-left: 0;
+}
+
+.perfil-capa__numeros dd {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+/* ================================================================ abas */
+.perfil__abas {
+  margin-top: var(--espaco-1);
+}
+
+.perfil__contagem {
+  margin-left: 4px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.perfil__painel {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.perfil__icone {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.perfil__icone .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.perfil-familia__lateral {
+  display: grid;
+  justify-items: end;
+}
+
+.perfil__desde {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--texto-2xs);
+}
+
+.perfil__nota {
+  margin-top: var(--espaco-4);
+}
+
+.perfil__rodape-cartao {
+  margin: var(--espaco-3) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ o perfil do personagem (jogo/_perfil_base.html) */
+/* Uma tela do jogo com o Blue dentro (pedido do usuário em 15/10/2026: o perfil junta a rede e a vida, e não precisa
+   ser igual ao do X): o cartão do personagem no alto, com a capa, o retrato do jogo, os números do Blue e o "Seguido
+   por"; as abas embaixo dele; e a página, com a ficha ao lado. As peças de cima (perfil-capa, perfil__abas) ficam
+   para o protótipo. */
+.corpo-jogo[data-perfil] .tela {
+  max-width: 1140px;
+}
+
+.perfil-alto {
+  container: perfil-alto / inline-size;
+  position: relative;
+  overflow: hidden;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+/* A capa: a escolhida no Blue, em 3 por 1 (no computador largo, até 240 px de altura, cortada no meio), ou o degradê
+   na cor do partido. A altura sai da largura do cartão (cqi): a proporção com o teto encolheria a largura. */
+.perfil-alto__fundo {
+  position: relative;
+  height: min(240px, calc(100cqi / 3));
+  overflow: hidden;
+  background:
+    radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--cor-do-partido) 60%, transparent) 0%, transparent 62%),
+    linear-gradient(135deg, color-mix(in srgb, var(--cor-do-partido) 46%, var(--cor-superficie)) 0%,
+      color-mix(in srgb, var(--cor-do-partido) 14%, var(--cor-superficie-suave)) 100%);
+}
+
+.perfil-alto__fundo[data-partido="0"] {
+  background: linear-gradient(135deg, var(--cor-realce) 0%, var(--cor-superficie-suave) 100%);
+}
+
+.perfil-alto__imagem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfil-alto__analise {
+  position: absolute;
+  right: var(--espaco-3);
+  bottom: var(--espaco-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 650;
+  color: #ffffff;
+  background: rgb(0 0 0 / 0.6);
+  border-radius: var(--raio-pilula);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.perfil-alto__analise .icone {
+  width: 14px;
+  height: 14px;
+}
+
+/* O corpo: o retrato à esquerda, subindo na capa, e o resto ao lado dele. */
+.perfil-alto__corpo {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--espaco-5);
+  padding: 0 var(--espaco-6) var(--espaco-5);
+}
+
+.perfil-alto__corpo > :not(.perfil-alto__retrato) {
+  grid-column: 2;
+}
+
+.perfil-alto__retrato {
+  position: relative;
+  z-index: 1;
+  grid-row: 1 / span 5;
+  align-self: start;
+  margin-top: -64px;
+}
+
+.perfil-alto__retrato .retrato {
+  --lado-do-retrato: 144px;
+  border-radius: 28px;
+  box-shadow: 0 0 0 5px var(--cor-superficie), var(--sombra-2);
+}
+
+.perfil-alto__cabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding-top: var(--espaco-4);
+}
+
+.perfil-alto__identidade {
+  min-width: 0;
+}
+
+.perfil-alto__nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.perfil-alto__nome .blue-selo__icone {
+  width: 22px;
+  height: 22px;
+}
+
+.perfil-alto__arroba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 4px 0 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.perfil-alto__segue-voce {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.perfil-alto__segue-voce--alerta {
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-color: transparent;
+}
+
+.perfil-alto__segue-voce .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.perfil-alto__acoes {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.perfil-alto__acoes form {
+  display: inline-flex;
+  margin: 0;
+}
+
+/* O seguir é o do Blue, no tamanho e na letra dos botões do jogo. */
+.perfil-alto__acoes .blue-seguir__botao {
+  min-height: 34px;
+  padding: 0 16px;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.perfil-alto__linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.perfil-alto__linha li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.perfil-alto__linha .icone {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--cor-texto-suave);
+}
+
+.perfil-alto__partido {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.perfil-alto__partido:hover span:last-child {
+  text-decoration: underline;
+}
+
+.perfil-alto__avisos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-alto__avisos .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.perfil-alto__bio {
+  max-width: 68ch;
+  margin: var(--espaco-3) 0 0;
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* O pé do cartão, de ponta a ponta: os números do Blue e o "Seguido por". */
+.perfil-alto__corpo > .perfil-alto__base {
+  grid-column: 1 / -1;
+}
+
+.perfil-alto__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-5);
+  margin-top: var(--espaco-5);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.perfil-alto__numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-6);
+  margin: 0;
+}
+
+/* O número em cima e o rótulo embaixo, sem mudar a ordem de quem lê a tela (dt e dd). */
+.perfil-alto__numeros > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.perfil-alto__numeros dt {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.perfil-alto__numeros dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+
+.perfil-alto__numeros a {
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.perfil-alto__numeros b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: color var(--duracao-2) var(--curva-padrao);
+}
+
+.perfil-alto__numeros a:hover b {
+  color: var(--cor-marca);
+}
+
+.perfil-alto .blue-variacao {
+  margin-left: 0;
+  font-size: var(--texto-xs);
+  font-weight: 650;
+}
+
+.perfil-alto__seguido-por {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+}
+
+.perfil-alto__seguido-por b {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.perfil-alto__seguido-por:hover span:last-child {
+  text-decoration: underline;
+}
+
+.perfil-alto__seguido-retratos {
+  display: inline-flex;
+  flex: none;
+}
+
+.perfil-alto__seguido-retratos .retrato {
+  --lado-do-retrato: 28px;
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--cor-superficie);
+}
+
+.perfil-alto__seguido-retratos .retrato + .retrato {
+  margin-left: -8px;
+}
+
+.perfil-alto__recusada {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--espaco-3) 0 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-erro);
+}
+
+.perfil-alto__recusada .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* No cartão estreito (o celular): o retrato menor, sobre a capa, os botões no canto e o resto embaixo dele. */
+@container perfil-alto (max-width: 640px) {
+  .perfil-alto__corpo {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--espaco-4) var(--espaco-4);
+  }
+
+  .perfil-alto__corpo > :not(.perfil-alto__retrato) {
+    grid-column: 1;
+  }
+
+  /* A caixa do retrato fica do tamanho dele: esticada na linha, ela cobria os botões do canto, e o toque no "Editar
+     perfil" caía no retrato. */
+  .perfil-alto__retrato {
+    grid-row: auto;
+    justify-self: start;
+    margin-top: -44px;
+  }
+
+  .perfil-alto__retrato .retrato {
+    --lado-do-retrato: 88px;
+    border-radius: 22px;
+    box-shadow: 0 0 0 4px var(--cor-superficie), var(--sombra-1);
+  }
+
+  .perfil-alto__cabeca {
+    padding-top: var(--espaco-2);
+  }
+
+  .perfil-alto__acoes {
+    position: absolute;
+    top: var(--espaco-3);
+    right: var(--espaco-4);
+    z-index: 2;
+  }
+
+  .perfil-alto__base {
+    margin-top: var(--espaco-4);
+  }
+
+  .perfil-alto__numeros {
+    gap: var(--espaco-3) var(--espaco-5);
+  }
+}
+
+/* A grade: a página e, ao lado, a ficha, que no celular só aparece no Sobre, em cima. */
+.perfil-grade {
+  container: perfil / inline-size;
+  min-width: 0;
+}
+
+.perfil-grade__dentro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+.perfil-grade__principal {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+/* As pílulas do Blue numa fileira só, que rola de lado no celular. */
+.perfil-grade__principal > .paginas--filtro {
+  flex-wrap: nowrap;
+  margin-top: 0;
+}
+
+.perfil-grade__lado {
+  display: none;
+  min-width: 0;
+}
+
+.perfil-grade--sobre .perfil-grade__lado {
+  display: block;
+  order: -1;
+}
+
+@container perfil (min-width: 860px) {
+  .perfil-grade__dentro {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .perfil-grade__lado {
+    position: sticky;
+    top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+    display: block;
+  }
+
+  .perfil-grade--sobre .perfil-grade__lado {
+    order: 0;
+  }
+}
+
+/* A ficha: o rótulo com o ícone à esquerda e o valor à direita, em linhas finas. */
+.perfil-ficha__lista {
+  display: grid;
+  margin: 0;
+}
+
+.perfil-ficha__lista > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--espaco-3);
+  padding: 10px 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.perfil-ficha__lista > div:first-child {
+  border-top: 0;
+}
+
+.perfil-ficha__lista dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+  color: var(--cor-texto-suave);
+}
+
+.perfil-ficha__lista dt .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.perfil-ficha__lista dd {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.perfil-ficha__lista dd small {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.perfil-ficha__lista a {
+  color: var(--cor-marca);
+  text-decoration: none;
+}
+
+.perfil-ficha__lista a:hover {
+  text-decoration: underline;
+}
+
+/* No "Editar perfil" do perfil do jogo, o retrato tem os cantos do retrato do jogo, como no cartão. */
+.corpo-jogo[data-perfil] .blue-editar .retrato,
+.corpo-jogo[data-perfil] .blue-editar__foto {
+  border-radius: 24px;
+}
+
+/* O Blue dentro do perfil: os cartões dos posts na grade, sem o fundo da rede. */
+.blue--no-perfil {
+  background: none;
+}
+
+.perfil-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-erro);
+  background: var(--cor-erro-suave);
+  border-radius: var(--raio-3);
+}
+
+.perfil-aviso .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.perfil-stf {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ================================================================ radar ideológico */
+.radar {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-6);
+}
+
+.radar__grafico {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.radar__quadro {
+  fill: var(--cor-superficie-suave);
+  stroke: var(--cor-borda);
+}
+
+.radar__grade {
+  stroke: var(--cor-borda);
+  stroke-dasharray: 2 4;
+}
+
+.radar__eixo {
+  stroke: var(--cor-borda-forte);
+}
+
+.radar__rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--cor-texto-suave);
+}
+
+.radar__referencia {
+  fill: var(--cor-superficie);
+  stroke: var(--cor-texto-suave);
+  stroke-width: 1;
+  cursor: help;
+  transition: r var(--duracao-2) var(--curva-saida);
+}
+
+.radar__referencia:hover {
+  r: 5;
+}
+
+.radar__caminho {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 3 4;
+  opacity: 0.7;
+}
+
+.radar__declarada {
+  fill: none;
+  stroke: var(--cor-texto);
+  stroke-width: 2;
+  stroke-dasharray: 3 2.5;
+  cursor: help;
+}
+
+.radar__percebida {
+  fill: var(--cor-marca);
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+  cursor: help;
+}
+
+.radar__percebida-halo {
+  fill: var(--cor-marca);
+  opacity: 0.16;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-pulso 2.8s var(--curva-saida) infinite;
+}
+
+@keyframes radar-pulso {
+  0% { transform: scale(0.6); opacity: 0.3; }
+  70%, 100% { transform: scale(1.5); opacity: 0; }
+}
+
+.radar__lado {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.radar__legenda {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.radar__legenda li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.radar__legenda b {
+  display: block;
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.radar__legenda small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.radar__marca {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.radar__marca--declarada {
+  border: 2px dashed var(--cor-texto);
+}
+
+.radar__marca--percebida {
+  background: var(--cor-marca);
+}
+
+.radar__marca--caminho {
+  width: 22px;
+  height: 0;
+  border-top: 2px dashed var(--cor-marca);
+  border-radius: 0;
+}
+
+.radar__marca--referencia {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--cor-texto-suave);
+}
+
+.radar__coerencia {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.radar__coerencia-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.radar__coerencia-topo b {
+  font-size: var(--texto-lg);
+}
+
+.radar__coerencia p {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ rankings */
+.ranking-perfil {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-5);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.ranking-perfil p {
+  margin: 0;
+}
+
+.ranking-perfil__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 24px;
+}
+
+.ranking-perfil__marca .logotipo-forbes {
+  height: 20px;
+  color: var(--cor-texto);
+}
+
+.ranking-perfil__time {
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--cor-texto);
+  padding: 0 6px;
+  border: 2px solid var(--cor-erro);
+  line-height: 1.2;
+}
+
+.ranking-perfil__posicao {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 0.9;
+}
+
+.ranking-perfil__numero {
+  font-family: var(--fonte-serifada);
+  font-size: clamp(3.5rem, 2.6rem + 2.4vw, 4.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ranking-perfil__ordinal {
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.ranking-perfil__variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-end;
+  margin: 0 0 8px var(--espaco-3);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-sucesso);
+}
+
+.ranking-perfil__variacao .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.ranking-perfil__detalhe {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.ranking-perfil .cartao-jogo__acao {
+  justify-self: start;
+}
+
+.ranking-perfil__componentes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.ranking-perfil__componentes li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.ranking-perfil__componentes li > .mono {
+  text-align: right;
+}
+
+/* ================================================================ cargos */
+.perfil-cargos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-cargos__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3) 0;
+}
+
+/* Linha do tempo: o traço liga as marcas de cima para baixo. */
+.perfil-cargos__item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: var(--cor-borda);
+}
+
+.perfil-cargos__item:first-child::before { top: 50%; }
+.perfil-cargos__item:last-child::before { bottom: 50%; }
+
+.perfil-cargos__marca {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  background: var(--cor-superficie);
+  border: 2px solid var(--cor-borda-forte);
+  border-radius: 50%;
+}
+
+.perfil-cargos__item--atual .perfil-cargos__marca {
+  background: var(--cor-marca);
+  border-color: var(--cor-marca);
+  box-shadow: 0 0 0 4px var(--cor-marca-suave);
+}
+
+.perfil-cargos__item b {
+  display: block;
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.perfil-cargos__item small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ votos */
+.perfil-votos {
+  border-radius: var(--raio-3);
+}
+
+.perfil-votos__sigla {
+  display: block;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-marca);
+}
+
+.perfil-votos__ementa {
+  display: block;
+  margin-top: 2px;
+}
+
+.perfil-votos__orientacao {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.perfil-voto {
+  min-width: 64px;
+  justify-content: center;
+}
+
+.perfil-voto::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.perfil-voto--sim {
+  --etiqueta-cor: var(--cor-voto-sim);
+  --etiqueta-fundo: color-mix(in srgb, var(--cor-voto-sim) 12%, var(--cor-superficie));
+}
+
+.perfil-voto--nao {
+  --etiqueta-cor: var(--cor-voto-nao);
+  --etiqueta-fundo: color-mix(in srgb, var(--cor-voto-nao) 12%, var(--cor-superficie));
+}
+
+.perfil-voto--abstencao {
+  --etiqueta-cor: var(--cor-alerta);
+  --etiqueta-fundo: color-mix(in srgb, var(--cor-voto-abstencao) 16%, var(--cor-superficie));
+}
+
+/* ================================================================ blue */
+.perfil-blue__marca {
+  color: var(--cor-texto);
+  font-size: var(--texto-md);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.perfil-blue__lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil-blue {
+  align-self: start;
+}
+
+.post-perfil:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.post-perfil {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espaco-3);
+  padding: var(--espaco-4) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.post-perfil__corpo {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.post-perfil__corpo p {
+  margin: 0;
+}
+
+.post-perfil__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-sm);
+}
+
+.post-perfil__topo .mono {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.post-perfil__selo {
+  display: inline-grid;
+  color: var(--cor-blue);
+}
+
+.post-perfil__selo .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.post-perfil__texto {
+  font-size: var(--texto-sm);
+  line-height: var(--entrelinha-texto);
+}
+
+.post-perfil__acoes {
+  display: flex;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-perfil__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.post-perfil__acao .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.post-perfil__acao--comentar .icone { color: var(--cor-blue); }
+.post-perfil__acao--repostar .icone { color: var(--cor-blue-repostagem); }
+.post-perfil__acao--curtir .icone { color: var(--cor-blue-curtida); }
+
+.perfil-seguindo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ================================================================ larguras */
+@media (max-width: 1100px) {
+  .perfil-capa__corpo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .perfil-capa__numeros {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 0;
+  }
+
+  .radar {
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: var(--espaco-5);
+  }
+}
+
+@media (max-width: 900px) {
+  .radar {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .radar__grafico {
+    max-width: 320px;
+  }
+
+  .radar__lado {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .perfil-capa__faixa {
+    height: 96px;
+  }
+
+  .perfil-capa__protocolo {
+    right: auto;
+    left: var(--espaco-4);
+    top: var(--espaco-3);
+  }
+
+  .perfil-capa__corpo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-3);
+    padding: 0 var(--espaco-4) var(--espaco-4);
+  }
+
+  .perfil-capa__avatar {
+    margin-top: -52px;
+  }
+
+  .perfil-capa__avatar .avatar--enorme {
+    --tamanho: 104px;
+  }
+
+  .perfil-capa__identidade {
+    padding-top: 0;
+  }
+
+  .perfil-capa__numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .perfil-capa__numeros div {
+    padding: var(--espaco-2) var(--espaco-3);
+  }
+
+  /* Os seguidores ("766,8 mil", com a variação) ganham duas colunas. */
+  .perfil-capa__numeros div:nth-child(4) {
+    grid-column: span 2;
+    border-left: 0;
+  }
+
+  .perfil-capa__numeros div:nth-child(n + 4) {
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .perfil__rankings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-perfil__acoes {
+    gap: var(--espaco-5);
+  }
+}
+
+/* O "Editar na sua conta" do próprio perfil, embaixo da biografia. */
+.perfil-capa__conta {
+  justify-self: start;
+  margin-top: var(--espaco-2);
+}
+
+/* A lista vazia de uma aba do perfil (os votos), numa linha. */
+.perfil__vazio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}

@@ -1,0 +1,515 @@
+/* Os contratos (templates/jogo/justica_contratos.html, contrato.html e contrato_novo.html; docs/09, "Contratos e ações
+   das partes"): a pasta de contratos, cada um como uma folha pequena com o tipo, o número, o título em serifa, as
+   partes e a situação; e a página do contrato, em papel claro nos dois temas, como o Contrato Social (jogo-empresa.css):
+   as partes, as cláusulas, as que valem no jogo, as assinaturas escritas à mão e o carimbo torto. */
+
+/* ================================================================ a pasta de contratos */
+/* O filtro dos meus contratos pela situação (chamado 0457): os botões do componente de abas, em cima da pasta. */
+.contratos-filtro {
+  margin-bottom: var(--espaco-4);
+}
+
+.contratos-pasta > li[hidden] {
+  display: none;
+}
+
+.contratos-pasta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contrato-folha {
+  --cor-texto: var(--cor-grafite);
+  --cor-texto-secundario: color-mix(in srgb, var(--cor-grafite) 74%, var(--cor-papel));
+  --cor-borda: color-mix(in srgb, var(--cor-grafite) 14%, var(--cor-papel));
+  --cor-superficie: var(--cor-papel);
+  --cor-superficie-suave: color-mix(in srgb, var(--cor-grafite) 7%, var(--cor-papel));
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--espaco-2);
+  min-width: 0;
+  height: 100%;
+  padding: var(--espaco-4);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+  box-shadow: 4px 4px 0 -1px var(--cor-papel), 4px 4px 0 0 var(--cor-borda);
+  transition: transform 160ms var(--curva-saida, ease-out), box-shadow 160ms var(--curva-saida, ease-out);
+}
+
+.contrato-folha:hover,
+.contrato-folha:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 6px 6px 0 -1px var(--cor-papel), 6px 6px 0 0 var(--cor-borda), var(--sombra-2);
+}
+
+.contrato-folha__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.contrato-folha__topo .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.contrato-folha__numero {
+  margin-left: auto;
+  font-family: var(--fonte-mono);
+  white-space: nowrap;
+}
+
+.contrato-folha__titulo {
+  margin: 0;
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.contrato-folha__partes {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.contrato-folha__pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  border-top: 1px dashed var(--cor-borda);
+}
+
+.contrato-folha__sigilo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.contrato-folha__sigilo .icone {
+  width: 14px;
+  height: 14px;
+}
+
+/* O que espera a assinatura de quem olha: a linha com o prazo e o botão de ler. */
+.contratos-pendentes {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contratos-pendente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  justify-content: space-between;
+}
+
+.contratos-pendente__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contratos-pendente__texto small {
+  color: var(--cor-texto-suave);
+}
+
+.contratos-vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ o contrato em papel */
+.contrato-papel {
+  --cor-texto: var(--cor-grafite);
+  --cor-texto-secundario: color-mix(in srgb, var(--cor-grafite) 78%, var(--cor-papel));
+  --cor-texto-suave: color-mix(in srgb, var(--cor-grafite) 62%, var(--cor-papel));
+  --cor-borda: color-mix(in srgb, var(--cor-grafite) 16%, var(--cor-papel));
+  --cor-superficie: var(--cor-papel);
+  --cor-superficie-suave: color-mix(in srgb, var(--cor-grafite) 7%, var(--cor-papel));
+
+  grid-area: papel;
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-self: start;
+  gap: var(--espaco-5);
+  min-width: 0;
+  padding: var(--espaco-6);
+  overflow: hidden;
+  color: var(--cor-texto);
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--cor-grafite) 6%, transparent),
+    6px 6px 0 -1px var(--cor-papel),
+    6px 6px 0 0 var(--cor-borda),
+    var(--sombra-2);
+}
+
+.contrato-papel a {
+  color: inherit;
+}
+
+/* O rascunho: a marca d'água atravessada, para ninguém confundir com o assinado. */
+.contrato-papel--rascunho::before {
+  content: "RASCUNHO";
+  position: absolute;
+  inset: 40% -10% auto;
+  font-family: var(--fonte-serifada);
+  font-size: clamp(3rem, 2rem + 6cqi, 6rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: color-mix(in srgb, var(--cor-grafite) 5%, transparent);
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+
+.contrato-papel__cabeca {
+  display: grid;
+  gap: var(--espaco-1);
+  padding-bottom: var(--espaco-3);
+  text-align: center;
+  border-bottom: 3px double var(--cor-texto);
+}
+
+.contrato-papel__tipo,
+.contrato-papel__registro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-1);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.contrato-papel__tipo .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.contrato-papel__titulo {
+  margin: 0;
+  font-family: var(--fonte-serifada);
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* A faixa do sigilo, no canto de cima, como o carimbo de "confidencial" de um documento. */
+.contrato-papel__sigilo {
+  position: absolute;
+  top: 18px;
+  right: -46px;
+  width: 180px;
+  padding: 4px 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--cor-papel);
+  background: var(--cor-erro);
+  transform: rotate(35deg);
+}
+
+.contrato-papel__secao {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.contrato-papel__secao-titulo {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.contrato-papel__partes {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fonte-serifada);
+  line-height: 1.5;
+}
+
+.contrato-papel__partes b {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+}
+
+.contrato-papel__texto {
+  display: grid;
+  gap: var(--espaco-3);
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-md);
+  line-height: 1.65;
+}
+
+.contrato-papel__texto p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* As cláusulas que valem no jogo: a multa e a vigência, numa caixa à parte. */
+.contrato-papel__valem {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: color-mix(in srgb, var(--cor-grafite) 4%, var(--cor-papel));
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+}
+
+.contrato-papel__valem div {
+  display: grid;
+  gap: 2px;
+}
+
+.contrato-papel__valem dt {
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.contrato-papel__valem dd {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-md);
+  white-space: nowrap;
+}
+
+.contrato-papel__assinaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: var(--espaco-5) var(--espaco-4);
+  padding-top: var(--espaco-3);
+}
+
+/* A assinatura: o nome escrito à mão sobre a linha; embaixo, a parte, o papel e a hora. */
+.contrato-assinatura {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.contrato-assinatura__traco {
+  display: block;
+  min-height: 2.4em;
+  overflow: hidden;
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-xl);
+  font-style: italic;
+  line-height: 2.4em;
+  color: color-mix(in srgb, var(--cor-info) 80%, var(--cor-grafite));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--cor-texto);
+}
+
+.contrato-assinatura small {
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.contrato-assinatura__quando {
+  font-family: var(--fonte-mono);
+}
+
+.contrato-assinatura--esperando .contrato-assinatura__traco {
+  border-bottom-style: dashed;
+}
+
+.contrato-assinatura--recusou .contrato-assinatura__traco {
+  color: var(--cor-erro);
+  text-decoration: line-through;
+}
+
+/* O carimbo do registro, torto: verde em vigor, vermelho sem efeito, grafite encerrado. */
+.contrato-papel__carimbo {
+  display: grid;
+  justify-items: center;
+  justify-self: end;
+  gap: 2px;
+  margin: 0;
+  margin-top: calc(var(--espaco-4) * -1);
+  padding: 6px 14px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-sucesso);
+  border: 3px double currentColor;
+  border-radius: var(--raio-2);
+  opacity: 0.88;
+  transform: rotate(-8deg);
+  animation: contrato-carimbar 520ms var(--curva-mola) 360ms both;
+  pointer-events: none;
+}
+
+.contrato-papel__carimbo b {
+  font-size: var(--texto-md);
+  letter-spacing: 0.18em;
+}
+
+.contrato-papel__carimbo--erro {
+  color: var(--cor-erro);
+}
+
+.contrato-papel__carimbo--encerrado {
+  color: var(--cor-texto-secundario);
+}
+
+.contrato-papel__carimbo--alerta {
+  color: color-mix(in srgb, var(--cor-alerta) 70%, var(--cor-grafite));
+}
+
+@keyframes contrato-carimbar {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2.2);
+  }
+
+  60% {
+    opacity: 0.95;
+    transform: rotate(-8deg) scale(0.94);
+  }
+}
+
+@media (max-width: 560px) {
+  .contrato-papel {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+}
+
+/* ================================================================ ao lado do papel */
+/* O papel à esquerda; à direita, o que quem olha faz agora e, embaixo, a ficha. No celular, uma coluna, com a ação do
+   momento no alto, antes do papel. */
+.contrato-grade {
+  display: grid;
+  grid-template-areas: "papel agora" "papel ficha";
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+.contrato-grade--sem-agora {
+  grid-template-areas: "papel ficha";
+  grid-template-rows: auto;
+}
+
+.contrato-grade__agora {
+  grid-area: agora;
+}
+
+.contrato-grade__ficha {
+  grid-area: ficha;
+}
+
+@media (max-width: 900px) {
+  .contrato-grade,
+  .contrato-grade--sem-agora {
+    grid-template-areas: "agora" "papel" "ficha";
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.contrato-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.contrato-prazo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.contrato-prazo .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.contrato-nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+/* O formulário do contrato: os tipos em cartões e as cláusulas que valem lado a lado. */
+/* O papel de quem escreve aparece pelo tipo escolhido: os dois do tipo que os tem, ou o livre. */
+.contrato-formulario__papel {
+  display: none;
+}
+
+.contrato-formulario:has(input[name="tipo"][value="servico"]:checked) [data-papel-do-tipo="servico"],
+.contrato-formulario:has(input[name="tipo"][value="compra_e_venda"]:checked) [data-papel-do-tipo="compra_e_venda"],
+.contrato-formulario:has(input[name="tipo"][value="apoio"]:checked) [data-papel-do-tipo="apoio"],
+.contrato-formulario:has(input[name="tipo"][value="parceria"]:checked) [data-papel-livre],
+.contrato-formulario:has(input[name="tipo"][value="sigilo"]:checked) [data-papel-livre],
+.contrato-formulario:has(input[name="tipo"][value="outro"]:checked) [data-papel-livre] {
+  display: block;
+}
+
+.contrato-formulario__valem {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--espaco-4);
+}

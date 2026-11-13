@@ -1,0 +1,594 @@
+/* O Resumo (templates/jogo/resumo.html; docs/17, "O Resumo"): a entrada do jogo.
+
+   No alto, a faixa do dia: a fase de agora e os próximos marcos, lado a lado. Embaixo, duas colunas: a principal (a
+   manchete, o país, o Diário Oficial e a Bolsa) e a do lado (o que espera quem joga, os dois rankings, o Blue e as
+   mais lidas). Da tela média para baixo, uma coluna só, com o que espera quem joga logo depois da manchete. As listas
+   dos rankings, a linha do indicador e a variação da Bolsa vêm das telas de origem (jogo-rankings.css,
+   jogo-indicadores.css e jogo-bolsa.css); aqui, só o que é do Resumo. */
+
+/* ================================================================ o dia */
+.resumo-dia {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-6);
+  padding: var(--espaco-5);
+}
+
+.resumo-dia__agora {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.resumo-dia__fase {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--tracado-titulo);
+}
+
+.resumo-dia__texto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.resumo-dia__marcos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo-dia__marco {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-3);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.resumo-dia__faltam {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 48px;
+  height: 48px;
+  line-height: 1;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: 12px;
+}
+
+.resumo-dia__faltam b {
+  font-size: var(--texto-lg);
+  font-weight: 700;
+}
+
+.resumo-dia__faltam small {
+  font-size: 10px;
+  color: var(--cor-texto-secundario);
+}
+
+/* A eleição e a posse ganham as cores da fase, como no calendário da Temporada. */
+.resumo-dia__marco--turno .resumo-dia__faltam {
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+}
+
+.resumo-dia__marco--mandato .resumo-dia__faltam {
+  color: var(--cor-info);
+  background: var(--cor-info-suave);
+}
+
+.resumo-dia__marco-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resumo-dia__marco-texto b {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 650;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.resumo-dia__marco-texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ as colunas */
+.resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+.resumo__coluna {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.resumo__vazio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.resumo__vazio--certo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.resumo__vazio--certo .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-sucesso);
+}
+
+/* ================================================================ a manchete */
+.resumo-manchete {
+  display: grid;
+  overflow: hidden;
+}
+
+.resumo-manchete--com-foto {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+}
+
+.resumo-manchete__foto {
+  display: block;
+  min-height: 100%;
+  background: var(--cor-realce);
+}
+
+.resumo-manchete__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  object-fit: cover;
+}
+
+.resumo-manchete__corpo {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-5);
+}
+
+.resumo-manchete__onde {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--espaco-3);
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.resumo-manchete__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--cor-sobre-selo);
+  background: var(--selo-imprensa);
+  border-radius: var(--raio-pilula);
+}
+
+.resumo-manchete__selo .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.resumo-manchete__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracado-titulo);
+  text-wrap: balance;
+}
+
+.resumo-manchete__titulo a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumo-manchete__titulo a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.resumo-manchete__linha-fina {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.resumo-manchete__pe {
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ o país */
+.resumo-indicadores {
+  margin: 0;
+}
+
+/* ================================================================ o Diário Oficial */
+.resumo-diario__secoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+  padding: 0;
+  list-style: none;
+}
+
+.resumo-diario__secoes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.resumo-diario__secoes b {
+  min-width: 20px;
+  padding: 1px 6px;
+  text-align: center;
+  background: var(--cor-realce);
+  border-radius: var(--raio-pilula);
+}
+
+.resumo-diario__atos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo-diario__atos li + li {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.resumo-diario__atos a {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumo-diario__atos a:hover b {
+  color: var(--cor-marca);
+}
+
+.resumo-diario__atos b {
+  font-size: var(--texto-sm);
+  font-weight: 650;
+  transition: color var(--duracao-2);
+}
+
+.resumo-diario__atos small {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ================================================================ a Bolsa */
+.resumo-bolsa__indice {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-4);
+}
+
+.resumo-bolsa__indice b {
+  font-size: var(--texto-xl);
+  font-weight: 700;
+}
+
+.resumo-bolsa__indice span:not([class]) {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.resumo-bolsa__lados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-5);
+}
+
+.resumo-bolsa__papeis {
+  display: grid;
+  gap: 2px;
+  margin: var(--espaco-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo-bolsa__papeis li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: 40px;
+}
+
+.resumo-bolsa__papeis a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumo-bolsa__papeis a:hover b {
+  color: var(--cor-marca);
+}
+
+/* ================================================================ o que espera quem joga */
+.resumo-pauta--com-itens {
+  border-color: color-mix(in srgb, var(--cor-marca) 40%, var(--cor-borda));
+}
+
+.resumo-pauta__quantos {
+  min-width: 26px;
+  padding: 2px 8px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-align: center;
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+  border-radius: var(--raio-pilula);
+}
+
+.resumo-pauta__itens {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  list-style: none;
+}
+
+.resumo-pauta__itens li {
+  display: flex;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.resumo-pauta__itens .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--cor-marca);
+}
+
+.resumo-pauta__itens span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resumo-pauta__itens b {
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.resumo-pauta__itens small {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ================================================================ os rankings
+   As caras da Forbes e da Time, menores na coluna do lado: o título, o logotipo e o vazio encolhem. */
+.resumo-ranking {
+  margin: 0;
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.resumo-ranking.forbes {
+  gap: var(--espaco-3);
+}
+
+.resumo-ranking .forbes__topo .logotipo-forbes {
+  height: 22px;
+}
+
+.resumo-ranking .forbes__cabecalho {
+  padding-bottom: var(--espaco-3);
+}
+
+.resumo-ranking .forbes__titulo {
+  font-size: 1.5rem;
+}
+
+.resumo-ranking .influentes__topo {
+  align-items: center;
+}
+
+.resumo-ranking .influentes__titulo {
+  font-size: 1.5rem;
+}
+
+.resumo-ranking .rankings__vazio {
+  padding: var(--espaco-4) 0;
+  font-size: var(--texto-sm);
+}
+
+.resumo-ranking__todos {
+  white-space: nowrap;
+}
+
+.resumo-ranking__todos {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-marca);
+  text-decoration: none;
+}
+
+.resumo-ranking__todos .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.resumo-ranking__todos:hover {
+  text-decoration: underline;
+}
+
+/* ================================================================ o Blue e as mais lidas */
+.resumo-assuntos,
+.resumo-lidas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo-assuntos li + li,
+.resumo-lidas li + li {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.resumo-assuntos a {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumo-assuntos__posicao {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.resumo-assuntos b {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 650;
+  color: var(--cor-blue);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resumo-assuntos small,
+.resumo-lidas small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.resumo-lidas a {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumo-lidas b {
+  font-size: var(--texto-sm);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.resumo-assuntos a:hover b,
+.resumo-lidas a:hover b {
+  text-decoration: underline;
+}
+
+/* ================================================================ responsivo */
+@media (max-width: 1100px) {
+  .resumo-dia {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Numa coluna só, a coluna do lado se mistura à principal: o que espera quem joga sobe para logo depois da manchete. */
+  .resumo__coluna,
+  .resumo__coluna--lado {
+    display: contents;
+  }
+
+  .resumo {
+    gap: var(--espaco-4);
+  }
+
+  .resumo-manchete { order: 1; }
+  .resumo-pauta { order: 2; }
+  .resumo__coluna > .cartao-jogo:not(.resumo-manchete, .resumo-pauta) { order: 3; }
+  .resumo-ranking { order: 4; }
+}
+
+@media (max-width: 600px) {
+  .resumo-dia {
+    padding: var(--espaco-4);
+  }
+
+  .resumo-dia__marcos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-2);
+  }
+
+  .resumo-manchete--com-foto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resumo-manchete__foto img {
+    min-height: 160px;
+    max-height: 220px;
+  }
+
+  .resumo-manchete__corpo {
+    padding: var(--espaco-4);
+  }
+
+  .resumo-bolsa__lados {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-4);
+  }
+}

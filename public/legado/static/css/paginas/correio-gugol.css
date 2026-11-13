@@ -1,0 +1,1763 @@
+/* As páginas do navegador do e-mail (templates/correio/): o Gugol, a paródia do Google (a página inicial e os
+   resultados), a entrada e o cadastro do LegMail (a cara das contas do Google, o cartão largo de cantos de 28 px) e os
+   do LegLook (a cara das contas da Microsoft, o cartão estreito e reto), e o convite de acesso. Nenhuma imagem do
+   Google nem da Microsoft: as marcas são as do jogo, e as letras do Gugol são a Quicksand.
+
+   As cores são do Gugol (--gg-*), no .gg (claro) e no :root[data-tema="escuro"] .gg. A moldura do navegador e o que é
+   dos dois serviços ficam em css/paginas/correio.css. */
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("../../fontes/quicksand/quicksand-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../../fontes/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ================================================================ as cores (claro) */
+.gg {
+  --gg-pagina: #ffffff;
+  --gg-texto: #202124;
+  --gg-texto-2: #4d5156;
+  --gg-texto-3: #70757a;
+  --gg-borda: #dadce0;
+  --gg-busca: #ffffff;
+  --gg-busca-borda: #dfe1e5;
+  --gg-busca-sombra: 0 1px 6px rgb(32 33 36 / 0.28);
+  --gg-botao: #f8f9fa;
+  --gg-botao-texto: #3c4043;
+  --gg-circulo: #f1f3f4;
+  --gg-passar: rgb(32 33 36 / 0.06);
+  --gg-rodape: #f2f2f2;
+  --gg-link: #1a0dab;
+  --gg-link-visitado: #681da8;
+  --gg-azul: #1a73e8;
+  --gg-a: #4285f4;
+  --gg-b: #ea4335;
+  --gg-c: #fbbc04;
+  --gg-d: #34a853;
+  /* As contas do Google (o LegMail). */
+  --gg-g-fundo: #f0f4f9;
+  --gg-g-cartao: #ffffff;
+  --gg-g-texto: #1f1f1f;
+  --gg-g-texto-2: #444746;
+  --gg-g-borda: #747775;
+  --gg-g-azul: #0b57d0;
+  --gg-g-sobre-azul: #ffffff;
+  --gg-g-azul-claro: rgb(11 87 208 / 0.08);
+  --gg-g-erro: #b3261e;
+  --gg-g-menu: #ffffff;
+  --gg-g-sombra: 0 2px 6px 2px rgb(0 0 0 / 0.15), 0 1px 2px rgb(0 0 0 / 0.3);
+  /* As contas da Microsoft (o LegLook). */
+  --gg-m-fundo: linear-gradient(160deg, #e9f1f9 0%, #f4f2f9 45%, #f7f1ee 100%);
+  --gg-m-cartao: #ffffff;
+  --gg-m-texto: #1b1b1b;
+  --gg-m-texto-2: #605e5c;
+  --gg-m-linha: rgb(0 0 0 / 0.6);
+  --gg-m-azul: #0067b8;
+  --gg-m-azul-passar: #005da6;
+  --gg-m-sobre-azul: #ffffff;
+  --gg-m-link: #0067b8;
+  --gg-m-erro: #e81123;
+  --gg-m-botao: rgb(0 0 0 / 0.2);
+  --gg-m-sombra: 0 2px 6px rgb(0 0 0 / 0.2);
+  --gg-m-rodape: rgb(0 0 0 / 0.6);
+  color: var(--gg-texto);
+  background: var(--gg-pagina);
+}
+
+/* ================================================================ as cores (escuro) */
+:root[data-tema="escuro"] .gg {
+  --gg-pagina: #202124;
+  --gg-texto: #e8eaed;
+  --gg-texto-2: #bdc1c6;
+  --gg-texto-3: #9aa0a6;
+  --gg-borda: #3c4043;
+  --gg-busca: #303134;
+  --gg-busca-borda: #5f6368;
+  --gg-busca-sombra: 0 1px 6px rgb(23 23 23 / 0.6);
+  --gg-botao: #303134;
+  --gg-botao-texto: #e8eaed;
+  --gg-circulo: #303134;
+  --gg-passar: rgb(232 234 237 / 0.08);
+  --gg-rodape: #171717;
+  --gg-link: #99c3ff;
+  --gg-link-visitado: #c58af9;
+  --gg-azul: #8ab4f8;
+  --gg-a: #8ab4f8;
+  --gg-b: #f28b82;
+  --gg-c: #fdd663;
+  --gg-d: #81c995;
+  --gg-g-fundo: #131314;
+  --gg-g-cartao: #0e0e0e;
+  --gg-g-texto: #e3e3e3;
+  --gg-g-texto-2: #c4c7c5;
+  --gg-g-borda: #8e918f;
+  --gg-g-azul: #a8c7fa;
+  --gg-g-sobre-azul: #062e6f;
+  --gg-g-azul-claro: rgb(168 199 250 / 0.1);
+  --gg-g-erro: #f2b8b5;
+  --gg-g-menu: #282a2c;
+  --gg-g-sombra: 0 2px 6px 2px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.6);
+  --gg-m-fundo: linear-gradient(160deg, #10161d 0%, #17151c 50%, #1b1715 100%);
+  --gg-m-cartao: #292929;
+  --gg-m-texto: #ffffff;
+  --gg-m-texto-2: #c8c6c4;
+  --gg-m-linha: rgb(255 255 255 / 0.6);
+  --gg-m-azul: #2b88d8;
+  --gg-m-azul-passar: #4ea1e6;
+  --gg-m-sobre-azul: #ffffff;
+  --gg-m-link: #4fa3ea;
+  --gg-m-erro: #ff6b77;
+  --gg-m-botao: rgb(255 255 255 / 0.16);
+  --gg-m-sombra: 0 2px 10px rgb(0 0 0 / 0.55);
+  --gg-m-rodape: rgb(255 255 255 / 0.65);
+}
+
+/* ================================================================ a página, a marca e a busca */
+.gg {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  font-family: Arial, "Inter", var(--fonte-texto);
+}
+
+.ce-gugol {
+  display: inline-flex;
+  font-family: "Quicksand", "Plus Jakarta Sans", var(--fonte-texto);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.ce-gugol__a { color: var(--gg-a, #4285f4); }
+.ce-gugol__b { color: var(--gg-b, #ea4335); }
+.ce-gugol__c { color: var(--gg-c, #fbbc04); }
+.ce-gugol__d { color: var(--gg-d, #34a853); }
+
+.gg-marca {
+  font-size: clamp(56px, 9vw, 84px);
+}
+
+.gg-marca--pequena {
+  font-size: 30px;
+}
+
+.gg-topo {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  padding: 18px 24px 0;
+}
+
+.gg-topo__link {
+  font-size: 13px;
+  color: var(--gg-texto);
+  text-decoration: none;
+}
+
+.gg-topo__link:hover {
+  text-decoration: underline;
+}
+
+.gg-busca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: min(584px, 100%);
+  margin: 0 auto;
+}
+
+.gg-busca__lupa,
+.gg-busca__enviar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--gg-texto-3);
+}
+
+.gg-busca__lupa .icone,
+.gg-busca__enviar .icone {
+  width: 20px;
+  height: 20px;
+}
+
+/* A pílula da busca: a lupa e o campo dentro do mesmo contorno (o contorno é do primeiro par, o resto quebra embaixo). */
+.gg-inicio .gg-busca__lupa {
+  margin-right: -46px;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.gg-busca__campo {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 46px;
+  padding: 0 20px 0 52px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--gg-texto);
+  background: var(--gg-busca);
+  border: 1px solid var(--gg-busca-borda);
+  border-radius: 24px;
+  outline: none;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.gg-busca__campo::placeholder {
+  color: var(--gg-texto-3);
+}
+
+.gg-busca__campo:hover,
+.gg-busca__campo:focus {
+  background: var(--gg-busca);
+  border-color: transparent;
+  box-shadow: var(--gg-busca-sombra);
+}
+
+.gg-inicio__botoes {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 28px;
+}
+
+.gg-botao {
+  height: 36px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--gg-botao-texto);
+  cursor: pointer;
+  background: var(--gg-botao);
+  border: 1px solid var(--gg-botao);
+  border-radius: 4px;
+}
+
+.gg-botao:hover {
+  border-color: var(--gg-borda);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.1);
+}
+
+.gg-botao:focus-visible {
+  outline: 2px solid var(--gg-azul);
+  outline-offset: 1px;
+}
+
+/* ================================================================ a página inicial */
+.gg-inicio__centro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(16px, 6vh, 64px) 20px 40px;
+}
+
+.gg-inicio__marca {
+  margin: 0;
+  font-size: inherit;
+  line-height: 1;
+}
+
+.gg-atalhos {
+  display: grid;
+  grid-template-columns: repeat(8, 104px);
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.gg-atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  height: 112px;
+  padding: 16px 8px 8px;
+  color: var(--gg-texto);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.gg-atalho:hover {
+  background: var(--gg-passar);
+}
+
+.gg-atalho:focus-visible {
+  outline: 2px solid var(--gg-azul);
+}
+
+.gg-atalho__circulo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--gg-circulo);
+  border-radius: 50%;
+}
+
+.gg-atalho__marca .ce-simbolo {
+  display: block;
+  width: auto;
+  max-width: 28px;
+  height: 22px;
+}
+
+.gg-atalho__selo,
+.gg-atalho__imagem {
+  width: 26px;
+  height: 26px;
+}
+
+.gg-atalho__selo--solto {
+  color: #ffffff;
+  background: linear-gradient(140deg, #ffd34d, #f2a100);
+  border: 0;
+}
+
+.gg-atalho__nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cada cartão na altura do que tem: o do serviço sem conta não fica com um vão no meio. */
+.gg-servicos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+
+.gg-servico {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--gg-pagina);
+  border: 1px solid var(--gg-borda);
+  border-radius: 16px;
+}
+
+.gg-servico__alto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gg-servico__alto .ce-simbolo {
+  width: auto;
+  height: 30px;
+}
+
+.gg-servico__nome {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", var(--fonte-texto);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gg-texto);
+}
+
+.gg-servico--leglook .gg-servico__nome {
+  font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, var(--fonte-texto);
+}
+
+.gg-servico__apoio {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--gg-texto-3);
+}
+
+.gg-servico__contas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gg-conta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  color: var(--gg-texto);
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.gg-conta:hover {
+  background: var(--gg-passar);
+}
+
+.gg-conta__textos {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.gg-conta__nome,
+.gg-conta__endereco {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gg-conta__nome {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gg-conta__endereco {
+  font-size: 12px;
+  color: var(--gg-texto-3);
+}
+
+.gg-conta__selo {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--gg-texto-2);
+  border: 1px solid var(--gg-borda);
+  border-radius: 999px;
+}
+
+.gg-conta__novas {
+  flex: none;
+  min-width: 22px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  background: #c5221f;
+  border-radius: 999px;
+}
+
+.gg-servico--leglook .gg-conta__novas {
+  background: #0f6cbd;
+}
+
+.gg-servico__vazio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--gg-texto-3);
+}
+
+.gg-servico__vazio-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--gg-texto-3);
+  border: 1px dashed var(--gg-borda);
+  border-radius: 50%;
+}
+
+.gg-servico__vazio-icone .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.gg-servico__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gg-servico__criar,
+.gg-servico__empresa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 20px;
+}
+
+.gg-servico__criar .icone,
+.gg-servico__empresa .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.gg-servico--legmail .gg-servico__criar {
+  color: var(--gg-g-sobre-azul);
+  background: var(--gg-g-azul);
+}
+
+.gg-servico--leglook .gg-servico__criar {
+  color: var(--gg-m-sobre-azul);
+  background: var(--gg-m-azul);
+  border-radius: 4px;
+}
+
+.gg-servico__criar:hover {
+  filter: brightness(1.08);
+}
+
+.gg-servico__empresa {
+  color: var(--gg-texto-2);
+  border: 1px solid var(--gg-borda);
+}
+
+.gg-servico--leglook .gg-servico__empresa {
+  border-radius: 4px;
+}
+
+.gg-servico__empresa:hover {
+  background: var(--gg-passar);
+}
+
+.gg-inicio__limite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: var(--gg-texto-3);
+}
+
+.gg-inicio__limite .icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* ================================================================ o rodapé do Gugol */
+.gg-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: auto;
+  padding: 14px 30px;
+  font-size: 14px;
+  color: var(--gg-texto-3);
+  background: var(--gg-rodape);
+  border-top: 1px solid var(--gg-borda);
+}
+
+.gg-rodape__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 27px;
+}
+
+.gg-rodape a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.gg-rodape a:hover {
+  text-decoration: underline;
+}
+
+/* ================================================================ os resultados */
+.gg-resultados__alto {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 28px 8px;
+}
+
+.gg-resultados__marca {
+  flex: none;
+  text-decoration: none;
+}
+
+.gg-busca--alto {
+  flex: 0 1 692px;
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.gg-busca--alto .gg-busca__campo {
+  height: 44px;
+  padding: 0 52px 0 20px;
+  border-color: transparent;
+  box-shadow: var(--gg-busca-sombra);
+}
+
+.gg-busca--alto .gg-busca__enviar {
+  margin-left: -52px;
+  color: var(--gg-azul);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.gg-resultados__abas {
+  display: flex;
+  gap: 24px;
+  padding: 0 28px 0 calc(28px + 30px * 3.1 + 28px);
+  border-bottom: 1px solid var(--gg-borda);
+}
+
+.gg-resultados__aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 2px 9px;
+  font-size: 14px;
+  color: var(--gg-azul);
+  border-bottom: 3px solid var(--gg-azul);
+}
+
+.gg-resultados__aba .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.gg-resultados__lista {
+  flex: 1;
+  width: 100%;
+  max-width: calc(652px + 28px + 30px * 3.1 + 28px);
+  padding: 4px 28px 40px calc(28px + 30px * 3.1 + 28px);
+}
+
+.gg-resultados__contagem {
+  margin: 10px 0 22px;
+  font-size: 14px;
+  color: var(--gg-texto-3);
+}
+
+.gg-achado {
+  margin-bottom: 30px;
+}
+
+.gg-achado__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gg-achado__site {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.gg-achado__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--gg-texto-2);
+  background: var(--gg-circulo);
+  border: 1px solid var(--gg-borda);
+  border-radius: 50%;
+}
+
+.gg-achado__icone .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.gg-achado__caminho {
+  display: grid;
+  min-width: 0;
+}
+
+.gg-achado__dominio {
+  font-size: 14px;
+  color: var(--gg-texto);
+}
+
+.gg-achado__caminho cite {
+  overflow: hidden;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--gg-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gg-achado__titulo {
+  margin: 0;
+  padding-top: 3px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--gg-link);
+}
+
+.gg-achado__link:visited .gg-achado__titulo {
+  color: var(--gg-link-visitado);
+}
+
+.gg-achado__link:hover .gg-achado__titulo {
+  text-decoration: underline;
+}
+
+.gg-achado__resumo {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--gg-texto-2);
+}
+
+.gg-resultados__vazio {
+  padding-top: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.gg-resultados__vazio p {
+  margin: 0 0 12px;
+}
+
+.gg-resultados__vazio ul {
+  margin: 0;
+  padding-left: 40px;
+}
+
+/* ================================================================ as contas do Google (o LegMail) */
+.gg-conta-g {
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 16px;
+  font-family: "Plus Jakarta Sans", "Inter", var(--fonte-texto);
+  background: var(--gg-g-fundo);
+}
+
+.gg-cartao-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 48px;
+  width: min(1040px, 100%);
+  min-height: 384px;
+  padding: 36px;
+  color: var(--gg-g-texto);
+  background: var(--gg-g-cartao);
+  border-radius: 28px;
+}
+
+.gg-cartao-g__lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.gg-cartao-g__lado .ce-simbolo {
+  width: auto;
+  height: 34px;
+}
+
+.gg-cartao-g__titulo {
+  margin: 24px 0 0;
+  font-family: "Plus Jakarta Sans", var(--fonte-texto);
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 400;
+  line-height: 1.22;
+  color: var(--gg-g-texto);
+}
+
+.gg-cartao-g__apoio {
+  margin: 16px 0 0;
+  font-size: 16px;
+  color: var(--gg-g-texto);
+}
+
+.gg-cartao-g__empresa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--gg-g-texto-2);
+  border: 1px solid var(--gg-g-borda);
+  border-radius: 999px;
+}
+
+.gg-cartao-g__empresa .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.gg-cartao-g__miolo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 64px;
+}
+
+.gg-cartao-g__nota,
+.gg-cartao-g__impedimento {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--gg-g-texto-2);
+}
+
+.gg-cartao-g__impedimento .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--gg-g-azul);
+}
+
+.gg-cartao-g__acoes {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.gg-cartao-g__acoes--embaixo {
+  padding-top: 8px;
+}
+
+.gg-botao-g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 24px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  border-radius: 20px;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gg-botao-g--cheio {
+  color: var(--gg-g-sobre-azul);
+  background: var(--gg-g-azul);
+}
+
+.gg-botao-g--cheio:hover {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+}
+
+.gg-botao-g--texto {
+  padding: 0 12px;
+  color: var(--gg-g-azul);
+  background: transparent;
+}
+
+.gg-botao-g--texto:hover {
+  background: var(--gg-g-azul-claro);
+}
+
+.gg-botao-g:focus-visible {
+  outline: 2px solid var(--gg-g-azul);
+  outline-offset: 2px;
+}
+
+/* O campo do Google: o contorno, e o rótulo que sobe para a borda quando o campo tem foco ou texto. */
+.gg-campo-g {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  border: 1px solid var(--gg-g-borda);
+  border-radius: 4px;
+}
+
+.gg-campo-g:focus-within {
+  border-color: var(--gg-g-azul);
+  box-shadow: inset 0 0 0 1px var(--gg-g-azul);
+}
+
+.gg-campo-g--erro,
+.gg-campo-g--erro:focus-within {
+  border-color: var(--gg-g-erro);
+  box-shadow: inset 0 0 0 1px var(--gg-g-erro);
+}
+
+.gg-campo-g__entrada {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 15px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--gg-g-texto);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.gg-campo-g__rotulo {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  padding: 0 4px;
+  font-size: 16px;
+  color: var(--gg-g-texto-2);
+  pointer-events: none;
+  background: var(--gg-g-cartao);
+  transform: translateY(-50%);
+  transform-origin: left center;
+  transition: top 0.15s ease, font-size 0.15s ease, color 0.15s ease;
+}
+
+.gg-campo-g__entrada:focus + .gg-campo-g__rotulo,
+.gg-campo-g__entrada:not(:placeholder-shown) + .gg-campo-g__rotulo {
+  top: 0;
+  font-size: 12px;
+}
+
+.gg-campo-g:focus-within .gg-campo-g__rotulo {
+  color: var(--gg-g-azul);
+}
+
+.gg-campo-g--erro .gg-campo-g__rotulo {
+  color: var(--gg-g-erro);
+}
+
+.gg-campo-g__fim {
+  flex: none;
+  padding-right: 15px;
+  font-size: 16px;
+  color: var(--gg-g-texto-2);
+}
+
+.gg-campo-g__ajuda,
+.gg-campo-g__disponivel {
+  margin: -8px 0 0 16px;
+  font-size: 12px;
+  color: var(--gg-g-texto-2);
+}
+
+.gg-campo-g__disponivel:empty {
+  display: none;
+}
+
+.gg-campo-g__disponivel[data-livre="true"] {
+  color: #188038;
+}
+
+.gg-campo-g__disponivel[data-livre="false"],
+.gg-campo-g__erro {
+  color: var(--gg-g-erro);
+}
+
+.gg-campo-g__erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 0;
+  font-size: 12px;
+}
+
+.gg-campo-g__erro .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.gg-campo-proprio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gg-campo-proprio[hidden] {
+  display: none;
+}
+
+/* As opções do Google: o círculo do rádio, com o miolo azul na escolhida. */
+.gg-opcoes-g {
+  display: grid;
+  gap: 4px;
+}
+
+.gg-opcao-g {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 4px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.gg-opcao-g input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gg-opcao-g__marca {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--gg-g-texto-2);
+  border-radius: 50%;
+}
+
+.gg-opcao-g input:checked + .gg-opcao-g__marca {
+  border-color: var(--gg-g-azul);
+}
+
+.gg-opcao-g input:checked + .gg-opcao-g__marca::after {
+  position: absolute;
+  inset: 3px;
+  content: "";
+  background: var(--gg-g-azul);
+  border-radius: 50%;
+}
+
+.gg-opcao-g input:focus-visible + .gg-opcao-g__marca {
+  outline: 2px solid var(--gg-g-azul);
+  outline-offset: 4px;
+}
+
+.gg-opcao-g__texto {
+  display: grid;
+}
+
+.gg-opcao-g__texto small {
+  font-size: 12px;
+  color: var(--gg-g-texto-2);
+}
+
+/* "Escolha uma conta": as linhas do seletor de contas do Google. */
+.gg-escolha {
+  margin: 0 -36px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--gg-g-borda) 40%, transparent);
+}
+
+.gg-escolha li {
+  border-bottom: 1px solid color-mix(in srgb, var(--gg-g-borda) 40%, transparent);
+}
+
+.gg-escolha__conta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 36px 10px 8px;
+  color: var(--gg-g-texto);
+  text-decoration: none;
+}
+
+.gg-escolha__conta:hover {
+  background: var(--gg-g-azul-claro);
+}
+
+.gg-escolha__textos {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.gg-escolha__textos b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gg-escolha__textos span {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--gg-g-texto-2);
+  text-overflow: ellipsis;
+}
+
+.gg-escolha__novas {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gg-g-azul);
+}
+
+.gg-escolha__icone {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--gg-g-texto-2);
+}
+
+.gg-escolha__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.gg-menu-g {
+  inset: auto;
+  min-width: 200px;
+  margin: 0;
+  padding: 8px 0;
+  background: var(--gg-g-menu);
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--gg-g-sombra);
+}
+
+.gg-menu-g:popover-open {
+  position: fixed;
+  display: grid;
+}
+
+.gg-menu-g a {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--gg-g-texto);
+  text-decoration: none;
+}
+
+.gg-menu-g a:hover,
+.gg-menu-g a:focus-visible {
+  background: var(--gg-g-azul-claro);
+  outline: none;
+}
+
+.gg-termos-g {
+  max-height: 260px;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--gg-g-texto-2);
+}
+
+.gg-termos-g h2 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gg-g-texto);
+}
+
+.gg-termos-g p {
+  margin: 0;
+}
+
+.gg-rodape-g {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  width: min(1040px, 100%);
+  padding: 16px 12px 0;
+  font-size: 12px;
+  color: var(--gg-g-texto-2);
+}
+
+.gg-rodape-g__links {
+  display: flex;
+  gap: 4px;
+}
+
+.gg-rodape-g a {
+  padding: 6px 12px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.gg-rodape-g a:hover {
+  background: var(--gg-g-azul-claro);
+}
+
+/* ================================================================ as contas da Microsoft (o LegLook) */
+.gg-conta-m {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 16px 64px;
+  font-family: "Segoe UI", "Segoe UI Web (West European)", -apple-system, "Helvetica Neue", var(--fonte-texto);
+  background: var(--gg-m-fundo);
+}
+
+.gg-cartao-m {
+  width: min(440px, 100%);
+  min-height: 338px;
+  padding: 44px;
+  color: var(--gg-m-texto);
+  background: var(--gg-m-cartao);
+  box-shadow: var(--gg-m-sombra);
+}
+
+.gg-cartao-m form {
+  display: flex;
+  flex-direction: column;
+}
+
+.gg-cartao-m__marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gg-m-texto-2);
+}
+
+.gg-cartao-m__marca .ce-simbolo {
+  width: auto;
+  height: 22px;
+}
+
+.gg-cartao-m__volta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.gg-cartao-m__seta {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  color: var(--gg-m-texto);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.gg-cartao-m__seta:hover {
+  background: var(--gg-m-botao);
+}
+
+.gg-cartao-m__seta .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.gg-cartao-m__titulo {
+  margin: 16px 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.75rem;
+  color: var(--gg-m-texto);
+}
+
+.gg-cartao-m__texto {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.gg-cartao-m__texto a,
+.gg-rodape-m a {
+  color: var(--gg-m-link);
+  text-decoration: none;
+}
+
+.gg-cartao-m__texto a:hover,
+.gg-rodape-m a:hover {
+  text-decoration: underline;
+}
+
+.gg-cartao-m__erro {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--gg-m-erro);
+}
+
+.gg-campo-m {
+  width: 100%;
+  height: 36px;
+  margin-bottom: 16px;
+  padding: 6px 10px 6px 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--gg-m-texto);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gg-m-linha);
+  border-radius: 0;
+  outline: none;
+}
+
+.gg-campo-m::placeholder {
+  color: var(--gg-m-texto-2);
+}
+
+.gg-campo-m:hover {
+  border-bottom-color: var(--gg-m-texto);
+}
+
+.gg-campo-m:focus {
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--gg-m-azul);
+}
+
+.gg-campo-m--erro,
+.gg-campo-m--erro:focus {
+  border-bottom-color: var(--gg-m-erro);
+}
+
+.gg-campo-m-com-fim {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.gg-campo-m-com-fim .gg-campo-m {
+  flex: 1;
+  min-width: 0;
+}
+
+.gg-campo-m__fim {
+  flex: none;
+  height: 36px;
+  margin-bottom: 16px;
+  padding: 6px 4px;
+  font-size: 15px;
+  color: var(--gg-m-texto);
+  border-bottom: 1px solid var(--gg-m-linha);
+}
+
+.gg-campo-m__disponivel {
+  margin: -8px 0 12px;
+  font-size: 13px;
+  color: var(--gg-m-texto-2);
+}
+
+.gg-campo-m__disponivel:empty {
+  display: none;
+}
+
+.gg-campo-m__disponivel[data-livre="true"] {
+  color: #107c10;
+}
+
+.gg-campo-m__disponivel[data-livre="false"] {
+  color: var(--gg-m-erro);
+}
+
+.gg-cartao-m__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.gg-botao-m {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 108px;
+  height: 32px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--gg-m-texto);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--gg-m-botao);
+  border: 0;
+}
+
+.gg-botao-m:hover {
+  filter: brightness(0.95);
+}
+
+.gg-botao-m--primario {
+  color: var(--gg-m-sobre-azul);
+  background: var(--gg-m-azul);
+}
+
+.gg-botao-m--primario:hover {
+  background: var(--gg-m-azul-passar);
+  filter: none;
+}
+
+.gg-botao-m:focus-visible {
+  outline: 2px solid var(--gg-m-texto);
+  outline-offset: 2px;
+}
+
+.gg-cartao-m--dica {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 44px;
+  font-size: 15px;
+}
+
+.gg-cartao-m--dica .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--gg-m-azul);
+}
+
+.gg-escolha-m {
+  margin: 0 -44px;
+  padding: 0;
+  list-style: none;
+}
+
+.gg-escolha-m__conta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 44px;
+  color: var(--gg-m-texto);
+  text-decoration: none;
+}
+
+.gg-escolha-m__conta:hover {
+  background: var(--gg-m-botao);
+}
+
+.gg-escolha-m__textos {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.gg-escolha-m__textos b {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.gg-escolha-m__textos span {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--gg-m-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gg-escolha-m__novas {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gg-m-link);
+}
+
+.gg-escolha-m__mais {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--gg-m-texto);
+}
+
+.gg-escolha-m__mais .icone {
+  width: 24px;
+  height: 24px;
+}
+
+.gg-opcoes-m {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.gg-opcao-m {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.gg-opcao-m input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gg-opcao-m__marca {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--gg-m-texto);
+  border-radius: 50%;
+}
+
+.gg-opcao-m input:checked + .gg-opcao-m__marca {
+  border-color: var(--gg-m-azul);
+}
+
+.gg-opcao-m input:checked + .gg-opcao-m__marca::after {
+  position: absolute;
+  inset: 4px;
+  content: "";
+  background: var(--gg-m-azul);
+  border-radius: 50%;
+}
+
+.gg-opcao-m input:focus-visible + .gg-opcao-m__marca {
+  outline: 2px solid var(--gg-m-texto);
+  outline-offset: 3px;
+}
+
+.gg-opcao-m small {
+  color: var(--gg-m-texto-2);
+}
+
+.gg-termos-m {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.gg-termos-m li + li {
+  margin-top: 6px;
+}
+
+.gg-rodape-m {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 20px;
+  width: 100%;
+  margin-top: auto;
+  padding: 24px 8px 0;
+  font-size: 12px;
+}
+
+.gg-rodape-m a {
+  color: var(--gg-m-rodape);
+}
+
+/* ================================================================ o convite de acesso */
+.gg-convite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 0;
+}
+
+.gg-cartao-g.gg-convite {
+  display: flex;
+  width: min(480px, 100%);
+}
+
+.gg-convite__marca .ce-simbolo {
+  width: auto;
+  height: 30px;
+}
+
+.gg-convite .gg-cartao-g__titulo {
+  margin-top: 16px;
+  font-size: 28px;
+}
+
+.gg-convite__conta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 8px;
+}
+
+.gg-convite__conta p {
+  display: grid;
+  margin: 0;
+}
+
+.gg-convite__conta b {
+  font-size: 16px;
+}
+
+.gg-convite__conta span {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.gg-convite__texto {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.gg-convite__prazo {
+  margin: 8px 0 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.gg-convite__acoes {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  align-self: stretch;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.gg-convite__acoes form {
+  display: contents;
+}
+
+/* ================================================================ o celular */
+@media (max-width: 1100px) {
+  .gg-atalhos {
+    grid-template-columns: repeat(4, 104px);
+  }
+}
+
+@media (max-width: 900px) {
+  .gg-cartao-g {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 28px 24px;
+  }
+
+  .gg-cartao-g__miolo {
+    padding-top: 0;
+  }
+
+  .gg-escolha {
+    margin: 0 -24px;
+  }
+
+  .gg-escolha__conta {
+    padding: 10px 24px;
+  }
+
+  .gg-resultados__abas,
+  .gg-resultados__lista {
+    padding-left: 20px;
+  }
+
+  .gg-resultados__lista {
+    max-width: 692px;
+    padding-right: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .gg-atalhos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .gg-atalho {
+    height: auto;
+    padding: 10px 2px 6px;
+  }
+
+  .gg-servicos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gg-resultados__alto {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 16px 8px;
+  }
+
+  .gg-resultados__marca {
+    align-self: center;
+  }
+
+  .gg-busca--alto {
+    flex-basis: auto;
+  }
+
+  .gg-resultados__abas {
+    padding: 0 16px;
+  }
+
+  .gg-resultados__lista {
+    padding: 4px 16px 32px;
+  }
+
+  .gg-conta-g {
+    justify-content: flex-start;
+    padding: 0;
+    background: var(--gg-g-cartao);
+  }
+
+  .gg-cartao-g {
+    border-radius: 0;
+  }
+
+  .gg-rodape-g {
+    padding: 8px 12px 16px;
+  }
+
+  .gg-conta-m {
+    justify-content: flex-start;
+    padding: 0 0 24px;
+    background: var(--gg-m-cartao);
+  }
+
+  .gg-cartao-m {
+    min-height: 0;
+    padding: 24px;
+    box-shadow: none;
+  }
+
+  .gg-cartao-m--dica {
+    padding: 12px 24px;
+  }
+
+  .gg-escolha-m {
+    margin: 0 -24px;
+  }
+
+  .gg-escolha-m__conta {
+    padding: 10px 24px;
+  }
+
+  .gg-rodape-m {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-busca__campo,
+  .gg-atalho,
+  .gg-campo-g__rotulo,
+  .gg-botao-g {
+    transition: none;
+  }
+}

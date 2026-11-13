@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="apBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f7"/><stop offset="1" stop-color="#e2f4ec"/></linearGradient>
+<radialGradient id="apSh"><stop offset="0" stop-color="#21405a" stop-opacity=".32"/><stop offset="1" stop-color="#21405a" stop-opacity="0"/></radialGradient>
+<linearGradient id="apGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d7396"/><stop offset="1" stop-color="#9dc1db"/></linearGradient>
+<g id="apF"><rect x="137" y="2" width="126" height="15" fill="url(#apGl)"/><rect x="167" y="2" width="2" height="15" fill="#f4f1eb"/><rect x="199" y="2" width="2" height="15" fill="#f4f1eb"/><rect x="231" y="2" width="2" height="15" fill="#f4f1eb"/><rect x="126" y="10" width="148" height="9" fill="#e6f3fa" opacity=".55"/><rect x="126" y="9.5" width="148" height="1.5" fill="#8fa3b6"/><rect x="124" y="19" width="152" height="3" fill="#fff"/></g>
+</defs>
+<rect width="400" height="300" fill="url(#apBg)"/>
+<ellipse cx="200" cy="250" rx="160" ry="12" fill="url(#apSh)"/>
+<rect x="180" y="30" width="40" height="12" fill="#e2dcd1"/>
+<rect x="130" y="48" width="140" height="202" fill="#f4f1eb"/>
+<rect x="262" y="48" width="8" height="202" fill="#000" opacity=".05"/>
+<rect x="124" y="40" width="152" height="9" rx="2" fill="#3a4555"/>
+<use href="#apF" y="52"/>
+<use href="#apF" y="73"/>
+<use href="#apF" y="94"/>
+<use href="#apF" y="115"/>
+<use href="#apF" y="136"/>
+<use href="#apF" y="157"/>
+<use href="#apF" y="178"/>
+<use href="#apF" y="199"/>
+<rect x="136" y="226" width="128" height="24" fill="url(#apGl)"/>
+<rect x="160" y="226" width="2" height="24" fill="#3a4555"/>
+<rect x="238" y="226" width="2" height="24" fill="#3a4555"/>
+<rect x="186" y="230" width="28" height="20" fill="#2f3a49"/>
+<rect x="199" y="230" width="2" height="20" fill="#9dc1db"/>
+<rect x="170" y="222" width="60" height="5" rx="1" fill="#3a4555"/>
+<rect x="130" y="246" width="140" height="4" fill="#d9d1c4"/>
+<rect x="97" y="214" width="6" height="36" rx="2" fill="#8a6a4e"/>
+<ellipse cx="100" cy="190" rx="21" ry="40" fill="#59a77b"/>
+<ellipse cx="95" cy="181" rx="11" ry="27" fill="#7cc69b"/>
+<rect x="299" y="212" width="6" height="38" rx="2" fill="#8a6a4e"/>
+<circle cx="302" cy="198" r="28" fill="#59a77b"/>
+<circle cx="295" cy="190" r="18" fill="#7cc69b"/>
+<ellipse cx="134" cy="246" rx="16" ry="7" fill="#4e9a6f"/>
+<ellipse cx="268" cy="246" rx="16" ry="7" fill="#4e9a6f"/>
+</svg>

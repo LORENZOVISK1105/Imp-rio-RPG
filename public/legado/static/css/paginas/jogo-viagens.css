@@ -1,0 +1,383 @@
+/* A página Viagens da Vida (a D7 da DLC Dinheiro Sujo), pelas pranchas "Vida, Viagens" e "Celular, a alfândega na
+   volta", com as medidas delas: no alto, a busca do destino e as pílulas; o mapa-múndi à esquerda, com a dica e a
+   legenda; a coluna de 380 px com o destino (a cidade, os números e a ficha da praça), a bagagem e as viagens; a
+   alfândega da volta, com os dois canais e o resultado. O cartão de embarque é o do Viajar (jogo-agenda.css). */
+
+/* ---------------------------------------------------------------- o alto */
+.viagens-pilulas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.viagens-pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.viagens-pilula .icone { width: 14px; height: 14px; }
+.viagens-pilula--erro { color: var(--cor-erro); border-color: color-mix(in srgb, var(--cor-erro) 35%, transparent); }
+
+.viagens-busca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 320px;
+  height: 40px;
+  padding: 0 14px;
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.viagens-busca:focus-within { border-color: var(--cor-marca); box-shadow: 0 0 0 3px var(--cor-marca-suave); }
+.viagens-busca > .icone { flex: none; width: 16px; height: 16px; }
+
+.viagens-busca__entrada {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--cor-texto);
+  background: none;
+  border: 0;
+  outline: 0;
+  appearance: none;
+}
+
+.viagens-busca__entrada::placeholder { color: var(--cor-texto-suave); }
+.viagens-busca__entrada::-webkit-search-cancel-button { display: none; }
+
+.viagens-busca__lista {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  box-shadow: var(--sombra-2);
+}
+
+.viagens-busca__lista[hidden] { display: none; }
+
+.viagens-busca__lista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--cor-texto);
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.viagens-busca__lista li small { font-size: 12px; color: var(--cor-texto-suave); }
+.viagens-busca__lista li[aria-selected="true"], .viagens-busca__lista li:hover { background: var(--cor-realce); }
+
+/* ---------------------------------------------------------------- a página */
+.viagens-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 20px; }
+.viagens-lado { gap: 20px; }
+
+/* ---------------------------------------------------------------- o mapa */
+.viagens-mapa { padding: 0; overflow: hidden; }
+.viagens-mapa__palco { position: relative; padding: 8px 10px 14px; }
+.viagens-mapa__svg { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 435; }
+
+/* As cores do mapa: as do claro aqui, as do escuro (a prancha) embaixo. */
+.viagens-mapa {
+  --mapa-pais: #c9ced6;
+  --mapa-pais-perto: #b3bac4;
+  --mapa-mudo: #e4e7eb;
+  --mapa-base: #c9ced6;
+}
+
+:root[data-tema="escuro"] .viagens-mapa {
+  --mapa-pais: #34383d;
+  --mapa-pais-perto: #4a4f56;
+  --mapa-mudo: #2b2e32;
+  --mapa-base: #34383d;
+}
+
+.viagens-pais { fill: var(--mapa-pais); stroke: var(--cor-superficie); stroke-width: 0.6; cursor: pointer; transition: fill 0.15s; }
+.viagens-pais:hover { fill: var(--mapa-pais-perto); }
+.viagens-pais--praca { fill: color-mix(in srgb, var(--cor-ouro) 30%, var(--mapa-base)); }
+.viagens-pais--praca:hover { fill: color-mix(in srgb, var(--cor-ouro) 45%, var(--mapa-base)); }
+.viagens-pais--mudo, .viagens-pais--mudo:hover { fill: var(--mapa-mudo); cursor: default; }
+.viagens-pais--origem, .viagens-pais--origem:hover { fill: color-mix(in srgb, var(--cor-marca) 32%, var(--mapa-base)); cursor: default; }
+.viagens-pais--sel, .viagens-pais--sel:hover { fill: var(--cor-marca); }
+.viagens-rota { fill: none; stroke: var(--cor-marca); stroke-width: 1.8; stroke-dasharray: 5 5; stroke-linecap: round; }
+.viagens-pino { fill: var(--cor-ouro); stroke: var(--cor-superficie); stroke-width: 1.2; cursor: pointer; }
+.viagens-pino--sel { fill: var(--cor-marca); stroke: #fff; }
+.viagens-origem { fill: #fff; stroke: var(--cor-marca); stroke-width: 2.5; }
+
+.viagens-mapa__dica {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 36px);
+  padding: 6px 12px;
+  font-size: 12.5px;
+  color: var(--cor-texto-secundario);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.viagens-mapa__dica b { font-weight: 620; color: var(--cor-texto); }
+
+.viagens-legenda { display: flex; flex-wrap: wrap; gap: 16px; padding: 0 20px 16px; font-size: 12px; color: var(--cor-texto-suave); }
+.viagens-legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; }
+.viagens-legenda__aqui { background: color-mix(in srgb, var(--cor-marca) 32%, var(--mapa-base)); }
+.viagens-legenda__praca { background: color-mix(in srgb, var(--cor-ouro) 30%, var(--mapa-base)); }
+.viagens-legenda .viagens-legenda__pequena { background: var(--cor-ouro); border-radius: 50%; }
+.viagens-legenda__destino { background: var(--cor-marca); }
+
+/* ---------------------------------------------------------------- o Brasil e o Mundo (29/10/2026)
+   Os dois mapas no mesmo cartão, trocados pelas pílulas do alto (js/paginas/jogo-viagens.js). No Brasil, o desenho é o
+   do recorte (servicos/jogo_das_viagens.py), e as cidades são botões que o JS põe em por cento sobre ele (data-x e
+   data-y; o CSP não deixa o style no HTML): o nome fica do tamanho de texto em qualquer tela, e o teclado chega a
+   cada uma. */
+[data-viagens-no][hidden], [data-viagens-so][hidden] { display: none; }
+.viagens-modo { margin: 0; padding: 16px 20px 0; }
+.viagens-brasil { padding: 8px 14px 14px; }
+.viagens-brasil__desenho { position: relative; width: 100%; }
+.viagens-brasil__mapa { display: block; width: 100%; height: auto; }
+.viagens-brasil__rotas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.viagens-brasil__mapa .mapa-brasil__uf { fill: var(--mapa-mudo); stroke: var(--cor-superficie); stroke-width: 1.4; }
+.viagens-brasil__mapa .viagens-uf { fill: var(--mapa-pais-perto); }
+.viagens-brasil__mapa .viagens-uf--aqui { fill: color-mix(in srgb, var(--cor-marca) 32%, var(--mapa-base)); }
+.viagens-rota--brasil { stroke-width: 2.6; stroke-dasharray: 7 7; }
+
+.viagens-cidade {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font: inherit;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transform: translate(-7px, -50%);  /* o centro do ponto em cima da cidade */
+}
+
+.viagens-cidade:not([data-posta]) { visibility: hidden; }
+
+.viagens-cidade--esquerda { flex-direction: row-reverse; transform: translate(calc(-100% + 7px), -50%); }
+
+.viagens-cidade__ponto {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  background: var(--cor-superficie);
+  border: 2.5px solid var(--cor-texto-suave);
+  border-radius: 50%;
+  transition: background-color var(--duracao-2), border-color var(--duracao-2), box-shadow var(--duracao-2);
+}
+
+.viagens-cidade__nome {
+  padding: 2px 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--cor-superficie) 82%, transparent);
+  border-radius: var(--raio-pilula);
+}
+
+.viagens-cidade:hover { color: var(--cor-texto); }
+.viagens-cidade:hover .viagens-cidade__ponto { border-color: var(--cor-marca); }
+.viagens-cidade:focus-visible { outline: none; }
+.viagens-cidade:focus-visible .viagens-cidade__nome { box-shadow: var(--anel-foco); }
+.viagens-cidade[aria-pressed="true"] { z-index: 1; color: var(--cor-texto); }
+.viagens-cidade[aria-pressed="true"] .viagens-cidade__nome { font-weight: 700; }
+
+.viagens-cidade[aria-pressed="true"] .viagens-cidade__ponto {
+  background: var(--cor-marca);
+  border-color: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-marca) 30%, transparent);
+}
+
+.viagens-cidade:disabled { cursor: default; }
+.viagens-cidade--aqui { color: var(--cor-texto); }
+.viagens-cidade--aqui .viagens-cidade__ponto { background: #fff; border: 3.5px solid var(--cor-marca); }
+.viagens-legenda .viagens-legenda__cidade { box-sizing: border-box; background: var(--cor-superficie); border: 2px solid var(--cor-texto-suave); border-radius: 50%; }
+
+/* ---------------------------------------------------------------- os cartões da coluna */
+.viagens-cartao { padding: 0; }
+
+.viagens-cartao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 20px 12px;
+}
+
+.viagens-cartao__topo .cartao-jogo__titulo { margin: 0; font-size: 17px; }
+.viagens-cartao__corpo { display: grid; gap: 12px; padding: 0 20px 18px; }
+.viagens-suave { font-size: 12.5px; color: var(--cor-texto-suave); }
+.viagens-texto { margin: 0; font-size: 13.5px; }
+
+.viagens-destino__corpo { padding-top: 18px; }
+.viagens-destino__nome { display: grid; gap: 2px; }
+.viagens-destino__cidade { font-family: var(--fonte-titulo); font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.viagens-destino__pais { font-size: 14px; color: var(--cor-texto-secundario); }
+.viagens-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.viagens-numeros > span { display: grid; gap: 2px; }
+.viagens-numero { font-family: var(--fonte-mono); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.viagens-destino__acoes { display: flex; gap: 8px; }
+.viagens-destino__acoes .botao--primario { flex: 1; }
+
+.viagens-praca {
+  display: grid;
+  padding: 12px 16px;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: 14px;
+}
+
+.viagens-praca[hidden] { display: none; }
+.viagens-praca .viagens-linha { min-height: 32px; padding: 5px 0; font-size: 13.5px; }
+.viagens-linhas { display: grid; }
+
+.viagens-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 0;
+  font-size: 14px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.viagens-linha:first-child { border-top: 0; }
+.viagens-linha > span { min-width: 0; color: var(--cor-texto-secundario); }
+.viagens-linha > b { font-family: var(--fonte-mono); font-size: 13.5px; font-weight: 600; text-align: right; white-space: nowrap; }
+
+.viagens-aviso {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-ouro-suave);
+  border: 1px solid color-mix(in srgb, var(--cor-ouro) 25%, transparent);
+  border-radius: 12px;
+}
+
+.viagens-aviso .icone { flex: none; width: 18px; height: 18px; color: var(--cor-ouro); }
+.viagens-aviso--erro { background: var(--cor-erro-suave); border-color: color-mix(in srgb, var(--cor-erro) 25%, transparent); }
+.viagens-aviso--erro .icone { color: var(--cor-erro); }
+[data-viagens-classes] .opcao[hidden] { display: none; }  /* a aeronave própria fora da América do Sul */
+.viagens-declarar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.viagens-declarar form { margin: 0; }
+.viagens-declarar .botao { width: 100%; }
+.viagens-declarar .botao--escolhido { color: var(--cor-marca); border-color: var(--cor-marca); background: var(--cor-marca-suave); }
+
+/* ---------------------------------------------------------------- a alfândega */
+.viagens-alfandega { display: grid; gap: 14px; }
+
+.viagens-voo {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+}
+
+.viagens-voo__rota {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.viagens-voo__rota .icone { flex: none; width: 20px; height: 20px; color: var(--cor-marca); transform: rotate(90deg); }
+.viagens-canais { display: grid; gap: 10px; }
+.viagens-canais form { margin: 0; }
+
+.viagens-canal {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  font: inherit;
+  color: var(--cor-texto);
+  text-align: left;
+  cursor: pointer;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+}
+
+.viagens-canal:hover { background: var(--cor-realce); }
+.viagens-canal:focus-visible { outline: 2px solid var(--cor-marca); outline-offset: 2px; }
+.viagens-canal__ponto { width: 14px; height: 14px; border-radius: 50%; }
+.viagens-canal__ponto--verde { background: var(--cor-sucesso); }
+.viagens-canal__ponto--vermelho { background: var(--cor-erro); }
+.viagens-canal b { display: block; font-size: 15px; font-weight: 650; }
+.viagens-canal small { font-size: 12px; color: var(--cor-texto-suave); }
+.viagens-canal .icone { width: 18px; height: 18px; color: var(--cor-texto-suave); }
+.viagens-resultado { display: grid; gap: 10px; padding: 16px; border-radius: 16px; }
+.viagens-resultado--ok { background: var(--cor-sucesso-suave); border: 1px solid color-mix(in srgb, var(--cor-sucesso) 30%, transparent); }
+.viagens-resultado--mal { background: var(--cor-erro-suave); border: 1px solid color-mix(in srgb, var(--cor-erro) 30%, transparent); }
+.viagens-resultado--info { background: var(--cor-info-suave); border: 1px solid color-mix(in srgb, var(--cor-info) 30%, transparent); }
+.viagens-resultado__titulo { font-family: var(--fonte-titulo); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.viagens-resultado__nota { font-size: 12.5px; color: var(--cor-texto-secundario); }
+.viagens-resultado .viagens-linha { border-top-color: color-mix(in srgb, var(--cor-texto) 10%, transparent); }
+
+@media (max-width: 1100px) {
+  .viagens-pagina { grid-template-columns: minmax(0, 1fr); }
+  .viagens-pagina--alfandega .viagens-lado { order: -1; }  /* no pouso da volta, a alfândega vem antes do mapa */
+}
+
+@media (max-width: 600px) {
+  .viagens-busca { width: 100%; }
+  .viagens-pilulas { width: 100%; }
+  .viagens-mapa__dica { top: 8px; left: 10px; font-size: 11.5px; }
+  .viagens-legenda { gap: 10px; padding: 0 14px 12px; }
+  .viagens-modo { padding: 14px 14px 0; }
+  .viagens-brasil { padding: 6px 6px 12px; }
+  .viagens-cidade__nome { padding: 1px 5px; font-size: 11.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viagens-pais, .viagens-cidade__ponto { transition: none; }
+}

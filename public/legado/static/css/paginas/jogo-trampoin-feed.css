@@ -1,0 +1,511 @@
+/* O feed do Trampo in (a T2, 18/10/2026; docs/11, "O Trampo in no jogo"; docs/17): o Início, o post, o Em alta, o
+   Talvez você conheça, a Atividade e os seguidores do perfil, no desenho aprovado (prints-trampoin/inicio.png e os do
+   perfil, com o CSS dos mockups em prints-trampoin/fonte/static/trampoin.css). As cores, as letras, os botões e a
+   moldura são os do app (css/paginas/jogo-trampoin.css, --ti-*), que vem antes deste. */
+
+/* ================================================================ as cores do confete */
+/* O confete do Novo cargo: as cores da marca, iguais nos dois temas. */
+.corpo-jogo[data-trampoin] {
+  --ti-confete-1: #5d2cd8;
+  --ti-confete-2: #e0457b;
+  --ti-confete-3: #e2a02d;
+  --ti-confete-4: #14b886;
+  --ti-parabens: #44712e; /* o fundo do ícone dos parabéns */
+}
+
+:root[data-tema="escuro"] .corpo-jogo[data-trampoin] { --ti-parabens: #4f8a35; }
+
+/* ================================================================ o Início: as três colunas */
+.ti-inicio {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 22px;
+}
+
+.ti-avatar--40 { width: 40px; height: 40px; font-size: 14px; }
+
+.ti-disponivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-verde);
+  background: var(--ti-verde-suave);
+  border-radius: 999px;
+}
+
+.ti-disponivel .icone { width: 14px; height: 14px; stroke-width: 2.2; }
+
+.ti-mais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+}
+
+.ti-mais:hover { color: var(--ti-texto); background: var(--ti-hover); }
+.ti-mais .icone { width: 16px; height: 16px; }
+
+.ti-voltar-ao-feed { justify-self: start; margin: -2px 0 2px -2px; font-size: 14px; }
+.ti-voltar-ao-feed .icone { width: 18px; height: 18px; }
+
+/* ================================================================ o cartão de quem olha, à esquerda */
+.ti-eu__capa { height: 58px; background: var(--ti-capa); }
+/* A capa roxa no cartão pequeno, como a do desenho aprovado (a do perfil é a mesma, maior). */
+.ti-eu__capa.ti-capa--roxo {
+  background:
+    radial-gradient(circle at 18% 120%, rgb(255 255 255 / 0.22) 0 28%, transparent 29%),
+    radial-gradient(circle at 92% -30%, rgb(255 255 255 / 0.18) 0 34%, transparent 35%),
+    var(--ti-capa);
+}
+
+.ti-eu__corpo { padding: 0 16px 14px; }
+.ti-eu__foto { display: inline-grid; margin-top: -38px; padding: 3px; background: var(--ti-cartao); border-radius: 50%; }
+.ti-eu__nome { display: block; margin-top: 8px; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.ti-eu__titulo { margin-top: 2px; font-size: 12.5px; color: var(--ti-texto); }
+.ti-eu__lugar { margin-top: 4px; font-size: 12px; color: var(--ti-texto-2); }
+.ti-eu__onde { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 600; }
+
+.ti-numeros { display: grid; padding: 8px 0; border-top: 1px solid var(--ti-linha); }
+
+.ti-numeros a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+}
+
+.ti-numeros a:hover { background: var(--ti-hover); }
+.ti-numeros b { font-weight: 600; color: var(--ti-roxo-texto); }
+
+.ti-atalhos { display: grid; padding: 8px 0; }
+
+.ti-atalhos a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ti-atalhos a:hover { background: var(--ti-hover); }
+.ti-atalhos .icone { width: 18px; height: 18px; color: var(--ti-texto-2); }
+.ti-atalhos b { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ti-texto-2); }
+
+/* ================================================================ o começar publicação */
+.ti-compor { padding: 12px 16px 6px; }
+.ti-compor__linha { display: flex; align-items: center; gap: 10px; }
+
+.ti-compor__campo {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--ti-texto-3);
+  border-radius: 999px;
+}
+
+.ti-compor__campo:hover { background: var(--ti-hover); }
+.ti-compor__acoes { display: flex; justify-content: space-around; margin-top: 4px; }
+
+.ti-compor__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.ti-compor__acao:hover { background: var(--ti-hover); }
+.ti-compor__acao .icone { width: 22px; height: 22px; stroke-width: 1.9; }
+.ti-compor__acao--foto .icone { color: #378fe9; }
+.ti-compor__acao--disponivel .icone { color: var(--ti-verde); }
+.ti-compor :disabled { cursor: not-allowed; opacity: 0.55; }
+
+/* ================================================================ o post */
+.ti-post { padding-top: 12px; scroll-margin-top: calc(var(--altura-sistema, 60px) + 70px); }
+
+.ti-post__motivo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px 16px 10px;
+  padding-bottom: 9px;
+  font-size: 12px;
+  color: var(--ti-texto-2);
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-post__motivo .ti-nome { font-weight: 600; color: var(--ti-texto); }
+.ti-post__motivo .ti-avatar { width: 20px; height: 20px; font-size: 8px; }
+
+.ti-post__alto { display: flex; align-items: flex-start; gap: 8px; padding: 0 16px; }
+.ti-post__alto form { display: contents; }
+.ti-post__foto-do-autor { display: inline-flex; flex: none; border-radius: 50%; }
+.ti-post__quem { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
+.ti-post__quem .ti-nome { justify-self: start; font-size: 14px; }
+.ti-post__quem .ti-linha-2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-post__quando { display: inline-flex; align-items: center; gap: 4px; justify-self: start; font-size: 12px; color: var(--ti-texto-2); }
+.ti-post__quando:hover { text-decoration: underline; }
+.ti-post__quando .icone { width: 13px; height: 13px; }
+.ti-post__seguir { margin-top: 2px; }
+.ti-post__seguir.ti-botao { min-height: 28px; padding: 3px 10px; border: 0; }
+.ti-post__seguir.ti-botao:hover { box-shadow: none; }
+.ti-post__mais { margin: -4px -8px 0 0; }
+
+.ti-post__texto {
+  padding: 10px 16px 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.ti-post__texto a,
+.ti-post__assunto { font-weight: 600; color: var(--ti-roxo-texto); }
+.ti-post__texto a:hover { text-decoration: underline; }
+.ti-post__foto { display: block; width: 100%; height: auto; margin-top: 4px; background: var(--ti-cartao-2); }
+
+/* O post de dentro do compartilhado com texto: o alto pequeno, o texto e a foto, num quadro que abre o original. */
+.ti-post__dentro {
+  display: grid;
+  gap: 8px;
+  margin: 4px 16px 0;
+  padding-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--ti-linha);
+  border-radius: 8px;
+}
+
+.ti-post__dentro:hover { border-color: var(--ti-roxo-borda); }
+.ti-post__dentro-alto { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.ti-post__dentro-alto b { font-size: 14px; font-weight: 600; }
+.ti-post__dentro-alto small { font-size: 12px; color: var(--ti-texto-2); }
+.ti-post__dentro-texto { display: -webkit-box; padding: 0 12px 4px; overflow: hidden; font-size: 14px; line-height: 1.5; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+.ti-post__dentro > .ti-post__foto { margin-top: 0; }
+
+.ti-post__numeros {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px;
+  padding: 9px 0 8px;
+  font-size: 12px;
+  color: var(--ti-texto-2);
+}
+
+.ti-post__numeros[hidden] { display: none; }
+.ti-post__curtidas { display: inline-flex; align-items: center; gap: 4px; }
+.ti-post__curtidas[hidden] { display: none; }
+.ti-post__conversa { margin-left: auto; }
+.ti-post__conversa:hover { color: var(--ti-roxo-texto); text-decoration: underline; }
+
+.ti-reacao {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  color: #fff;
+  background: var(--ti-roxo);
+  border: 1.5px solid var(--ti-cartao);
+  border-radius: 50%;
+}
+
+.ti-reacao[hidden] { display: none; }
+.ti-reacao .icone { width: 10px; height: 10px; stroke-width: 2.6; }
+.ti-reacao--parabens { color: #fff; background: var(--ti-parabens); }
+.ti-reacao + .ti-reacao--parabens { margin-left: -6px; }
+:root[data-tema="escuro"] .ti-reacao:not(.ti-reacao--parabens) { color: var(--ti-sobre-roxo); }
+
+.ti-post__acoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 8px;
+  padding: 2px 0 4px;
+  border-top: 1px solid var(--ti-linha);
+}
+
+.ti-post__acoes form { display: contents; }
+
+.ti-post__acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.ti-post__acao:hover { color: var(--ti-texto); background: var(--ti-hover); }
+.ti-post__acao:disabled { cursor: not-allowed; opacity: 0.55; }
+.ti-post__acao .icone { width: 21px; height: 21px; stroke-width: 1.8; }
+.ti-post__acao[aria-pressed="true"] { color: var(--ti-roxo-texto); }
+.ti-post__acao[aria-pressed="true"] .icone { fill: currentColor; fill-opacity: 0.18; stroke-width: 2; }
+
+.ti-comentarios { display: grid; gap: 10px; padding: 4px 16px 14px; }
+.ti-comentarios[hidden] { display: none; }
+.ti-comentarios--campo { padding-top: 6px; }
+.ti-comentarios--campo + .ti-comentarios { padding-top: 0; }
+
+.ti-comentar { display: flex; align-items: flex-start; gap: 8px; }
+.ti-comentar[hidden] { display: none; }
+
+.ti-comentar__campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 200px;
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ti-texto);
+  resize: none;
+  background: none;
+  border: 1px solid var(--ti-texto-3);
+  border-radius: 20px;
+  outline: 0;
+}
+
+.ti-comentar__campo::placeholder { color: var(--ti-texto-2); }
+.ti-comentar__campo:focus { border-color: var(--ti-roxo-texto); box-shadow: 0 0 0 1px var(--ti-roxo-texto); }
+.ti-comentar .ti-botao { align-self: center; }
+
+.ti-comentario { display: flex; align-items: flex-start; gap: 8px; scroll-margin-top: calc(var(--altura-sistema, 60px) + 70px); }
+.ti-comentario__balao { flex: 1; min-width: 0; padding: 8px 12px 10px; background: var(--ti-cartao-2); border-radius: 0 8px 8px; }
+.ti-comentario__alto { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ti-comentario__alto .ti-nome { font-size: 13px; }
+.ti-comentario__lado { display: inline-flex; flex: none; align-items: center; gap: 2px; }
+.ti-comentario__mais.ti-botao--icone { width: 24px; min-height: 24px; margin: -4px -6px -4px 0; }
+.ti-comentario__mais.ti-botao--icone .icone { width: 16px; height: 16px; }
+.ti-comentario__texto { margin-top: 4px; font-size: 13.5px; overflow-wrap: anywhere; white-space: pre-line; }
+
+/* ================================================================ a vaga dentro do post e a conquista */
+/* O cartão inteiro abre a vaga (o link do cargo se estica sobre ele); o Candidatar fica por cima. */
+.ti-vaga-no-post {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 16px 0;
+  padding: 14px;
+  background: var(--ti-cartao-2);
+  border: 1px solid var(--ti-linha);
+  border-radius: 8px;
+}
+
+.ti-vaga-no-post:hover { border-color: var(--ti-roxo-borda); }
+.ti-vaga-no-post__texto { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.ti-vaga-no-post__cargo { justify-self: start; font-size: 16px; font-weight: 600; color: var(--ti-texto); }
+a.ti-vaga-no-post__cargo::after { position: absolute; inset: 0; content: ""; border-radius: 8px; }
+a.ti-vaga-no-post__cargo:hover { text-decoration: underline; }
+.ti-vaga-no-post__texto .ti-linha-2 { font-size: 13px; }
+.ti-vaga-no-post > .ti-botao,
+.ti-vaga-no-post > .ti-etiqueta { position: relative; z-index: 1; }
+
+.ti-conquista {
+  margin: 4px 16px 0;
+  overflow: hidden;
+  border: 1px solid var(--ti-linha);
+  border-radius: 8px;
+}
+
+.ti-conquista__arte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 188px;
+  background:
+    radial-gradient(circle at 50% 60%, rgb(255 255 255 / 0.8) 0 18%, transparent 19%),
+    linear-gradient(160deg, #efe9ff 0%, #f8e9f3 55%, #fff4dc 100%);
+}
+
+:root[data-tema="escuro"] .ti-conquista__arte {
+  background:
+    radial-gradient(circle at 50% 60%, rgb(255 255 255 / 0.07) 0 18%, transparent 19%),
+    linear-gradient(160deg, #2b2150 0%, #3a2140 55%, #3d321c 100%);
+}
+
+.ti-conquista__confete { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ti-confete--1 { fill: var(--ti-confete-1); opacity: 0.75; }
+.ti-confete--2 { fill: var(--ti-confete-2); opacity: 0.75; }
+.ti-confete--3 { fill: var(--ti-confete-3); opacity: 0.85; }
+.ti-confete--4 { fill: var(--ti-confete-4); opacity: 0.8; }
+.ti-conquista__fotos { position: relative; display: flex; align-items: center; }
+.ti-conquista__fotos .ti-avatar { box-shadow: 0 0 0 4px var(--ti-cartao); }
+.ti-conquista__fotos .ti-marca { position: relative; z-index: 1; align-self: flex-end; margin: 0 0 -4px -22px; box-shadow: 0 0 0 3px var(--ti-cartao); }
+.ti-conquista__texto { display: grid; gap: 2px; padding: 12px 16px 14px; text-align: center; background: var(--ti-cartao); }
+.ti-conquista__titulo { font-size: 16px; font-weight: 600; }
+.ti-conquista__texto form { display: contents; }
+.ti-conquista__texto .ti-botao { justify-self: center; margin-top: 8px; }
+.ti-conquista__texto .ti-botao[aria-pressed="true"] { color: var(--ti-sobre-roxo); background: var(--ti-roxo); border-color: var(--ti-roxo); }
+.ti-conquista__texto .ti-botao[aria-pressed="true"] .icone { fill: none; }
+
+/* ================================================================ a coluna da direita */
+.ti-alta { padding: 14px 0 6px; }
+.ti-alta__titulo { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; font-weight: 600; }
+.ti-alta__dica { display: inline-grid; place-items: center; color: var(--ti-texto-2); cursor: help; border-radius: 50%; }
+.ti-alta__dica .icone { width: 16px; height: 16px; }
+.ti-alta__sub { margin: 10px 16px 2px; font-size: 12px; font-weight: 600; color: var(--ti-texto-2); }
+.ti-alta ol,
+.ti-alta ul { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.ti-alta__item {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 0 6px;
+  padding: 5px 16px;
+}
+
+.ti-alta__item:hover { background: var(--ti-hover); }
+.ti-alta__item::before { content: "•"; grid-row: span 2; font-size: 16px; line-height: 1.1; color: var(--ti-texto-2); }
+.ti-alta__item b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ti-alta__item small { font-size: 12px; color: var(--ti-texto-2); }
+
+.ti-quem-contrata { display: flex; align-items: center; gap: 10px; padding: 6px 16px; }
+.ti-quem-contrata:hover { background: var(--ti-hover); }
+.ti-quem-contrata b { font-size: 14px; font-weight: 600; }
+.ti-quem-contrata small { font-size: 12px; color: var(--ti-texto-2); }
+
+.ti-pessoa__texto .ti-seguir { justify-self: start; margin-top: 6px; }
+.ti-pessoas--pagina { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 0 10px; }
+
+/* ================================================================ o seguir */
+.ti-seguir { display: inline-flex; margin: 0; }
+.ti-seguir__mais,
+.ti-seguir__visto { display: inline-flex; }
+.ti-seguir [aria-pressed="true"] .ti-seguir__mais,
+.ti-seguir [aria-pressed="false"] .ti-seguir__visto { display: none; }
+/* Seguindo: o botão principal (o do perfil) fica neutro, como no LinkedIn. */
+.ti-seguir .ti-botao--principal[aria-pressed="true"] { color: var(--ti-texto-2); background: transparent; border-color: var(--ti-texto-2); }
+.ti-seguir .ti-botao--principal[aria-pressed="true"]:hover { color: var(--ti-texto); background: var(--ti-hover); }
+.ti-seguir .ti-botao[aria-pressed="true"] .icone { fill: none; }
+.ti-empresa .ti-seguir { margin-left: auto; }
+.ti-empresa .ti-pilha { flex: 1; }
+
+/* ================================================================ o perfil: os seguidores e a Atividade */
+.ti-perfil__seguidores { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--ti-roxo-texto); }
+.ti-perfil__seguidores a:hover { text-decoration: underline; }
+.ti-perfil__acoes .ti-seguir { display: contents; }
+.ti-secao__alto small { display: block; font-size: 14px; font-weight: 600; color: var(--ti-roxo-texto); }
+
+.ti-atividade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+
+.ti-atividade__item {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--ti-linha);
+  border-radius: 8px;
+}
+
+.ti-atividade__item:hover { border-color: var(--ti-roxo-borda); }
+.ti-atividade__texto { display: -webkit-box; overflow: hidden; font-size: 14px; overflow-wrap: anywhere; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ti-atividade__pe { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ti-texto-2); }
+.ti-atividade__pe .ti-reacao { margin-right: 2px; }
+
+.ti-atividade-alto__filtros { padding: 0 16px 14px; }
+
+/* O "Mais" do perfil de outra pessoa: os links no jeito do "Adicionar seção". */
+.ti-adicionar a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ti-texto);
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-adicionar li:last-child a { border-bottom: 0; }
+.ti-adicionar a:hover { color: var(--ti-roxo-texto); }
+
+/* ================================================================ a prévia no feed (Suas vagas) */
+.ti-post--previa { padding-top: 0; padding-bottom: 14px; }
+.ti-previa .ti-vaga-no-post { flex-wrap: wrap; margin: 4px 14px 0; }
+.ti-previa .ti-vaga-no-post__texto { flex-basis: calc(100% - 68px); }
+.ti-previa .ti-vaga-no-post > .ti-botao { flex: 1 1 100%; }
+.ti-previa .ti-post__alto,
+.ti-previa .ti-post__texto { padding-inline: 14px; }
+.ti-previa__quem[hidden],
+.ti-previa__marca[hidden] { display: none; }
+.ti-previa__marca { display: inline-flex; }
+
+/* ================================================================ o pop-up do post */
+.ti-publicar__foto { position: relative; overflow: hidden; background: var(--ti-cartao-2); border-radius: 8px; }
+.ti-publicar__foto[hidden] { display: none; }
+.ti-publicar__foto img { display: block; width: 100%; max-height: 320px; object-fit: contain; }
+.ti-publicar__tirar.ti-botao { position: absolute; top: 8px; right: 8px; color: var(--ti-texto); background: var(--ti-cartao); border: 0; box-shadow: var(--ti-sombra); }
+.ti-publicar__rodape { align-items: center; }
+.ti-publicar__escolher { margin-right: auto; min-height: 40px; }
+.ti-publicar__erro { margin: 0; }
+
+/* ================================================================ as colunas encolhem com a moldura */
+@container trampoin (max-width: 1010px) {
+  .ti-inicio { grid-template-columns: 210px minmax(0, 1fr); }
+  .ti-inicio > .ti-coluna--direita { display: none; }
+}
+
+@container trampoin (max-width: 720px) {
+  .ti-inicio { grid-template-columns: minmax(0, 1fr); }
+  .ti-inicio > .ti-coluna--esquerda { display: none; }
+  .ti-atividade,
+  .ti-pessoas--pagina { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .ti-inicio { gap: 8px; }
+  .ti-voltar-ao-feed { margin: 4px 16px 0; }
+}
+
+@media (max-width: 600px) {
+  .ti-vaga-no-post { flex-wrap: wrap; }
+  .ti-vaga-no-post__texto { flex-basis: calc(100% - 68px); }
+  .ti-vaga-no-post > .ti-botao,
+  .ti-vaga-no-post > .ti-etiqueta { flex: 1 1 100%; justify-content: center; }
+  .ti-post__acao span { display: none; }
+  .ti-post__acao { gap: 0; }
+  .ti-conquista__arte { height: 156px; }
+}
+
+/* ================================================================ os itens salvos */
+.ti-salvos { display: grid; gap: 2px; padding: 16px; }
+.ti-salvos__titulo { margin: 0; font-size: 20px; font-weight: 600; }
+.ti-salvos__linha { margin: 0; font-size: 13px; color: var(--ti-texto-2); }
+.ti-salvos__vazio .icone { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; }
+
+/* Menos movimento: nada anda (o sistema já zera as animações). */
+@media (prefers-reduced-motion: reduce) {
+  .ti-post *,
+  .ti-compor * { transition: none !important; }
+}

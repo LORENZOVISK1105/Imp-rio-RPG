@@ -1,0 +1,78 @@
+/* Dica: balão que aparece ao passar o mouse ou focar um elemento com data-dica="texto".
+   Um balão só por página, posicionado pelo js/componentes/dica.js. */
+
+.dica {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--camada-aviso);
+  /* Sempre a largura do texto (até 260 px): perto da borda, o navegador encolheria o balão. */
+  width: max-content;
+  max-width: 260px;
+  padding: 7px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 520;
+  line-height: 1.4;
+  color: var(--cor-fundo);
+  background: var(--cor-texto);
+  border-radius: var(--raio-2);
+  box-shadow: var(--sombra-2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.97);
+  transition:
+    opacity var(--duracao-2) var(--curva-padrao),
+    transform var(--duracao-2) var(--curva-saida);
+}
+
+.dica[data-visivel] {
+  opacity: 1;
+  transform: none;
+}
+
+.dica__linha + .dica__linha {
+  margin-top: 2px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+
+/* O cartão (data-dica-cartao, 27/10/2026): o do selo do Blue, no padrão do X. O selo na cor dele e o título em negrito
+   em cima, o motivo embaixo, na superfície do tema, com a borda e a sombra das janelas. */
+.dica.dica--cartao {
+  max-width: 300px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  box-shadow: var(--sombra-3);
+}
+
+.dica__alto {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dica__icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--dica-cor, var(--cor-blue));
+}
+
+.dica__titulo {
+  font-weight: 700;
+}
+
+.dica__texto {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--cor-texto-suave);
+}

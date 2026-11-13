@@ -1,0 +1,688 @@
+/* Rankings (templates/jogo/rankings*.html e o protótipo, templates/prototipo/rankings.html). Os mais ricos
+   no visual da Forbes (copiado da LP,
+   css/paginas/inicio.css: preto e branco, logotipo em cima, título e posições em Playfair
+   Display, só aqui); os mais influentes e as maiores empresas no visual do sistema, com o
+   "powered by Time" só em texto. A personagem de quem joga (e a empresa dele) fica destacada na
+   posição dela. */
+
+.rankings {
+  align-items: stretch;
+}
+
+/* Setinhas de alta e baixa feitas em CSS (as fontes não têm triângulo). */
+.fortuna__variacao::before,
+.ranking-variacao--sobe::before,
+.ranking-variacao--desce::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-inline: 4px solid transparent;
+}
+
+.fortuna__variacao--sobe::before,
+.ranking-variacao--sobe::before {
+  border-bottom: 6px solid var(--cor-voto-sim);
+}
+
+.fortuna__variacao--desce::before,
+.ranking-variacao--desce::before {
+  border-top: 6px solid var(--cor-voto-nao);
+}
+
+/* ================================================================ Forbes */
+.forbes {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-5) var(--espaco-6);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-2);
+}
+
+.forbes__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.forbes__topo .logotipo-forbes {
+  height: 30px;
+}
+
+.forbes__cabecalho {
+  display: grid;
+  gap: var(--espaco-1);
+  padding-bottom: var(--espaco-4);
+  border-bottom: 3px solid var(--cor-texto);
+}
+
+.forbes__titulo {
+  margin: 0;
+  font-family: var(--fonte-serifada);
+  font-size: clamp(1.875rem, 1.3rem + 1.6vw, 2.625rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.forbes__subtitulo {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.forbes__lista {
+  display: grid;
+  align-content: start;
+  margin: calc(var(--espaco-2) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fortuna {
+  display: grid;
+  grid-template-columns: 2rem 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.fortuna:last-child {
+  border-bottom: 0;
+}
+
+.fortuna__posicao {
+  font-family: var(--fonte-serifada);
+  font-size: var(--titulo-sm);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  text-align: center;
+}
+
+.fortuna__quem,
+.fortuna__valores {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fortuna__valores {
+  justify-items: end;
+}
+
+.fortuna__nome {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--texto-md);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+a.fortuna__nome,
+.influente__quem a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.fortuna__nome:hover,
+.influente__quem a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Quem não divulga o patrimônio: a linha chega com um texto de mentira, e o borrão o cobre. */
+.fortuna--oculta .retrato,
+.fortuna--oculta .fortuna__quem,
+.fortuna--oculta .fortuna__valores {
+  filter: blur(6px);
+  opacity: 0.7;
+  user-select: none;
+}
+
+.fortuna__reservado {
+  display: inline-flex;
+  flex: none;
+  color: var(--cor-texto-suave);
+}
+
+.fortuna__reservado .icone {
+  width: 15px;
+  height: 15px;
+}
+
+.rankings__divulgar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.rankings__divulgar span {
+  display: grid;
+  gap: 1px;
+  font-size: var(--texto-sm);
+}
+
+.rankings__divulgar small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.rankings__vazio {
+  margin: 0;
+  padding: var(--espaco-6) 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* O cartão ao lado do ranking (o patrimônio, a influência) fica da altura dele, sem esticar até o fim da lista. */
+.rankings__lado {
+  align-self: start;
+}
+
+.fortuna__origem {
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fortuna__patrimonio {
+  font-size: var(--texto-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fortuna__variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fortuna__variacao--sobe { color: var(--cor-voto-sim); }
+.fortuna__variacao--desce { color: var(--cor-voto-nao); }
+
+/* A pílula "Você" e a linha destacada, nos dois rankings. */
+.fortuna__voce {
+  flex: none;
+  padding: 1px 7px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  border-radius: var(--raio-pilula);
+}
+
+.fortuna.fortuna--eu,
+.influente.influente--eu,
+.empresa-no-ranking.empresa-no-ranking--minha {
+  position: relative;
+  margin-inline: calc(var(--espaco-3) * -1);
+  padding-inline: var(--espaco-3);
+  background: var(--cor-marca-suave);
+  border-bottom-color: transparent;
+  border-radius: var(--raio-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-marca) 35%, transparent);
+}
+
+.js .fortuna--eu,
+.js .influente--eu,
+.js .empresa-no-ranking--minha {
+  animation: rankings-destacar 1.6s var(--curva-saida) 0.6s both;
+}
+
+/* O salto entre o topo da lista e a vizinhança de quem joga. */
+.forbes__salto {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.forbes__salto span {
+  flex: 1;
+  border-top: 1px dashed var(--cor-borda-forte);
+}
+
+.forbes__nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ mais influentes e maiores empresas */
+.influentes,
+.maiores-empresas {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-5) var(--espaco-6);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-2);
+}
+
+.influentes__topo,
+.maiores-empresas__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 3px solid var(--cor-texto);
+}
+
+.influentes__titulo,
+.maiores-empresas__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.influentes__marca {
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.influentes__quando {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.influentes__lista,
+.maiores-empresas__lista {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* as páginas de cada ranking: 50 por página, com o atalho para a de quem joga */
+.rankings__paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.rankings__onde {
+  margin: 0 auto;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.influente {
+  display: grid;
+  grid-template-columns: 1.6rem 2rem 30px minmax(0, 1fr) minmax(88px, 0.45fr);
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.influente:last-child {
+  border-bottom: 0;
+}
+
+.influente__posicao {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.ranking-variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.ranking-variacao--sobe { color: var(--cor-voto-sim); }
+.ranking-variacao--desce { color: var(--cor-voto-nao); }
+.ranking-variacao--igual { color: var(--cor-texto-suave); }
+
+.influente__quem {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.influente__quem b {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.influente__quem small {
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.influente__pontos {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+
+.influente__pontos b {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.influente__pontos .barra {
+  width: 100%;
+}
+
+.maiores-empresas__nota {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.empresa-no-ranking {
+  display: grid;
+  grid-template-columns: 1.6rem 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.empresa-no-ranking:last-child {
+  border-bottom: 0;
+}
+
+.empresa-no-ranking__posicao {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.empresa-no-ranking__quem {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.empresa-no-ranking__quem a {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.empresa-no-ranking__quem a:hover .empresa-no-ranking__nome {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.empresa-no-ranking__quem b {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.empresa-no-ranking__nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empresa-no-ranking__quem small {
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empresa-no-ranking__valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* As empresas de quem joga, no cartão do lado: a marca, o nome com a posição e o valor. */
+.minhas-no-ranking {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.minhas-no-ranking a {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2);
+  margin-inline: calc(var(--espaco-2) * -1);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--raio-2);
+}
+
+.minhas-no-ranking a:hover {
+  background: var(--cor-superficie-suave);
+}
+
+.minhas-no-ranking__quem {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.minhas-no-ranking__quem b {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.minhas-no-ranking__quem small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.minhas-no-ranking a > b {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ================================================================ patrimônio e influência */
+.patrimonio__total {
+  margin: 0;
+  font-size: var(--titulo-sm);
+  font-weight: 600;
+}
+
+.patrimonio__barra {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+}
+
+.patrimonio__barra .patrimonio__parte {
+  flex: 1 1 0;
+  min-width: 6px;
+  transition: flex-grow var(--duracao-5) var(--curva-saida);
+}
+
+.patrimonio__parte--saldo { background: var(--cor-inverso-serie-1); }
+.patrimonio__parte--acoes { background: var(--cor-inverso-serie-2); }
+.patrimonio__parte--empresas { background: var(--cor-inverso-serie-3); }
+.patrimonio__parte--bens { background: var(--cor-ouro); }
+
+.patrimonio__legenda {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.patrimonio__legenda li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 3rem;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.patrimonio__legenda b {
+  font-weight: 600;
+}
+
+.patrimonio__legenda small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-align: right;
+}
+
+.patrimonio__fora {
+  color: var(--cor-texto-suave);
+}
+
+.patrimonio__fora .patrimonio__cor {
+  border: 1px dashed var(--cor-borda-forte);
+}
+
+.patrimonio__cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.componentes {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.componentes__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: center;
+}
+
+.componentes__item .barra {
+  grid-column: 1 / -1;
+}
+
+.componentes__nome {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+  font-weight: 560;
+}
+
+.componentes__valor {
+  font-size: var(--texto-md);
+  font-weight: 600;
+}
+
+.componentes__valor small {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+@keyframes rankings-destacar {
+  from {
+    background: color-mix(in srgb, var(--cor-marca) 40%, transparent);
+  }
+}
+
+/* ================================================================ larguras */
+@media (max-width: 600px) {
+  .forbes,
+  .influentes,
+  .maiores-empresas {
+    padding: var(--espaco-4);
+  }
+
+  .fortuna {
+    grid-template-columns: 1.6rem 36px minmax(0, 1fr) auto;
+    gap: var(--espaco-2);
+  }
+
+  /* No celular, o destaque da linha basta: a pílula empurraria o patrimônio. */
+  .fortuna__nome .fortuna__voce {
+    display: none;
+  }
+
+  .influente {
+    grid-template-columns: 1.4rem 1.6rem 30px minmax(0, 1fr) 3.2rem;
+    gap: var(--espaco-2);
+  }
+
+  .empresa-no-ranking {
+    grid-template-columns: 1.4rem 32px minmax(0, 1fr) auto;
+    gap: var(--espaco-2);
+  }
+
+  /* Como nos mais ricos: o destaque da linha basta, e a pílula empurraria o valor. */
+  .empresa-no-ranking__quem .fortuna__voce {
+    display: none;
+  }
+}

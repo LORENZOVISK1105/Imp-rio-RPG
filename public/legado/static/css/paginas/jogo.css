@@ -1,0 +1,3329 @@
+/* Casca das telas do jogo (templates/jogo/_base.html) e as peças comuns (jogo/_pecas.html).
+
+   Cara de sistema operacional: barra do sistema fixa no alto, menu lateral por área, com as páginas da seção aberta
+   embaixo dela, e o conteúdo em cartões densos, com rótulos técnicos em mono (docs/17-identidade-visual.md). A
+   tela usa a largura toda, e a troca de página é suave (ver "troca de página"). Estilo de uma tela só vai em
+   css/paginas/jogo-<slug>.css. */
+
+.corpo-jogo {
+  --altura-sistema: 60px;
+  --altura-faixa: 22px;
+  --largura-lateral: 248px;
+  --largura-da-tela: 1600px;
+
+  background: var(--cor-fundo-faixa);
+}
+
+/* Quem joga não tem a faixa embaixo da barra: ela fica só para o modo espectador. */
+.corpo-jogo--sem-faixa {
+  --altura-faixa: 0px;
+}
+
+/* ================================================================ troca de página
+   Sem recarregar a casca à vista: a barra, a lateral e as abas do celular ficam paradas, e só a tela troca, saindo
+   rápido e entrando com um passo curto para cima. Quem pede menos movimento vê a página nova direto. A troca de tema
+   (base.js) também usa as transições, sem esses nomes: eles só valem na troca de página. */
+@view-transition {
+  navigation: auto;
+  types: pagina-do-jogo;
+}
+
+:root:active-view-transition-type(pagina-do-jogo) .sistema { view-transition-name: sistema; }
+:root:active-view-transition-type(pagina-do-jogo) .lateral { view-transition-name: lateral; }
+:root:active-view-transition-type(pagina-do-jogo) .abas-do-jogo { view-transition-name: abas-do-jogo; }
+:root:active-view-transition-type(pagina-do-jogo) .tela { view-transition-name: tela; }
+
+::view-transition-group(sistema),
+::view-transition-group(lateral),
+::view-transition-group(abas-do-jogo),
+::view-transition-group(tela),
+::view-transition-old(sistema),
+::view-transition-new(sistema),
+::view-transition-old(lateral),
+::view-transition-new(lateral),
+::view-transition-old(abas-do-jogo),
+::view-transition-new(abas-do-jogo) {
+  animation: none;
+}
+
+::view-transition-old(tela) {
+  animation: tela-sai var(--duracao-1) ease-out both;
+}
+
+::view-transition-new(tela) {
+  animation: tela-entra var(--duracao-2) var(--curva-saida) both;
+}
+
+@keyframes tela-sai {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tela-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* No jogo, nada entra animando ao abrir a página: a tela já chega pronta (o data-revelar é da LP). */
+.js .corpo-jogo [data-revelar] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+:root[data-tema="escuro"] .corpo-jogo {
+  background: var(--cor-fundo);
+}
+
+.corpo-jogo {
+  scroll-padding-top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+}
+
+/* ================================================================ barra do sistema */
+.sistema {
+  position: sticky;
+  top: 0;
+  z-index: var(--camada-topo);
+  background: color-mix(in srgb, var(--cor-superficie) 84%, transparent);
+  border-bottom: 1px solid var(--cor-borda);
+  -webkit-backdrop-filter: saturate(1.8) blur(18px);
+  backdrop-filter: saturate(1.8) blur(18px);
+}
+
+.sistema__barra {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  height: var(--altura-sistema);
+  padding-inline: var(--espaco-4) var(--espaco-4);
+}
+
+.sistema__marca {
+  flex: none;
+  width: calc(var(--largura-lateral) - var(--espaco-4) * 2);
+}
+
+.sistema__busca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex: 1;
+  max-width: 420px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 var(--espaco-2) 0 var(--espaco-3);
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+  text-align: left;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: border-color var(--duracao-2), background-color var(--duracao-2), box-shadow var(--duracao-2);
+}
+
+.sistema__busca:hover {
+  border-color: var(--cor-borda-forte);
+  background: var(--cor-superficie);
+}
+
+.sistema__busca:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.sistema__busca .icone {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.sistema__busca-texto {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sistema__atalho {
+  flex: none;
+  padding: 2px 7px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+}
+
+/* O relógio do tick: o coração do sistema. */
+.sistema__relogio {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-left: auto;
+  padding: 6px 14px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  white-space: nowrap;
+}
+
+.sistema__tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-ouro);
+}
+
+.sistema__pulso {
+  width: 7px;
+  height: 7px;
+  color: var(--cor-ouro);
+  background: currentColor;
+  border-radius: 50%;
+  animation: pulsar 2.2s var(--curva-padrao) infinite;
+}
+
+.sistema__data {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.sistema__contagem {
+  color: var(--cor-texto-suave);
+}
+
+.sistema__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/* O saldo no topo: o link da Carteira e o olho, que esconde e mostra o valor (o cookie "saldo", lido no base.html, põe
+   data-saldo="oculto" no <html>; o jogo.js troca na hora). */
+.sistema__saldo {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 4px 0 12px;
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-2);
+}
+
+.sistema__saldo:hover {
+  background: var(--cor-realce);
+}
+
+.sistema__saldo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.sistema__saldo-link:hover {
+  color: var(--cor-texto);
+}
+
+.sistema__saldo-link .icone {
+  width: 17px;
+  height: 17px;
+  color: var(--cor-marca);
+}
+
+.sistema__olho {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  padding: 0;
+  color: var(--cor-texto-suave);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.sistema__olho:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.sistema__olho:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.sistema__olho .icone {
+  width: 16px;
+  height: 16px;
+}
+
+[data-saldo="oculto"] .saldo-visivel,
+[data-saldo="oculto"] .sistema__olho-aberto,
+:root:not([data-saldo="oculto"]) .saldo-oculto,
+:root:not([data-saldo="oculto"]) .sistema__olho-fechado {
+  display: none;
+}
+
+.saldo-oculto[aria-hidden="true"] {
+  letter-spacing: 0.08em;
+}
+
+/* Com empresa, a barra mostra as duas contas: a pessoal (PF) e a da empresa (PJ), cada uma com a sigla pequena. No
+   celular, fica só o ícone da pessoal. */
+.sistema__conta {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--cor-texto-suave);
+}
+
+.sistema__saldo-link--pj {
+  margin-left: 12px;
+}
+
+.sistema__botao {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--cor-texto-secundario);
+  background: transparent;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--duracao-2), color var(--duracao-2);
+}
+
+.sistema__botao:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.sistema__botao:focus-visible,
+.sistema__eu:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.sistema__botao .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.sistema__contador {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #ffffff;
+  background: var(--cor-erro);
+  border: 2px solid var(--cor-superficie);
+  border-radius: var(--raio-pilula);
+  box-sizing: content-box;
+}
+
+.sistema__eu {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  height: 44px;
+  padding: 0 10px 0 4px;
+  font: inherit;
+  color: var(--cor-texto);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: background-color var(--duracao-2), border-color var(--duracao-2);
+}
+
+.sistema__eu:hover {
+  background: var(--cor-realce);
+}
+
+.sistema__eu-texto {
+  display: grid;
+  line-height: 1.2;
+}
+
+.sistema__eu-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.sistema__eu-texto small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.sistema__eu-seta {
+  width: 15px;
+  height: 15px;
+  color: var(--cor-texto-suave);
+}
+
+.sistema__faixa {
+  margin: 0;
+  height: var(--altura-faixa);
+  font-size: 10px;
+  line-height: var(--altura-faixa);
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--cor-faixa-do-sistema);
+  background: var(--cor-faixa-do-sistema-fundo);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ casca */
+.conteudo--jogo {
+  display: flex;
+}
+
+.jogo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--largura-lateral) minmax(0, 1fr);
+  min-width: 0;
+}
+
+.jogo__principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tela {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-5);
+  width: 100%;
+  max-width: var(--largura-da-tela);
+  margin-inline: auto;
+  padding: var(--espaco-5) clamp(var(--espaco-4), 2.4vw, var(--espaco-6)) var(--espaco-8);
+}
+
+/* ================================================================ menu lateral */
+.lateral {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa) + 1px);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: calc(100vh - var(--altura-sistema) - var(--altura-faixa) - 1px);
+  padding: var(--espaco-4) var(--espaco-3) var(--espaco-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--cor-superficie);
+  border-right: 1px solid var(--cor-borda);
+  scrollbar-width: thin;
+}
+
+.barra {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  background: var(--cor-realce);
+  border-radius: var(--raio-pilula);
+}
+
+.barra > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progresso, 0%);
+  background: var(--cor-marca);
+  border-radius: inherit;
+  transition: width var(--duracao-5) var(--curva-saida);
+}
+
+.lateral__grupo {
+  display: grid;
+}
+
+.lateral__lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* O grupo que abre e fecha (20/10/2026): a alça é o título do grupo com a seta; a gaveta desliza, e o que está
+   fechado sai do teclado e do clique (a visibilidade, que espera o fim da animação). A lista dentro da gaveta tem a
+   folga dos lados para o traço da área de agora, que fica fora dela. */
+.lateral__alca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  min-height: 30px;
+  padding: 0 var(--espaco-3);
+  font: inherit;
+  color: var(--cor-texto-suave);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-2);
+  transition: color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.lateral__alca:hover {
+  color: var(--cor-texto-secundario);
+  background: var(--cor-realce);
+}
+
+.lateral__alca:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.lateral__titulo {
+  color: inherit;
+}
+
+/* O protótipo (prototipo/_base.html) segue com o título solto, sem a alça. */
+.lateral__grupo:not([data-grupo-da-lateral]) {
+  gap: 2px;
+}
+
+.lateral__grupo > .lateral__titulo {
+  padding: 0 var(--espaco-3) 4px;
+}
+
+.lateral__seta {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  transform: rotate(-90deg);
+  transition: transform var(--duracao-3) var(--curva-saida);
+}
+
+.lateral__grupo[data-aberto] .lateral__seta {
+  transform: none;
+}
+
+/* O grupo da área de agora, fechado pela pessoa: o título fica forte e ganha o ponto da marca, para o lugar aparecer. */
+.lateral__grupo[data-aqui]:not([data-aberto]) .lateral__alca {
+  color: var(--cor-texto);
+}
+
+.lateral__grupo[data-aqui]:not([data-aberto]) .lateral__titulo::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  vertical-align: 1px;
+  background: var(--cor-marca);
+  border-radius: 50%;
+}
+
+.lateral__gaveta {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-inline: calc(-1 * var(--espaco-3));
+  transition: grid-template-rows var(--duracao-3) var(--curva-saida);
+}
+
+.lateral__grupo[data-aberto] > .lateral__gaveta {
+  grid-template-rows: 1fr;
+}
+
+.lateral__gaveta > .lateral__lista {
+  min-height: 0;
+  padding: 2px var(--espaco-3) 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear var(--duracao-3);
+}
+
+.lateral__grupo[data-aberto] > .lateral__gaveta > .lateral__lista {
+  padding-bottom: var(--espaco-2);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Na primeira pintura, os grupos voltam como a pessoa deixou sem animar (js/paginas/jogo-lateral.js). */
+.lateral[data-sem-animacao] .lateral__gaveta,
+.lateral[data-sem-animacao] .lateral__gaveta > .lateral__lista,
+.lateral[data-sem-animacao] .lateral__seta {
+  transition: none;
+}
+
+/* O alto do menu: o Resumo e as três marcas, um pouco maiores, com o selo no lugar do ícone. */
+.lateral__lista--alto {
+  gap: 3px;
+  margin-bottom: var(--espaco-3);
+}
+
+.lateral__lista--alto .lateral__link {
+  min-height: 38px;
+  padding-left: 7px;
+}
+
+/* O selo: o logotipo num quadrado com o degradê da marca (as cores em base.css, "--selo-*"). O do Resumo, sem cor. */
+.selo {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+
+/* Com as peças na frente, para vencer o ícone delas (o da lateral, o da barra e o da folha). */
+.selo .icone,
+.lateral__link .selo .icone,
+.lateral__link[aria-current] .selo .icone,
+.abas-do-jogo__aba .selo .icone,
+.menu-completo__item .selo .icone {
+  width: 15px;
+  height: 15px;
+  color: inherit;
+}
+
+.selo--blue,
+.selo--legapp,
+.selo--email,
+.selo--imprensa,
+.selo--trampo {
+  color: var(--cor-sobre-selo);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+.selo--blue { background: var(--selo-blue); }
+.selo--legapp { background: var(--selo-legapp); }
+.selo--email { background: var(--selo-email); }
+.selo--imprensa { background: var(--selo-imprensa); }
+.selo--trampo { background: var(--selo-trampo); }
+
+.selo__blue {
+  width: 17px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* O olho do passarinho fica no azul da marca, sobre o branco. */
+.selo__blue .marca-blue__olho {
+  fill: var(--cor-blue-passaro);
+}
+
+.selo__imagem {
+  display: block;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+
+.selo--trampo .selo__imagem {
+  width: 15px;
+  height: 15px;
+}
+
+/* O balão do LegApp ocupa o quadro inteiro: um pouco maior, para pesar como o passarinho e o jornal. */
+.selo--legapp .selo__imagem {
+  width: 19px;
+  height: 19px;
+}
+
+/* O selo de quem não tem marca, na área de agora: o ícone na cor da marca do jogo. */
+.lateral__link[aria-current] .selo:not(.selo--blue, .selo--legapp, .selo--email, .selo--imprensa, .selo--trampo) {
+  color: var(--cor-marca);
+  border-color: color-mix(in srgb, var(--cor-marca) 35%, transparent);
+}
+
+/* As áreas de marca dentro dos grupos (o Trampo in) também ganham o selo, menor, no lugar do ícone. */
+.lateral__gaveta .lateral__link--marca .selo {
+  width: 20px;
+  height: 20px;
+  margin-inline: -1px;
+  border-radius: 6px;
+}
+
+.lateral__gaveta .lateral__link--marca .selo__imagem {
+  width: 12px;
+  height: 12px;
+}
+
+/* O "NEWS" da Imprensa: a etiqueta vermelha das notícias, no degradê dela. */
+.lateral__news {
+  padding: 2px 5px 1px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  color: var(--cor-sobre-selo);
+  background: var(--selo-imprensa);
+  border-radius: 4px;
+}
+
+.lateral__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 34px;
+  padding: 0 var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  border-radius: var(--raio-2);
+  transition: background-color var(--duracao-2), color var(--duracao-2);
+}
+
+.lateral__link:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.lateral__link .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-suave);
+  transition: color var(--duracao-2);
+}
+
+.lateral__link[aria-current="page"] {
+  font-weight: 620;
+  color: var(--cor-texto);
+  background: var(--cor-marca-suave);
+}
+
+.lateral__link[aria-current="page"] .icone {
+  color: var(--cor-marca);
+}
+
+.lateral__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: var(--cor-marca);
+  border-radius: 0 3px 3px 0;
+}
+
+/* A seção aberta, com as páginas embaixo: o nome fica forte, e o destaque vai para a página de agora. */
+.lateral__link[aria-current="true"] {
+  font-weight: 620;
+  color: var(--cor-texto);
+}
+
+.lateral__link[aria-current="true"] .icone {
+  color: var(--cor-marca);
+}
+
+/* Com a classe da lateral na frente, para vencer o reset das listas (ul[class], em base.css). */
+.lateral .lateral__paginas {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  margin: 2px 0 var(--espaco-2);
+  padding: 0 0 0 calc(var(--espaco-3) + 18px + var(--espaco-2));
+  list-style: none;
+}
+
+/* O fio que liga as páginas à seção, embaixo do ícone dela. */
+.lateral__paginas::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(var(--espaco-3) + 8px);
+  width: 1px;
+  background: var(--cor-borda-forte);
+}
+
+.lateral__pagina {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  border-radius: var(--raio-2);
+  transition: background-color var(--duracao-2), color var(--duracao-2);
+}
+
+.lateral__pagina:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.lateral__pagina .lateral__contador {
+  margin-left: auto;
+}
+
+.lateral__pagina:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.lateral__pagina[aria-current="page"] {
+  font-weight: 620;
+  color: var(--cor-texto);
+  background: var(--cor-marca-suave);
+}
+
+.lateral__pagina[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: calc(-1 * var(--espaco-2) - 10px);
+  width: 3px;
+  background: var(--cor-marca);
+  border-radius: 3px;
+}
+
+.lateral__rodape {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ cabeçalho da tela */
+.tela__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-5);
+}
+
+.tela__cabecalho-texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 900px;
+}
+
+/* A marca à esquerda do título (a logo da empresa), que fica junto dele quando os botões descem. */
+.tela__identidade {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.tela__rotulo {
+  color: var(--cor-rotulo-da-tela);
+}
+
+/* O "voltar" das páginas de dentro da seção (jogo/_pecas.html, cabecalho_da_tela): o link para a primeira página, no
+   lugar do rótulo, e, na seção de itens, o nome da página ao lado dele. */
+.tela__trilha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--espaco-3);
+  margin: 0;
+}
+
+.tela__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin-left: -8px;
+  padding: 0 10px 0 6px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  border-radius: var(--raio-pilula);
+  transition: color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.tela__voltar:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.tela__voltar:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.tela__voltar .icone {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--duracao-2) var(--curva-saida);
+}
+
+.tela__voltar:hover .icone {
+  transform: translateX(-2px);
+}
+
+.tela__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.4rem, 1.15rem + 0.8vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--tracado-titulo);
+  text-wrap: balance;
+}
+
+.tela__texto {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.tela__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+/* As páginas, embaixo do título (jogo/_pecas.html, abas_da_secao). As da seção ficam na lateral e só aparecem aqui
+   onde ela não mostra os nomes (até 1100 px). As de um item são abas finas, sobre uma linha, com a de agora sublinhada
+   na cor da marca; os filtros, pílulas. A fileira rola de lado dentro dela. */
+.paginas {
+  display: flex;
+  min-width: 0;
+  margin-top: calc(-1 * var(--espaco-2));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.paginas::-webkit-scrollbar {
+  display: none;
+}
+
+.paginas__pagina {
+  flex: none;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  white-space: nowrap;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  transition: color var(--duracao-2), background-color var(--duracao-2), border-color var(--duracao-2);
+}
+
+.paginas__pagina:hover {
+  color: var(--cor-texto);
+}
+
+.paginas__pagina:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.paginas--secao {
+  display: none;
+}
+
+.paginas--secao,
+.paginas--item {
+  gap: var(--espaco-5);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.paginas--secao .paginas__pagina,
+.paginas--item .paginas__pagina {
+  position: relative;
+  padding: 10px 2px 11px;
+  border-radius: var(--raio-1);
+}
+
+.paginas--secao .paginas__pagina[aria-current="page"],
+.paginas--item .paginas__pagina[aria-current="page"] {
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+.paginas--secao .paginas__pagina[aria-current="page"]::after,
+.paginas--item .paginas__pagina[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--cor-marca);
+  border-radius: 2px;
+}
+
+.paginas--filtro {
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.paginas--filtro .paginas__pagina {
+  padding: 5px 12px;
+  font-size: var(--texto-xs);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+}
+
+.paginas--filtro .paginas__pagina:hover {
+  border-color: var(--cor-borda-forte);
+}
+
+.paginas--filtro .paginas__pagina[aria-current="page"] {
+  font-weight: 650;
+  color: var(--cor-texto);
+  background: var(--cor-marca-suave);
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, transparent);
+}
+
+@media (max-width: 1100px) {
+  .paginas--secao {
+    display: flex;
+  }
+
+  .lateral .lateral__paginas {
+    display: none;
+  }
+
+  /* Nas seções com os acessos, o caminho é o dos cartões e o do "voltar": a fileira das páginas sai. */
+  .tela--com-acessos .paginas--secao {
+    display: none;
+  }
+}
+
+/* ================================================================ acessos
+   Na primeira página das seções grandes (jogo/_base.html, legado/casca.py, ACESSOS), logo embaixo do título: um cartão
+   para cada uma das outras páginas, com o ícone, o nome, o que ela tem e a seta. */
+.acessos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--espaco-3);
+}
+
+.acesso {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  min-height: 72px;
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-3) var(--espaco-3);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  transition: border-color var(--duracao-2), background-color var(--duracao-2), transform var(--duracao-2) var(--curva-saida), box-shadow var(--duracao-2);
+}
+
+.acesso:hover {
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-borda));
+  box-shadow: var(--sombra-1);
+  transform: translateY(-1px);
+}
+
+.acesso:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.acesso__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: 11px;
+}
+
+.acesso__icone .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.acesso__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.acesso__nome {
+  font-size: var(--texto-md);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.acesso__descricao {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  line-height: 1.35;
+  color: var(--cor-texto-secundario);
+  text-overflow: ellipsis;
+}
+
+.acesso__numero {
+  flex: none;
+  min-width: 22px;
+  margin-left: auto;
+  padding: 1px 7px;
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  text-align: center;
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+  border-radius: var(--raio-pilula);
+}
+
+.acesso__seta {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: var(--cor-texto-suave);
+  transition: transform var(--duracao-2) var(--curva-saida), color var(--duracao-2);
+}
+
+.acesso__numero + .acesso__seta {
+  margin-left: 0;
+}
+
+.acesso:hover .acesso__seta {
+  color: var(--cor-marca);
+  transform: translateX(2px);
+}
+
+/* As colunas pela quantidade, quando a largura deixa, para não sobrar um cartão sozinho na última linha: 5 numa linha,
+   6 em duas de 3, 7 e 8 em duas de 4. */
+@media (min-width: 1101px) {
+  .acessos[data-quantos="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .acessos[data-quantos="3"],
+  .acessos[data-quantos="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .acessos[data-quantos="4"],
+  .acessos[data-quantos="7"],
+  .acessos[data-quantos="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1440px) {
+  .acessos[data-quantos="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .acessos {
+    gap: var(--espaco-2);
+  }
+
+  .acesso {
+    min-height: 64px;
+  }
+}
+
+/* ================================================================ grades */
+.grade {
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+.grade > * {
+  min-width: 0;
+}
+
+.grade--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grade--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grade--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grade--principal { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.grade--lateral { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+
+.pilha {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+/* ================================================================ cartão */
+.cartao-jogo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+}
+
+.cartao-jogo__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5) 0;
+}
+
+.cartao-jogo__cabecalho > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cartao-jogo__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cartao-jogo__acao {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cartao-jogo__acao .icone {
+  width: 15px;
+  height: 15px;
+}
+
+.cartao-jogo__corpo {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-5);
+  min-width: 0;
+}
+
+/* Cartão escuro nos dois temas: o painel eletrônico, a central de apuração. */
+.cartao-jogo--escuro {
+  --cor-texto: var(--cor-inverso-texto);
+  --cor-texto-secundario: var(--cor-inverso-suave);
+  --cor-texto-suave: var(--cor-inverso-suave);
+  --cor-borda: var(--cor-inverso-borda);
+  --cor-realce: rgb(255 255 255 / 0.08);
+  --cor-superficie-suave: rgb(255 255 255 / 0.04);
+  --cor-voto-ausente: rgb(255 255 255 / 0.12);
+  --cor-borda-forte: rgb(255 255 255 / 0.2);
+  --cor-marca: var(--cor-inverso-marca);
+  --cor-voto-sim: var(--cor-inverso-sim);
+  --cor-voto-nao: var(--cor-inverso-nao);
+  --cor-voto-abstencao: var(--cor-inverso-alerta);
+
+  color: var(--cor-texto);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 100%, color-mix(in srgb, var(--cor-inverso-marca) 12%, transparent), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px) -1px -1px / 32px 32px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px) -1px -1px / 32px 32px,
+    var(--cor-inverso-fundo);
+  border-color: var(--cor-inverso-borda);
+}
+
+.cartao-jogo--escuro .rotulo {
+  color: var(--cor-inverso-suave);
+}
+
+.cartao-jogo--destaque {
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-borda));
+  box-shadow: 0 0 0 4px var(--cor-marca-suave), var(--sombra-1);
+}
+
+/* ================================================================ indicador */
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.cartao-jogo .indicador {
+  background: var(--cor-superficie-suave);
+}
+
+.indicador p {
+  margin: 0;
+}
+
+.indicador__valor {
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.indicador__variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.indicador__variacao .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.indicador__variacao--alta { color: var(--cor-sucesso); }
+.indicador__variacao--baixa { color: var(--cor-erro); }
+
+.indicador__detalhe {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* A série no pé do indicador: a linha dos últimos ticks, de ponta a ponta do cartão. */
+.indicador--com-serie {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.indicador--com-serie .linha-da-serie {
+  margin: auto calc(var(--espaco-4) * -1) 0;
+  width: calc(100% + var(--espaco-4) * 2);
+  max-width: none;
+}
+
+.linha-da-serie {
+  display: block;
+  height: 36px;
+}
+
+.linha-da-serie__linha {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.linha-da-serie__area {
+  fill: color-mix(in srgb, var(--cor-marca) 12%, transparent);
+  stroke: none;
+}
+
+/* O pé que não é série (os blocos): embaixo, alinhado com as linhas dos vizinhos. */
+.indicador__rodape {
+  margin-top: auto;
+  padding-top: var(--espaco-3);
+}
+
+.blocos {
+  display: flex;
+  gap: 4px;
+}
+
+.blocos__bloco {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--cor-borda);
+}
+
+.blocos__bloco--cheio {
+  background: var(--cor-marca);
+}
+
+/* ================================================================ avatar e partido */
+.avatar {
+  --tamanho: 36px;
+  --anel: var(--cor-borda-forte);
+
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--tamanho) * 0.36);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--anel);
+}
+
+.avatar--pequeno { --tamanho: 30px; box-shadow: 0 0 0 2px var(--anel); }
+.avatar--grande { --tamanho: 52px; }
+.avatar--enorme { --tamanho: 112px; box-shadow: 0 0 0 4px var(--cor-superficie), 0 0 0 7px var(--anel); }
+
+/* O anel do avatar é a cor do partido (a paleta e o --cor-do-partido moram no base.css). */
+[data-partido] { --anel: var(--cor-do-partido); }
+
+.selo-partido {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 6px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  white-space: nowrap;
+}
+
+.selo-partido__cor {
+  width: 8px;
+  height: 8px;
+  background: var(--cor-do-partido, var(--cor-borda-forte));
+  border-radius: 50%;
+}
+
+.pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+a.pessoa:hover b {
+  text-decoration: underline;
+}
+
+.pessoa__texto {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.pessoa__texto b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pessoa__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ================================================================ marca da empresa */
+/* A logo que quem decide pela empresa enviou ou, sem ela, o ícone do setor (jogo/_mercado.html, marca_da_empresa). A
+   logo aparece como foi enviada: a transparente fica transparente, sem fundo (pedido do usuário em 15/10/2026). */
+.empresa-marca {
+  --tamanho: 40px;
+
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  overflow: hidden;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border: 1px solid color-mix(in srgb, var(--cor-marca) 18%, transparent);
+  border-radius: calc(var(--tamanho) * 0.26);
+}
+
+.empresa-marca .icone {
+  width: 46%;
+  height: 46%;
+}
+
+.empresa-marca--logo {
+  background: transparent;
+  border-color: transparent;
+}
+
+.empresa-marca img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.empresa-marca--pequena {
+  --tamanho: 32px;
+}
+
+.empresa-marca--grande {
+  --tamanho: 56px;
+}
+
+.empresa-marca--enorme {
+  --tamanho: 96px;
+}
+
+@media (max-width: 600px) {
+  .empresa-marca--grande {
+    --tamanho: 44px;
+  }
+}
+
+/* ================================================================ barras */
+.barra--sim > span { background: var(--cor-voto-sim); }
+.barra--nao > span { background: var(--cor-voto-nao); }
+.barra--abstencao > span { background: var(--cor-voto-abstencao); }
+.barra--ouro > span { background: var(--cor-ouro); }
+.barra--partido > span { background: var(--cor-do-partido, var(--cor-marca)); }
+
+/* ================================================================ esteira de tramitação */
+.esteira {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etapa;
+}
+
+.esteira__etapa {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-2);
+  text-align: center;
+}
+
+/* A linha que liga uma etapa à próxima. */
+.esteira__etapa::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: calc(-50% + 16px);
+  right: calc(50% + 16px);
+  height: 2px;
+  background: var(--cor-borda);
+}
+
+.esteira__etapa:first-child::before {
+  display: none;
+}
+
+.esteira__etapa--feita::before,
+.esteira__etapa--atual::before {
+  background: var(--cor-marca);
+}
+
+.esteira__marca {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie);
+  border: 2px solid var(--cor-borda-forte);
+  border-radius: 50%;
+}
+
+.esteira__marca .icone {
+  width: 15px;
+  height: 15px;
+}
+
+.esteira__etapa--feita .esteira__marca {
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  border-color: var(--cor-acao);
+}
+
+.esteira__etapa--atual .esteira__marca {
+  border-color: var(--cor-marca);
+  box-shadow: 0 0 0 5px var(--cor-marca-suave);
+}
+
+.esteira__etapa--atual .esteira__marca::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  color: var(--cor-marca);
+  background: currentColor;
+  border-radius: 50%;
+  animation: pulsar 2s var(--curva-padrao) infinite;
+}
+
+.esteira__nome {
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--cor-texto-suave);
+}
+
+.esteira__etapa--feita .esteira__nome,
+.esteira__etapa--atual .esteira__nome {
+  color: var(--cor-texto);
+}
+
+.esteira__etapa--atual .esteira__nome {
+  font-weight: 650;
+}
+
+/* ================================================================ placar */
+.placar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-5);
+  margin: 0;
+}
+
+.placar__item {
+  display: grid;
+  gap: 2px;
+}
+
+.placar__item dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.placar__item dd {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.placar__item--sim dd { color: var(--cor-voto-sim); }
+.placar__item--nao dd { color: var(--cor-voto-nao); }
+.placar__item--abstencao dd { color: var(--cor-voto-abstencao); }
+
+/* ================================================================ gráfico de linha */
+.grafico-linha {
+  position: relative;
+  width: 100%;
+  height: 120px;
+}
+
+.grafico-linha--baixo {
+  height: 56px;
+}
+
+.grafico-linha svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grafico-linha__grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.grafico-linha__linha {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.grafico-linha__area {
+  fill: var(--cor-marca-suave);
+  stroke: none;
+}
+
+.grafico-linha__ponto {
+  fill: var(--cor-marca);
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.grafico-linha__guia {
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+.grafico-linha[data-apontando] .grafico-linha__guia {
+  opacity: 1;
+}
+
+.grafico-linha__alvo {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+/* A linha se desenha quando o gráfico aparece. */
+.js .grafico-linha__linha {
+  stroke-dasharray: var(--comprimento, 1000);
+  stroke-dashoffset: var(--comprimento, 1000);
+  transition: stroke-dashoffset 1400ms var(--curva-saida);
+}
+
+.js .grafico-linha.esta-visivel .grafico-linha__linha {
+  stroke-dashoffset: 0;
+}
+
+/* ================================================================ listas de linhas */
+.linhas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linhas > li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.linhas > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.linhas > li:last-child {
+  padding-bottom: 0;
+}
+
+.linhas__principal {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.linhas__principal b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.linhas__principal small,
+.linhas__lateral {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.linhas__lateral {
+  flex: none;
+  text-align: right;
+}
+
+/* Ficha de dados (chave e valor), como nas páginas de cargo da wiki. */
+.ficha {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espaco-2) var(--espaco-5);
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.ficha dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  line-height: 1.9;
+  color: var(--cor-texto-suave);
+}
+
+.ficha dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Rótulo à esquerda e valor à direita, sem quebrar o valor (as leis que pesam na empresa). */
+.ficha--valores {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ficha--valores dd {
+  text-align: right;
+  white-space: nowrap;
+}
+
+[data-painel-de-aba][hidden] {
+  display: none;
+}
+
+/* Vazio / nota do motor. */
+.nota-do-motor {
+  display: flex;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.nota-do-motor .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--cor-marca);
+}
+
+.nota-do-motor p {
+  margin: 0;
+}
+
+/* O botão da nota (o passe, em Empresa) fica com a largura dele, no canto: quem quebra a linha é o texto. Na tela
+   estreita, o botão desce para baixo do texto, e o texto fica com a largura da nota. */
+.nota-do-motor > .botao {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+}
+
+.nota-do-motor:has(> .botao) {
+  flex-wrap: wrap;
+}
+
+.nota-do-motor:has(> .botao) > p {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* A nota do que trava o jogador (a carteira bloqueada pela administração). */
+.nota-do-motor--erro {
+  color: var(--cor-texto);
+  background: var(--cor-erro-suave);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--cor-erro) 35%, transparent);
+}
+
+.nota-do-motor--erro .icone {
+  color: var(--cor-erro);
+}
+
+/* ================================================================ diálogos da casca */
+.dialogo--busca {
+  width: min(620px, calc(100vw - 32px));
+  margin-top: 12vh;
+}
+
+.dialogo--busca .dialogo__cabecalho {
+  display: flex;
+  align-items: center;
+  padding: var(--espaco-3) var(--espaco-7) var(--espaco-3) var(--espaco-4);
+}
+
+.busca-rapida__campo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espaco-3);
+  color: var(--cor-texto-suave);
+}
+
+.busca-rapida__campo .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.busca-rapida__entrada {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  font-size: var(--texto-lg);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.busca-rapida__entrada:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.busca-rapida__entrada::-webkit-search-cancel-button {
+  display: none;
+}
+
+.busca-rapida__lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--espaco-2);
+  max-height: 52vh;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.busca-rapida__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 10px var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  color: var(--cor-texto);
+  text-decoration: none;
+  border-radius: var(--raio-2);
+}
+
+.busca-rapida__item .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-suave);
+}
+
+.busca-rapida__item small {
+  margin-left: auto;
+}
+
+.busca-rapida__item:hover,
+.busca-rapida__item[data-escolhido],
+.busca-rapida__item:focus-visible {
+  outline: none;
+  color: var(--cor-texto);
+  background: var(--cor-marca-suave);
+}
+
+.busca-rapida__item[data-escolhido] .icone {
+  color: var(--cor-marca);
+}
+
+.busca-rapida__vazio {
+  margin: 0;
+  padding: var(--espaco-5);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* Notificações: uma folha que entra pela direita no computador. */
+@media (min-width: 601px) {
+  .dialogo--lateral {
+    width: min(420px, calc(100vw - 32px));
+    height: calc(100vh - 24px);
+    max-height: none;
+    margin: 12px 12px 12px auto;
+  }
+
+  .dialogo--lateral[open] {
+    animation-name: lateral-entrar;
+  }
+
+  /* Fechando, ela ainda está [open]: sem esta regra, a de cima seguia valendo, e o pop-up ficava parado na tela até
+     a garantia do dialogo.js (600 ms), a "travadinha" ao fechar. */
+  .dialogo--lateral[data-fechando] {
+    animation-name: lateral-sair;
+  }
+
+  .dialogo--menu {
+    width: 320px;
+    margin: calc(var(--altura-sistema) + 4px) 12px auto auto;
+  }
+}
+
+@keyframes lateral-entrar {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes lateral-sair {
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+.notificacoes {
+  display: grid;
+  margin: 0;
+  padding: var(--espaco-2);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notificacao {
+  position: relative;
+  display: flex;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-3);
+}
+
+/* O filtro do sino esconde as de outro tipo. */
+.notificacao[hidden] {
+  display: none;
+}
+
+/* O filtro do sino pelo tipo, entre o título e a lista: as pílulas quebram a linha, para nenhuma ficar escondida. */
+.notificacoes__filtro {
+  flex: none;
+  padding: var(--espaco-3) var(--espaco-4) 0;
+}
+
+.notificacoes__filtro .abas {
+  flex-wrap: wrap;
+  border-radius: var(--raio-3);
+}
+
+.notificacoes__filtro .abas__aba {
+  padding: 4px 12px;
+  font-size: var(--texto-xs);
+}
+
+.notificacao > .icone {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: 50%;
+}
+
+.notificacao b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.notificacao p {
+  margin: 2px 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.notificacao .mono {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+/* Os avisos de quem joga (o sino do jogo de verdade): o texto no meio e o botão da ação à direita. */
+.notificacao__texto {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notificacao__texto p a {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notificacao__texto p a:hover {
+  color: var(--cor-marca);
+  text-decoration: underline;
+}
+
+.notificacao__botao {
+  flex: none;
+  align-self: center;
+}
+
+/* A novidade do sino: o título é o link, e ele cobre o item inteiro (o clique marca como lida). */
+.notificacao__abrir {
+  color: inherit;
+  text-decoration: none;
+}
+
+.notificacao__abrir::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+}
+
+.notificacao--abre {
+  transition: background-color var(--duracao-2);
+}
+
+.notificacao--abre:hover {
+  background: var(--cor-realce);
+}
+
+.notificacao--abre:hover .notificacao__abrir {
+  color: var(--cor-marca);
+}
+
+.notificacao__abrir:focus-visible {
+  outline: none;
+}
+
+.notificacao__abrir:focus-visible::after {
+  box-shadow: var(--anel-foco);
+}
+
+/* No celular, o botão desce para baixo do texto, alinhado com ele. */
+@media (max-width: 600px) {
+  .notificacao--acao {
+    flex-wrap: wrap;
+  }
+
+  .notificacao--acao .notificacao__texto {
+    flex-basis: calc(100% - 34px - var(--espaco-3));
+  }
+
+  .notificacao--acao .notificacao__botao {
+    margin-left: calc(34px + var(--espaco-3));
+  }
+}
+
+.notificacoes__vazio {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-5);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+/* Embaixo das novidades do sino, o "Marcar tudo como lido" e o botão para a página Avisos, com todas, dividindo a
+   largura da folha (sem espaço, um embaixo do outro). */
+.notificacoes__mais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-5) var(--espaco-4);
+  font-size: var(--texto-sm);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.notificacoes__lidas {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.notificacoes__lidas .botao,
+.notificacoes__todos {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.notificacoes__todos .mono {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+/* A página Avisos (templates/jogo/avisos.html). Não é .avisos: esse nome é o dos toasts (componentes/aviso.css). */
+.avisos-da-pagina__lista {
+  padding: 0;
+}
+
+.avisos-da-pagina__filtro {
+  margin-bottom: var(--espaco-3);
+}
+
+.avisos-da-pagina__paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.notificacoes__vazio .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-sucesso);
+}
+
+/* Longe da borda o bastante para a barra de rolagem não cobrir o ponto. */
+.notificacao--nova::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--cor-marca);
+  border-radius: 50%;
+}
+
+.menu-da-pessoa__topo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5) var(--espaco-7) var(--espaco-4) var(--espaco-5);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.menu-da-pessoa__nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+}
+
+.menu-da-pessoa__cargo {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.menu-da-pessoa__lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--espaco-2);
+  list-style: none;
+}
+
+.menu-da-pessoa__lista a {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 10px var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  color: var(--cor-texto);
+  text-decoration: none;
+  border-radius: var(--raio-2);
+}
+
+.menu-da-pessoa__lista a:hover {
+  background: var(--cor-realce);
+}
+
+.menu-da-pessoa__lista .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-suave);
+}
+
+.menu-da-pessoa__sair {
+  margin: 0 var(--espaco-3) var(--espaco-3);
+  width: auto;
+}
+
+/* A folha do "Mais" (celular): os grupos da lateral, cada um com o título que abre e fecha e as áreas em quadros, três
+   por linha; embaixo, a WikiLegado e a conta. */
+.menu-completo {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-4);
+  overflow-y: auto;
+}
+
+.menu-completo__alca {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--espaco-1);
+  font: inherit;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-2);
+}
+
+.menu-completo__alca:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.menu-completo__seta {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  transform: rotate(-90deg);
+  transition: transform var(--duracao-3) var(--curva-saida);
+}
+
+.menu-completo__grupo[data-aberto] .menu-completo__seta {
+  transform: none;
+}
+
+.menu-completo__gaveta {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duracao-3) var(--curva-saida);
+}
+
+.menu-completo__grupo[data-aberto] > .menu-completo__gaveta {
+  grid-template-rows: 1fr;
+}
+
+.menu-completo__gaveta > .menu-completo__itens {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear var(--duracao-3);
+}
+
+.menu-completo__grupo[data-aberto] > .menu-completo__gaveta > .menu-completo__itens {
+  padding-bottom: var(--espaco-2);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.menu-completo__itens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+/* O que fica no alto do menu e não cabe na barra (os Indicadores): no alto da folha, antes dos grupos. */
+.menu-completo__itens--alto {
+  margin-bottom: var(--espaco-2);
+}
+
+.menu-completo__itens--rodape {
+  margin-top: var(--espaco-2);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.menu-completo__item {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: var(--espaco-3) var(--espaco-2);
+  font-size: var(--texto-xs);
+  font-weight: 560;
+  color: var(--cor-texto);
+  text-align: center;
+  text-decoration: none;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.menu-completo__item > .icone {
+  width: 22px;
+  height: 22px;
+  color: var(--cor-marca);
+}
+
+/* O selo do Trampo in, na folha, do tamanho do ícone. */
+.menu-completo__item > .selo {
+  width: 26px;
+  height: 26px;
+  margin-block: -2px;
+}
+
+.menu-completo__item[aria-current="page"] {
+  background: var(--cor-marca-suave);
+  border-color: color-mix(in srgb, var(--cor-marca) 40%, transparent);
+}
+
+/* ================================================================ barra de abas (celular) */
+.abas-do-jogo {
+  display: none;
+}
+
+/* ================================================================ responsivo */
+@media (max-width: 1280px) {
+  .sistema__eu-texto,
+  .sistema__eu-seta {
+    display: none;
+  }
+
+  .sistema__eu {
+    padding: 0 4px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .corpo-jogo {
+    --largura-lateral: 76px;
+  }
+
+  .sistema__marca {
+    width: auto;
+  }
+
+  .sistema__data,
+  .sistema__atalho {
+    display: none;
+  }
+
+  /* Menu lateral só com os ícones; o nome vira a dica. */
+  .lateral {
+    padding-inline: var(--espaco-2);
+    align-items: center;
+  }
+
+  .lateral__titulo {
+    display: none;
+  }
+
+  /* Só os ícones: os grupos ficam todos abertos, sem o título, separados por uma linha. */
+  .lateral__alca,
+  .lateral__news {
+    display: none;
+  }
+
+  .lateral__gaveta,
+  .lateral__grupo:not([data-aberto]) > .lateral__gaveta {
+    grid-template-rows: 1fr;
+    margin-inline: 0;
+  }
+
+  .lateral__gaveta > .lateral__lista,
+  .lateral__grupo:not([data-aberto]) > .lateral__gaveta > .lateral__lista {
+    padding: 0;
+    overflow: visible;
+    visibility: visible;
+  }
+
+  .lateral__lista--alto .lateral__link {
+    padding-left: 0;
+  }
+
+  .lateral__gaveta .lateral__link--marca .selo {
+    width: 26px;
+    height: 26px;
+  }
+
+  .lateral__grupo + .lateral__grupo,
+  .lateral__lista--alto + .lateral__grupo {
+    padding-top: var(--espaco-2);
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .lateral__link {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+    min-height: 42px;
+  }
+
+  .lateral__link > span:not(.selo) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* No canto de cima, para cobrir só a ponta do selo, e não o passarinho. O anel é sombra: a borda somava à largura e
+     fazia do "1" uma pílula. */
+  .lateral__link .lateral__contador {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    margin: 0;
+    box-shadow: 0 0 0 2px var(--cor-superficie);
+  }
+
+  .lateral__link[aria-current="page"]::before {
+    left: -8px;
+  }
+
+  .lateral__link[aria-current="true"] {
+    background: var(--cor-marca-suave);
+  }
+
+  .grade--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .corpo-jogo {
+    --altura-sistema: 56px;
+  }
+
+  .jogo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lateral {
+    display: none;
+  }
+
+  .sistema__marca .marca__nome {
+    display: none;
+  }
+
+  .sistema__busca {
+    flex: none;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sistema__busca-texto {
+    display: none;
+  }
+
+  .sistema__relogio {
+    padding: 5px 10px;
+  }
+
+  .grade--principal,
+  .grade--lateral,
+  .grade--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tela {
+    padding-bottom: calc(var(--espaco-8) + 64px);
+  }
+
+  .rodape-curto {
+    padding-bottom: calc(var(--espaco-4) + 72px + env(safe-area-inset-bottom));
+  }
+
+  /* A barra de abas embaixo, como num aplicativo. */
+  .abas-do-jogo {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--camada-topo);
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
+    border-top: 1px solid var(--cor-borda);
+    -webkit-backdrop-filter: saturate(1.8) blur(18px);
+    backdrop-filter: saturate(1.8) blur(18px);
+  }
+
+  .abas-do-jogo__aba {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 6px 0;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-radius: var(--raio-2);
+    cursor: pointer;
+  }
+
+  .abas-do-jogo__aba .icone {
+    width: 22px;
+    height: 22px;
+  }
+
+  .abas-do-jogo__aba[aria-current="page"] {
+    color: var(--cor-marca);
+  }
+
+  /* As marcas na barra com o selo; o Resumo, os Personagens e o Mais, só com o ícone, do mesmo tamanho. */
+  .abas-do-jogo__selo {
+    width: 26px;
+    height: 26px;
+  }
+
+  .abas-do-jogo__selo:not(.selo--blue, .selo--legapp, .selo--email, .selo--imprensa, .selo--trampo) {
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+
+  .abas-do-jogo__aba .abas-do-jogo__selo:not(.selo--blue, .selo--legapp, .selo--email, .selo--imprensa,
+                                             .selo--trampo) .icone {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* A marca de agora: o selo ganha o anel da cor do jogo, e o nome fica forte. */
+  .abas-do-jogo__aba[aria-current="page"] :is(.selo--blue, .selo--legapp, .selo--email, .selo--imprensa) {
+    box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 3.5px var(--cor-marca);
+  }
+
+  .abas-do-jogo__aba[aria-current="page"] span:last-of-type {
+    font-weight: 750;
+  }
+}
+
+@media (max-width: 600px) {
+  .sistema__barra {
+    gap: var(--espaco-2);
+    padding-inline: var(--espaco-3);
+  }
+
+  /* O relógio encolhe, com reticências no texto: a barra nunca passa da tela ("Antes do dia 1" no celular estreito).
+     O texto vira bloco para as reticências valerem, e o ponto que pulsa fica alinhado como antes. A folga à esquerda
+     (7 px, o tamanho da onda do pulsar) fica no padding do relógio, para o corte não comer a onda do ponto. */
+  .sistema__relogio {
+    min-width: 0;
+    padding-inline: 8px;
+    overflow: hidden;
+  }
+
+  .sistema__tick {
+    display: block;
+    min-width: 0;
+    margin-left: -7px;
+    padding-left: 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sistema__tick .sistema__pulso {
+    display: inline-block;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+
+  .sistema__saldo span,
+  .sistema__olho,
+  .sistema__conta,
+  .sistema__saldo-link--pj,
+  .sistema__contagem {
+    display: none;
+  }
+
+  .sistema__saldo {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sistema .chave-tema {
+    display: none;
+  }
+
+  .grade--3,
+  .grade--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grade--4.grade--manter-2,
+  .grade--3.grade--manter-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cartao-jogo__cabecalho {
+    padding: var(--espaco-4) var(--espaco-4) 0;
+  }
+
+  .indicador__valor {
+    font-size: var(--texto-lg);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cartao-jogo__corpo {
+    padding: var(--espaco-4);
+  }
+
+  /* A esteira vira uma lista vertical. */
+  .esteira {
+    grid-auto-flow: row;
+    gap: var(--espaco-3);
+  }
+
+  .esteira__etapa {
+    grid-template-columns: 28px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    text-align: left;
+  }
+
+  .esteira__etapa::before {
+    top: -12px;
+    bottom: auto;
+    left: 13px;
+    right: auto;
+    width: 2px;
+    height: 12px;
+  }
+
+  .menu-completo__itens {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* No celular mais estreito, o ponto que pulsa sai e o relógio aperta, para o número do dia caber inteiro. */
+@media (max-width: 340px) {
+  .sistema__relogio {
+    padding-inline: 6px;
+  }
+
+  .sistema__tick {
+    letter-spacing: 0;
+  }
+
+  .sistema__tick .sistema__pulso {
+    display: none;
+  }
+}
+
+/* ================================================================ o jogo de verdade (templates/jogo/)
+   As áreas que ainda não existem ficam no menu, mais apagadas, com "em breve". */
+.lateral__link--em-breve {
+  color: var(--cor-texto-suave);
+}
+
+.lateral__link--em-breve .icone {
+  opacity: 0.55;
+}
+
+.lateral__em-breve {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+/* As notificações do Blue que quem joga não leu: a pílula azul ao lado do Blue do menu e, no menu só de ícones e na
+   barra do celular, no canto do ícone. */
+.lateral__contador,
+.abas-do-jogo__contador {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: #ffffff;
+  background: var(--cor-blue);
+  border-radius: var(--raio-pilula);
+  box-sizing: border-box;
+}
+
+.lateral__contador {
+  margin-left: auto;
+}
+
+.abas-do-jogo__aba {
+  position: relative;
+}
+
+.abas-do-jogo__contador {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 4px);
+  border: 2px solid var(--cor-superficie);
+  box-sizing: content-box;
+}
+
+/* O LegApp (o WhatsApp do jogo): as conversas com mensagem não lida, na pílula verde dele, ao lado do LegApp do menu e
+   na barra do celular. As cores ficam aqui porque a casca não carrega o CSS do LegApp (css/paginas/jogo-legapp.css). */
+.corpo-jogo {
+  --cor-legapp: #25d366;
+  --cor-sobre-legapp: #111b21;
+  --cor-legapp-retrato: #667781;
+  --cor-sobre-legapp-retrato: #ffffff;
+}
+
+:root[data-tema="escuro"] .corpo-jogo {
+  --cor-legapp: #00a884;
+}
+
+.lateral__contador--legapp,
+.abas-do-jogo__contador--legapp {
+  color: var(--cor-sobre-legapp);
+  background: var(--cor-legapp);
+}
+
+/* O e-mail (o LegMail e o LegLook): os e-mails não lidos, na pílula vermelha do contador do Gmail. */
+.corpo-jogo {
+  --cor-email: #c5221f;
+}
+
+:root[data-tema="escuro"] .corpo-jogo {
+  --cor-email: #e5483f;
+}
+
+.lateral__contador--email,
+.abas-do-jogo__contador--email {
+  color: #ffffff;
+  background: var(--cor-email);
+}
+
+/* O aviso de mensagem nova do LegApp, no alto à direita das outras páginas do jogo (js/paginas/jogo-legapp-aviso.js):
+   o balão do LegApp, o retrato, quem mandou e a prévia. O clique abre a conversa; some sozinho. */
+.legapp-avisos {
+  position: fixed;
+  top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-3));
+  right: var(--espaco-4);
+  z-index: var(--camada-aviso);
+  display: grid;
+  gap: var(--espaco-2);
+  width: min(360px, calc(100vw - 2 * var(--espaco-3)));
+  pointer-events: none;
+}
+
+.legapp-aviso {
+  position: relative;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-3);
+  pointer-events: auto;
+  animation: legapp-aviso-entrar var(--duracao-4) var(--curva-saida);
+}
+
+.legapp-aviso:hover {
+  border-color: color-mix(in srgb, var(--cor-legapp) 55%, var(--cor-borda));
+}
+
+.legapp-aviso__abrir {
+  display: grid;
+  gap: 6px;
+  padding: var(--espaco-3) var(--espaco-4) 14px;
+  color: var(--cor-texto);
+  text-decoration: none;
+  border-radius: inherit;
+}
+
+.legapp-aviso__abrir:hover {
+  color: var(--cor-texto);
+}
+
+.legapp-aviso__abrir:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.legapp-aviso[data-saindo] {
+  animation: legapp-aviso-sair var(--duracao-3) var(--curva-padrao) forwards;
+}
+
+.legapp-aviso__app {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--espaco-6);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.legapp-aviso__simbolo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.legapp-aviso__corpo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+/* O retrato redondo; sem a foto, as iniciais no cinza do LegApp. */
+.legapp-aviso__retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-sobre-legapp-retrato);
+  background: var(--cor-legapp-retrato);
+  border-radius: 50%;
+}
+
+.legapp-aviso__foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.legapp-aviso__texto {
+  display: grid;
+  min-width: 0;
+}
+
+.legapp-aviso__titulo,
+.legapp-aviso__previa {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.legapp-aviso__titulo {
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.legapp-aviso__previa {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.legapp-aviso__fechar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--cor-texto-suave);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.legapp-aviso__fechar:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.legapp-aviso__fechar .icone {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes legapp-aviso-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+}
+
+@keyframes legapp-aviso-sair {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* No celular, o aviso desce no alto, de ponta a ponta, como a notificação do Android. */
+@media (max-width: 600px) {
+  .legapp-avisos {
+    top: calc(var(--altura-sistema) + var(--espaco-2));
+    right: var(--espaco-3);
+    left: var(--espaco-3);
+    width: auto;
+  }
+}
+
+.menu-completo__item--em-breve {
+  color: var(--cor-texto-suave);
+}
+
+/* O retrato no botão da pessoa, no lugar do avatar do protótipo. */
+.sistema__eu .retrato {
+  border-radius: 50%;
+}
+
+.sistema__eu .retrato__iniciais .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.menu-da-pessoa__topo .retrato__iniciais .icone {
+  width: 36px;
+  height: 36px;
+}
+
+/* A faixa tem uma linha só: no celular, fica só o começo do aviso. */
+.sistema__faixa {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .sistema__faixa-resto {
+    display: none;
+  }
+}
+
+/* A faixa leva à conta, onde se cria ou se refaz o personagem: o link fica na cor da faixa, sublinhado, e o contorno
+   do foco cabe na altura dela. */
+.sistema__faixa-link,
+.sistema__faixa-link:hover {
+  color: inherit;
+}
+
+.sistema__faixa-link {
+  text-underline-offset: 2px;
+}
+
+.sistema__faixa-link:focus-visible {
+  outline-offset: 0;
+}
+
+/* A faixa do debate no dia dele (servicos/jogo_do_debate.py, faixa_no_alto): no ar, com o ponto do ao vivo. */
+.sistema__faixa--ao-vivo {
+  color: var(--cor-texto);
+  background: color-mix(in srgb, var(--cor-erro) 12%, var(--cor-faixa-do-sistema-fundo));
+}
+
+.sistema__faixa-ponto {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--cor-erro);
+  vertical-align: 1px;
+  animation: faixa-ao-vivo 1.6s var(--curva-padrao) infinite alternate;
+}
+
+@keyframes faixa-ao-vivo {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* A urna aberta, no dia do turno (servicos/apuracao_ao_vivo.py, eleicao_no_alto): na cor da marca, com a urna. A
+   apuração no ar usa a do ao vivo, acima. */
+.sistema__faixa--urna {
+  color: var(--cor-texto);
+  background: color-mix(in srgb, var(--cor-marca) 16%, var(--cor-faixa-do-sistema-fundo));
+}
+
+/* O reset do base.css põe o svg em bloco: na faixa de uma linha, o ícone fica na linha do texto, senão o texto desce
+   e some (22/10/2026). */
+.icone--faixa {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+/* A lista dos personagens da temporada. */
+/* Os personagens da temporada (personagens.html): cartões largos o bastante para o nome numa linha, com o retrato e o
+   texto alinhados no alto. */
+.diretorio {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diretorio__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  height: 100%;
+  padding: var(--espaco-4);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+  box-shadow: var(--sombra-1);
+  transition: transform var(--duracao-3) var(--curva-saida), box-shadow var(--duracao-3), border-color var(--duracao-2);
+}
+
+.diretorio__item:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+  box-shadow: var(--sombra-2);
+  transform: translateY(-2px);
+}
+
+.diretorio__item:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.diretorio__item--eu {
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, transparent);
+  background: var(--cor-marca-suave);
+}
+
+.diretorio__texto {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.diretorio__nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+
+.diretorio__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* O partido e a ideologia, lado a lado. A ideologia mais longa ("Trabalhismo e desenvolvimentismo") quebra a
+   linha em vez de alargar o cartão: a etiqueta cresce para baixo, com as linhas dentro dela. O raio é a metade da
+   altura de uma linha, para a de uma linha continuar pílula. */
+.diretorio__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.diretorio__texto .etiqueta {
+  height: auto;
+  min-height: 24px;
+  max-width: 100%;
+  padding-block: 5px;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  border-radius: 12px;
+}
+
+/* O cargo em que o personagem está: "Deputado federal · SP". */
+.diretorio__texto .diretorio__cargo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.diretorio__cargo .icone {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+/* O jogo sem temporada aberta. */
+.jogo-vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-4);
+  max-width: 720px;
+  padding-top: var(--espaco-9);
+  padding-bottom: var(--espaco-9);
+}
+
+.jogo-vazio .rotulo {
+  margin: 0;
+  color: var(--cor-marca);
+}
+
+.jogo-vazio__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-lg);
+  font-weight: 720;
+  line-height: var(--entrelinha-titulo);
+  letter-spacing: var(--tracado-titulo);
+}
+
+.jogo-vazio__texto {
+  margin: 0;
+  font-size: var(--texto-lg);
+  color: var(--cor-texto-secundario);
+}
+
+.jogo-vazio__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.em-breve__texto {
+  margin: 0 0 var(--espaco-4);
+  color: var(--cor-texto-secundario);
+}
+
+/* A ordem da construção do jogo, com a etapa da área acesa. */
+.etapas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+  padding: 0;
+  list-style: none;
+}
+
+.etapas li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.etapas__numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  border: 1.5px solid var(--cor-borda-forte);
+  border-radius: 50%;
+}
+
+.etapas__atual {
+  font-weight: 620;
+}
+
+.etapas__atual .etapas__numero {
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  border-color: var(--cor-acao);
+}
+
+/* ================================================================ o selo #VemosNoRP
+   Fixo no canto de baixo, à direita, brilhando (26/10/2026, a pedido do usuário; docs/14, "A campanha do RP"). O
+   clique abre os slides do RP (js/paginas/jogo-selo-rp.js). Sai do LegApp, do e-mail e da conversa do Blue, onde o
+   campo da mensagem fica embaixo (no Blue, cobria o "Enviar" no celular, 28/10/2026), e do celular com o teclado aberto. Com menos movimento, o brilho fica parado. */
+.selo-rp {
+  position: fixed;
+  right: var(--espaco-5);
+  bottom: var(--espaco-5);
+  z-index: var(--camada-flutuante);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--cor-sobre-acao);
+  cursor: pointer;
+  background: linear-gradient(135deg, #3ee6b4, var(--cor-verde-principal) 55%, #0fb487);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgb(20 216 160 / 0.45), var(--sombra-2);
+  animation: selo-rp-brilho 2.6s ease-in-out infinite;
+}
+
+.selo-rp .icone {
+  width: 18px;
+  height: 18px;
+}
+
+/* o reflexo que atravessa o selo */
+.selo-rp::after {
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 40%;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: skewX(-20deg);
+  animation: selo-rp-reflexo 3.9s ease-in-out infinite;
+}
+
+.selo-rp:hover {
+  filter: brightness(1.06);
+}
+
+.selo-rp:focus-visible {
+  outline: 2px solid var(--cor-verde-principal);
+  outline-offset: 3px;
+}
+
+@keyframes selo-rp-brilho {
+  50% {
+    box-shadow: 0 0 0 6px rgb(20 216 160 / 0.14), 0 0 30px rgb(20 216 160 / 0.75), var(--sombra-2);
+  }
+}
+
+@keyframes selo-rp-reflexo {
+  0%,
+  55% {
+    left: -60%;
+  }
+
+  100% {
+    left: 130%;
+  }
+}
+
+.corpo-jogo:is([data-tela="legapp"], [data-tela="email"], [data-blue-conversa]) .selo-rp {
+  display: none;
+}
+
+/* No celular, o compositor das mensagens do Trampo in fica no canto do selo, e o selo cobria o Enviar (chamado 0510). */
+@media (max-width: 900px) {
+  .corpo-jogo:has(.ti-mensagens .ti-escrever) .selo-rp {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .selo-rp {
+    right: var(--espaco-3);
+    bottom: calc(var(--altura-das-abas-do-jogo, 66px) + env(safe-area-inset-bottom) + var(--espaco-3));
+    height: 36px;
+    padding: 0 14px 0 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 900px) and (hover: none) {
+  .corpo-jogo:has(:is(textarea, input:not([type="radio"], [type="checkbox"], [type="file"])):focus) .selo-rp {
+    display: none;
+  }
+}
+

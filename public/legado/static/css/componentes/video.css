@@ -1,0 +1,703 @@
+/* Vídeo do sistema: o <video> com os controles próprios, sem os do navegador
+   (templates/componentes/_video.html, js/componentes/video.js). A imagem fica sempre no escuro, nos
+   dois temas, como numa sala de cinema. O js marca o estado na caixa: video--tocando,
+   video--carregando, video--fim, video--erro, video--quieto (controles escondidos) e
+   video--tela-cheia; e passa o andamento em --andado e o trecho baixado em --carregado (0 a 1).
+   Com faixas (video--faixas): video--trocando (a capa da faixa nova por cima), video--a-seguir e
+   video--contando (o anel do "A seguir" fechando em --espera-da-proxima). */
+
+.video {
+  --andado: 0;
+  --carregado: 0;
+  --video-vidro: color-mix(in srgb, var(--cor-grafite) 55%, transparent);
+  --video-fio: color-mix(in srgb, var(--cor-off-white) 22%, transparent);
+
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  color: var(--cor-off-white);
+  background: var(--cor-grafite);
+  border-radius: inherit;
+  isolation: isolate;
+}
+
+.video__tela {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--cor-grafite);
+  cursor: pointer;
+}
+
+.video--quieto,
+.video--quieto .video__tela {
+  cursor: none;
+}
+
+/* ---------------------------------------------------------------- tocar, carregando, aviso */
+.video__tocar-grande {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: auto;
+  padding: 0;
+  color: var(--cor-off-white);
+  background: var(--video-vidro);
+  border: 1px solid var(--video-fio);
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    opacity var(--duracao-2) var(--curva-padrao),
+    transform var(--duracao-3) var(--curva-mola),
+    background-color var(--duracao-2) var(--curva-padrao),
+    color var(--duracao-2) var(--curva-padrao);
+}
+
+.video__tocar-grande:hover {
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  border-color: transparent;
+  transform: scale(1.08);
+}
+
+.video__tocar-grande .icone {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+}
+
+.video--tocando .video__tocar-grande,
+.video--carregando .video__tocar-grande,
+.video--fim .video__tocar-grande,
+.video--erro .video__tocar-grande {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+
+/* O triângulo de tocar e as barras de pausar vão cheios, como nos players de vídeo. */
+.video .video__icone-tocar {
+  fill: currentColor;
+}
+
+.video__carregando {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin: auto;
+  border: 3px solid var(--video-fio);
+  border-top-color: var(--cor-verde-principal);
+  border-radius: 50%;
+  animation: girar 900ms linear infinite;
+}
+
+.video--carregando .video__carregando {
+  display: block;
+}
+
+.video__aviso {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  place-content: center;
+  padding: var(--espaco-5);
+  font-size: var(--texto-sm);
+  text-align: center;
+  background: var(--cor-grafite);
+}
+
+.video--erro .video__aviso {
+  display: grid;
+}
+
+/* A tela do fim: "Assistir de novo" e o que a página puser ao lado. */
+.video__fim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  background: color-mix(in srgb, var(--cor-grafite) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.video--fim .video__fim {
+  display: flex;
+  animation: surgir-de-baixo var(--duracao-3) var(--curva-saida);
+}
+
+/* ---------------------------------------------------------------- faixas
+   A linha de cada faixa no alto, como nos stories, com o andamento dela (--andado-da-faixa, de 0 a 1):
+   a que toca fica verde, e a vista, cheia e com o visto. Some junto com os controles. */
+.video__faixas {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) calc(var(--espaco-5) + 44px) var(--espaco-7) var(--espaco-5);
+  background: linear-gradient(color-mix(in srgb, var(--cor-grafite) 72%, transparent), transparent);
+  pointer-events: none;
+  transition:
+    opacity var(--duracao-3) var(--curva-padrao),
+    transform var(--duracao-3) var(--curva-padrao);
+}
+
+.video--quieto .video__faixas {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.video__faixa {
+  display: grid;
+  flex: 0 1 210px;
+  gap: 9px;
+  min-width: 0;
+  padding: 6px 0;
+  color: color-mix(in srgb, var(--cor-off-white) 62%, transparent);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color var(--duracao-2) var(--curva-padrao);
+}
+
+.video--quieto .video__faixa {
+  pointer-events: none;
+}
+
+.video__faixa:hover,
+.video__faixa[aria-pressed="true"] {
+  color: var(--cor-off-white);
+}
+
+.video__faixa:focus-visible {
+  outline: 2px solid var(--cor-verde-principal);
+  outline-offset: 4px;
+  border-radius: var(--raio-1);
+}
+
+.video__faixa-linha {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor-off-white) 26%, transparent);
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-2) var(--curva-padrao);
+}
+
+.video__faixa:hover .video__faixa-linha {
+  background: color-mix(in srgb, var(--cor-off-white) 42%, transparent);
+}
+
+.video__faixa-andado {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--cor-off-white) 72%, transparent);
+  border-radius: inherit;
+  transform: scaleX(var(--andado-da-faixa, 0));
+  transform-origin: 0 50%;
+}
+
+.video__faixa[aria-pressed="true"] .video__faixa-andado {
+  background: var(--cor-verde-principal);
+}
+
+.video__faixa--vista:not([aria-pressed="true"]) .video__faixa-andado {
+  transform: none;
+}
+
+.video__faixa-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.video__faixa-duracao {
+  margin-left: auto;
+  padding-left: var(--espaco-2);
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+.video__faixa-visto {
+  display: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--cor-verde-principal);
+  stroke-width: 3;
+}
+
+.video__faixa--vista .video__faixa-visto {
+  display: block;
+}
+
+/* A capa da faixa nova cobre a tela (menos os controles) até o vídeo dela começar; vinda do "A seguir",
+   cresce do cartão, por cima do fundo dele, que fica até ela cobrir a tela (video--avancando). */
+.video__troca {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 0 0;
+  transition: opacity var(--duracao-4) var(--curva-padrao);
+}
+
+.video--trocando .video__troca {
+  opacity: 1;
+  transition: none;
+}
+
+.video--trocando .video__carregando {
+  z-index: 3;
+}
+
+.video--avancando .video__a-seguir {
+  display: grid;
+}
+
+.video--avancando .video__a-seguir-conteudo {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- "A seguir"
+   No fim de uma faixa, a capa da próxima no meio, com o anel que se fecha até ela tocar sozinha.
+   Clicar toca na hora; "Cancelar" mostra a tela do fim. No vídeo estreito ou baixo, a capa vai para o
+   lado. Fica entre as linhas das faixas, no alto, e os controles, embaixo. */
+.video__a-seguir {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  place-content: center;
+  padding: 56px var(--espaco-5);
+  background: color-mix(in srgb, var(--cor-grafite) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  container-type: size;
+}
+
+.video--a-seguir .video__a-seguir {
+  display: grid;
+  animation: surgir-de-baixo var(--duracao-4) var(--curva-saida);
+}
+
+.video__a-seguir-conteudo {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
+  text-align: center;
+}
+
+.video__a-seguir-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cor-off-white) 72%, transparent);
+}
+
+.video__a-seguir-tocar {
+  display: grid;
+  width: clamp(170px, 34cqi, 420px);
+  padding: 0;
+  color: var(--cor-off-white);
+  background: none;
+  border: 0;
+  border-radius: var(--raio-3);
+  cursor: pointer;
+}
+
+.video__a-seguir-tocar:focus-visible {
+  outline: 2px solid var(--cor-verde-principal);
+  outline-offset: 4px;
+}
+
+.video__a-seguir-capa {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--video-fio);
+  border-radius: var(--raio-3);
+  box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.7);
+  transition: transform var(--duracao-3) var(--curva-mola);
+}
+
+.video__a-seguir-tocar:hover .video__a-seguir-capa {
+  transform: scale(1.03);
+}
+
+.video__a-seguir-botao {
+  --tamanho-do-botao: 64px;
+
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  place-self: center;
+  width: var(--tamanho-do-botao);
+  height: var(--tamanho-do-botao);
+  background: var(--video-vidro);
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    transform var(--duracao-3) var(--curva-mola),
+    background-color var(--duracao-2) var(--curva-padrao),
+    color var(--duracao-2) var(--curva-padrao);
+}
+
+.video__a-seguir-tocar:hover .video__a-seguir-botao {
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  transform: scale(1.08);
+}
+
+.video__a-seguir-botao .icone {
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+}
+
+/* O anel, um pouco afastado do botão: o traço verde se fecha em --espera-da-proxima, e a próxima toca.
+   Sem a contagem (com "menos movimento", ou de volta ao pop-up), ele não aparece. */
+.video__contagem {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: calc(var(--tamanho-do-botao) + 18px);
+  max-width: none; /* o base.css limita todo svg à largura do pai, e o anel passa do botão */
+  height: calc(var(--tamanho-do-botao) + 18px);
+  opacity: 0;
+  transform: rotate(-90deg);
+  transition: opacity var(--duracao-2) var(--curva-padrao);
+}
+
+.video--contando .video__contagem {
+  opacity: 1;
+}
+
+.video__contagem circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.video__contagem-trilho {
+  stroke: color-mix(in srgb, var(--cor-off-white) 24%, transparent);
+}
+
+.video__contagem-traco {
+  stroke: var(--cor-verde-principal);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.video--contando .video__contagem-traco {
+  animation: video-contagem var(--espera-da-proxima, 5s) linear forwards;
+}
+
+@keyframes video-contagem {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.video__a-seguir-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px var(--espaco-2);
+  font-size: var(--texto-lg);
+}
+
+.video__a-seguir-nome .mono {
+  font-size: var(--texto-xs);
+  color: color-mix(in srgb, var(--cor-off-white) 70%, transparent);
+}
+
+.video__a-seguir-cancelar {
+  padding: 6px var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--cor-off-white) 78%, transparent);
+  background: none;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition:
+    color var(--duracao-1) var(--curva-padrao),
+    background-color var(--duracao-1) var(--curva-padrao);
+}
+
+.video__a-seguir-cancelar:hover {
+  color: var(--cor-off-white);
+  background: color-mix(in srgb, var(--cor-off-white) 14%, transparent);
+}
+
+.video__a-seguir-cancelar:focus-visible {
+  outline: 2px solid var(--cor-verde-principal);
+  outline-offset: 2px;
+}
+
+@container (max-width: 520px) or (max-height: 420px) {
+  .video__a-seguir-conteudo {
+    grid-template-columns: 46cqi auto;
+    grid-template-areas:
+      "tocar rotulo"
+      "tocar nome"
+      "tocar cancelar";
+    align-items: center;
+    justify-items: start;
+    gap: 2px var(--espaco-3);
+    text-align: left;
+  }
+
+  .video__a-seguir-rotulo {
+    grid-area: rotulo;
+    align-self: end;
+  }
+
+  .video__a-seguir-tocar {
+    grid-area: tocar;
+    width: 100%;
+  }
+
+  .video__a-seguir-nome {
+    grid-area: nome;
+    justify-content: start;
+    font-size: var(--texto-md);
+  }
+
+  .video__a-seguir-cancelar {
+    grid-area: cancelar;
+    align-self: start;
+    margin-left: calc(-1 * var(--espaco-3));
+  }
+
+  .video__a-seguir-botao {
+    --tamanho-do-botao: 46px;
+  }
+
+  .video__a-seguir-botao .icone {
+    width: 20px;
+    height: 20px;
+    margin-left: 3px;
+  }
+}
+
+/* ---------------------------------------------------------------- a barra de controles */
+.video__controles {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: var(--espaco-7) var(--espaco-3) var(--espaco-2);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--cor-grafite) 82%, transparent));
+  transition:
+    opacity var(--duracao-3) var(--curva-padrao),
+    transform var(--duracao-3) var(--curva-padrao);
+}
+
+.video--quieto .video__controles {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.video__botao {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--espaco-2);
+  color: var(--cor-off-white);
+  background: transparent;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-padrao);
+}
+
+.video__botao:hover {
+  background: color-mix(in srgb, var(--cor-off-white) 14%, transparent);
+}
+
+.video__botao:focus-visible,
+.video__tocar-grande:focus-visible,
+.video__trilho:focus-visible {
+  outline: 2px solid var(--cor-verde-principal);
+  outline-offset: 2px;
+}
+
+.video__botao .icone {
+  width: 22px;
+  height: 22px;
+}
+
+/* Um ícone de cada par aparece, conforme o estado. */
+.video__icone-pausar,
+.video__icone-sem-som,
+.video__icone-sair,
+.video--tocando .video__botao .video__icone-tocar,
+.video [data-video-som][aria-pressed="true"] .video__icone-som,
+.video--tela-cheia .video__icone-tela-cheia {
+  display: none;
+}
+
+.video--tocando .video__botao .video__icone-pausar,
+.video [data-video-som][aria-pressed="true"] .video__icone-sem-som,
+.video--tela-cheia .video__icone-sair {
+  display: block;
+}
+
+.video__tempo {
+  flex: none;
+  padding: 0 var(--espaco-2);
+  font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--cor-off-white) 86%, transparent);
+}
+
+.video__qualidade {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.video__qualidade[hidden] {
+  display: none;
+}
+
+/* A barra de progresso: o alvo tem 24 px de altura; o traço visível, 4 px. */
+.video__trilho {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 24px;
+  margin: 0 var(--espaco-2);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.video__trilho::before,
+.video__carregado,
+.video__andado {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: var(--raio-pilula);
+}
+
+.video__trilho::before {
+  right: 0;
+  background: var(--video-fio);
+}
+
+.video__carregado {
+  width: calc(var(--carregado) * 100%);
+  background: color-mix(in srgb, var(--cor-off-white) 38%, transparent);
+}
+
+.video__andado {
+  width: calc(var(--andado) * 100%);
+  background: var(--cor-verde-principal);
+}
+
+/* A bolinha na ponta aparece ao passar o mouse, com foco ou arrastando. */
+.video__andado::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--cor-off-white);
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform var(--duracao-2) var(--curva-mola);
+}
+
+.video__trilho:hover .video__andado::after,
+.video__trilho:focus-visible .video__andado::after,
+.video--arrastando .video__andado::after {
+  transform: scale(1);
+}
+
+@media (max-width: 600px) {
+  .video__controles {
+    padding: var(--espaco-6) var(--espaco-1) var(--espaco-1);
+    gap: 0;
+  }
+
+  .video__botao {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 6px;
+  }
+
+  .video__tempo {
+    padding: 0 4px;
+  }
+
+  .video__tocar-grande {
+    width: 60px;
+    height: 60px;
+  }
+
+  .video__faixas {
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) calc(var(--espaco-3) + 44px) var(--espaco-6) var(--espaco-3);
+  }
+
+  .video__faixa-duracao {
+    display: none;
+  }
+
+  .video__a-seguir {
+    padding: 52px var(--espaco-4) 48px;
+  }
+}

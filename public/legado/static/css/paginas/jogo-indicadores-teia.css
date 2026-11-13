@@ -1,0 +1,1272 @@
+/* A Teia dos Indicadores (templates/jogo/indicadores_teia.html; docs/17, "A Teia"): o mapa do que puxa cada número,
+   com os temas em volta e as instituições e o eleitorado no meio, o painel ao lado e, no celular, a teia em foco. O
+   desenho sai do js/paginas/jogo-indicadores-teia.js, que põe a posição de cada peça; aqui ficam a aparência e os
+   estados. Cor é o efeito (verde melhora, vermelho piora, cinza sem lado, tracejado é opinião); forma é o tipo (ponto
+   é número, quadrado com ícone é lei ou ato, âmbar é evento ou situação, círculo com rosto é o eleitorado). Só os
+   tokens do base.css, nos dois temas. */
+
+/* ================================================================ a fileira das pílulas, com a busca */
+.indicadores__fileira {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-top: calc(-1 * var(--espaco-2));
+}
+
+.indicadores__fileira > .paginas {
+  margin-top: 0;
+}
+
+.teia__busca {
+  width: min(300px, 100%);
+}
+
+.teia__busca[hidden] {
+  display: none;
+}
+
+.teia__busca .campo__controle .icone {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+  pointer-events: none;
+}
+
+.teia__busca .campo__entrada {
+  min-height: 36px;
+  padding: 6px 14px 6px 36px;
+  font-size: var(--texto-sm);
+  border-radius: var(--raio-pilula);
+}
+
+.teia__busca .campo__entrada::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ================================================================ a grade: o mapa e o painel */
+.teia {
+  container: teia / inline-size;
+}
+
+.teia__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+/* A altura da linha vem só do mapa: o painel rola por dentro, e passar o mouse não muda a altura da página. O lado a
+   lado começa em 1098 px: o mapa mínimo (808, mais a borda do cartão), o vão e o painel mínimo (272). A tela de 1440
+   já cabe. */
+@container teia (min-width: 1098px) {
+  .teia__grade {
+    grid-template-columns: minmax(0, 1fr) clamp(272px, calc(100cqi - 826px), 400px);
+    align-items: stretch;
+    column-gap: var(--espaco-4);
+  }
+
+  .teia__painel {
+    position: relative;
+  }
+
+  .teia__painel-conteudo {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+.teia__cartao {
+  overflow: hidden;
+}
+
+.teia__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+}
+
+.teia__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.teia__resumo .etiqueta .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.teia__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) 14px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.teia__legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.teia__traco {
+  display: block;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.teia__traco--m { background: var(--cor-sucesso); }
+.teia__traco--p { background: var(--cor-erro); }
+.teia__traco--n { background: var(--cor-texto-suave); }
+.teia__traco--o { background: repeating-linear-gradient(90deg, var(--cor-texto-suave) 0 4px, transparent 4px 7px); }
+
+.teia__filtros[hidden] {
+  display: none;
+}
+
+.teia__caixa {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--cor-borda);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+/* A teia inteira, no celular: o mapa do computador em escala, para escolher o número tocando nele. */
+.teia__escala {
+  transform-origin: 0 0;
+}
+
+.teia--estreita .teia__escala {
+  display: none;
+}
+
+.teia--estreita.teia--inteira .teia__escala {
+  display: block;
+}
+
+.teia--estreita.teia--inteira .teia__foco {
+  display: none;
+}
+
+/* ================================================================ o mapa */
+.teia__mapa {
+  position: relative;
+  width: 808px;
+  height: 680px;
+  margin: 0 auto;
+  background:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px) -1px -1px / 32px 32px,
+    linear-gradient(90deg, var(--cor-grade) 1px, transparent 1px) -1px -1px / 32px 32px,
+    var(--cor-superficie);
+}
+
+.teia__zona {
+  position: absolute;
+  background: color-mix(in srgb, var(--cor-texto) 2.2%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cor-texto) 5%, transparent);
+  border-radius: var(--raio-3);
+}
+
+.teia__zona--centro {
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 54%, color-mix(in srgb, var(--cor-marca) 10%, transparent), transparent 72%),
+    color-mix(in srgb, var(--cor-texto) 2.2%, transparent);
+}
+
+.teia__zona-nome {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  transition: opacity var(--duracao-2);
+}
+
+.teia__zona-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teia__zona-alerta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  letter-spacing: 0;
+  color: var(--cor-erro);
+}
+
+.teia__zona-alerta .icone {
+  width: 11px;
+  height: 11px;
+}
+
+.teia__mapa--foco .teia__zona-nome {
+  opacity: 0.45;
+}
+
+/* ================================================================ as ligações: um traço girado, com as setas correndo */
+.teia__linha {
+  position: absolute;
+  height: 1px;
+  color: var(--cor-texto-suave);
+  background: currentColor;
+  border-radius: 2px;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: opacity var(--duracao-2);
+}
+
+.teia__linha--m { color: var(--cor-sucesso); }
+.teia__linha--p { color: var(--cor-erro); }
+.teia__linha--n { color: var(--cor-texto-suave); }
+.teia__linha--fundo { opacity: 0.1; }
+.teia__mapa--foco .teia__linha--fundo,
+.teia__mapa--busca .teia__linha--fundo { opacity: 0; }
+.teia__linha--ativa { opacity: 0.9; }
+.teia__linha--ativa.teia__linha--f1 { opacity: 0.6; }
+.teia__linha--opiniao { background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px); }
+.teia__mapa--realce .teia__linha--ativa { opacity: 0.22; }
+.teia__mapa--realce .teia__linha--ativa.teia__linha--realce { opacity: 1; }
+
+.teia__mapa--lado-entra .teia__linha--ativa:not(.teia__linha--lado-entra),
+.teia__mapa--lado-sai .teia__linha--ativa:not(.teia__linha--lado-sai),
+.teia__mapa--lado-op .teia__linha--ativa:not(.teia__linha--lado-op) {
+  opacity: 0.07;
+}
+
+.teia__seta {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  opacity: 0;
+  animation: teia-flui 2.4s linear infinite;
+}
+
+.teia__seta:nth-child(2) { animation-delay: -0.8s; }
+.teia__seta:nth-child(3) { animation-delay: -1.6s; }
+
+.teia__linha--f2 .teia__seta {
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  animation-duration: 1.9s;
+}
+
+.teia__linha--f2 .teia__seta:nth-child(2) { animation-delay: -0.63s; }
+.teia__linha--f2 .teia__seta:nth-child(3) { animation-delay: -1.27s; }
+
+.teia__linha--f3 .teia__seta {
+  width: 13px;
+  height: 13px;
+  margin-top: -6.5px;
+  animation-duration: 1.5s;
+}
+
+.teia__linha--f3 .teia__seta:nth-child(2) { animation-delay: -0.5s; }
+.teia__linha--f3 .teia__seta:nth-child(3) { animation-delay: -1s; }
+
+@keyframes teia-flui {
+  0% { left: 0; opacity: 0; }
+  12% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { left: calc(100% - 12px); opacity: 0; }
+}
+
+/* Menos movimento: as setas ficam paradas ao longo do traço. */
+@media (prefers-reduced-motion: reduce) {
+  .teia__seta {
+    opacity: 1;
+    animation: none;
+  }
+
+  .teia__seta:nth-child(1) { left: 24%; }
+  .teia__seta:nth-child(2) { left: 52%; }
+  .teia__seta:nth-child(3) { left: 78%; }
+}
+
+/* ================================================================ os nós */
+.teia__no {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  white-space: nowrap;
+  text-align: left;
+  color: var(--cor-texto);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: opacity var(--duracao-2);
+}
+
+.teia__no:focus-visible {
+  outline: none;
+}
+
+.teia__no-ponto {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--cor-texto-suave);
+  border-radius: 50%;
+  transition: box-shadow var(--duracao-2);
+}
+
+.teia__no--maior .teia__no-ponto {
+  width: 11px;
+  height: 11px;
+  background: var(--cor-texto);
+}
+
+.teia__no--alerta .teia__no-ponto {
+  background: var(--cor-erro);
+  box-shadow: 0 0 0 3px var(--cor-erro-suave);
+}
+
+.teia__no-nome {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.005em;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 4px var(--cor-superficie), 0 0 2px var(--cor-superficie);
+}
+
+.teia__no--alerta .teia__no-nome {
+  color: var(--cor-erro);
+}
+
+.teia__no-valor {
+  flex: none;
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+  text-shadow: 0 0 4px var(--cor-superficie), 0 0 2px var(--cor-superficie);
+}
+
+.teia__no--alerta .teia__no-valor {
+  color: color-mix(in srgb, var(--cor-erro) 78%, var(--cor-texto-suave));
+}
+
+.teia__no--maior:hover .teia__no-nome,
+.teia__no--causa:hover .teia__no-nome {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* O ponto sem nome: o nome aparece num balão ao lado, na busca e no mouse (no foco, o rótulo do foco o diz). */
+.teia__no--ponto .teia__no-nome {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  max-width: none;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 560;
+  text-shadow: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 7px;
+  box-shadow: var(--sombra-2);
+  transform: translateY(-50%);
+}
+
+.teia__no--ponto .teia__no-valor {
+  text-shadow: none;
+}
+
+.teia__no--esq .teia__no-nome {
+  right: 15px;
+  left: auto;
+}
+
+.teia__mapa:not(.teia__mapa--foco) .teia__no--ponto.teia__no--achado .teia__no-nome,
+.teia__mapa:not(.teia__mapa--foco) .teia__no--ponto:hover .teia__no-nome,
+.teia__mapa:not(.teia__mapa--foco) .teia__no--ponto:focus-visible .teia__no-nome {
+  display: inline-flex;
+}
+
+/* No foco, os nomes dos nós saem: os rótulos do foco dizem o nome e o efeito, sem um cobrir o outro. */
+.teia__mapa--foco .teia__no--maior .teia__no-nome,
+.teia__mapa--foco .teia__no--maior .teia__no-valor,
+.teia__mapa--foco .teia__no-textos,
+.teia__mapa--foco .teia__no--seg .teia__no-nome,
+.teia__mapa--foco .teia__no--centro .teia__no-nome {
+  display: none;
+}
+
+.teia__no--causa {
+  gap: 7px;
+}
+
+.teia__no-marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 7px;
+  transition: box-shadow var(--duracao-2);
+}
+
+.teia__no-marca .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.teia__no--ev .teia__no-marca,
+.teia__no--sit .teia__no-marca {
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-color: color-mix(in srgb, var(--cor-ouro) 45%, transparent);
+}
+
+.teia__no-textos {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.teia__no--causa .teia__no-nome {
+  line-height: 15px;
+}
+
+.teia__no-linha2 {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  color: var(--cor-texto-suave);
+  text-shadow: 0 0 4px var(--cor-superficie), 0 0 2px var(--cor-superficie);
+}
+
+/* A causa que não coube com o nome na altura do tema: só o ícone, e o nome num balão ao apontar, como o ponto. No
+   foco, o rótulo do foco diz o nome. */
+.teia__no--icone {
+  height: 30px;
+}
+
+.teia__no--icone .teia__no-textos {
+  position: absolute;
+  top: 50%;
+  left: 30px;
+  z-index: 4;
+  display: none;
+  padding: 3px 8px;
+  white-space: nowrap;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 7px;
+  box-shadow: var(--sombra-2);
+  transform: translateY(-50%);
+}
+
+.teia__no--icone .teia__no-nome,
+.teia__no--icone .teia__no-linha2 {
+  text-shadow: none;
+}
+
+.teia__no--icone.teia__no--esq .teia__no-textos {
+  right: 30px;
+  left: auto;
+}
+
+.teia__mapa:not(.teia__mapa--foco) .teia__no--icone:hover .teia__no-textos,
+.teia__mapa:not(.teia__mapa--foco) .teia__no--icone:focus-visible .teia__no-textos,
+.teia__mapa:not(.teia__mapa--foco) .teia__no--icone.teia__no--achado .teia__no-textos {
+  display: grid;
+}
+
+.teia__no--seg {
+  flex-direction: column;
+  gap: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.teia__no-circulo {
+  display: block;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  margin: -5px;
+  padding: 2px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  transition: box-shadow var(--duracao-2);
+}
+
+.teia__no-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.teia__no--seg .teia__no-nome {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+  transform: translateX(-50%);
+}
+
+.teia__no--centro {
+  flex-direction: column;
+  gap: 0;
+  width: 76px;
+}
+
+.teia__no-centro {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 76px;
+  height: 76px;
+  background: var(--cor-superficie);
+  border: 1.5px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--cor-marca) 8%, transparent);
+  transition: box-shadow var(--duracao-2);
+}
+
+.teia__no-centro-valor {
+  font-family: var(--fonte-mono);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.teia__no-centro-variacao {
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.teia__no-centro-variacao--piorou { color: var(--cor-erro); }
+.teia__no-centro-variacao--melhorou { color: var(--cor-sucesso); }
+
+.teia__no--centro .teia__no-nome {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+
+.teia__no--apagado { opacity: 0.2; }
+.teia__no--vizinho { z-index: 2; }
+.teia__no--sel { z-index: 3; }
+.teia__no--escondido { display: none; }
+
+.teia__no--sel .teia__no-ponto,
+.teia__no--sel .teia__no-marca,
+.teia__no--sel .teia__no-circulo,
+.teia__no--sel .teia__no-centro {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--cor-marca);
+}
+
+.teia__no--achado .teia__no-ponto,
+.teia__no--achado .teia__no-marca,
+.teia__no--achado .teia__no-circulo,
+.teia__no--achado .teia__no-centro {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--cor-info);
+}
+
+.teia__no--liga-m :is(.teia__no-ponto, .teia__no-marca, .teia__no-circulo) {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 3.5px var(--cor-sucesso);
+}
+
+.teia__no--liga-p :is(.teia__no-ponto, .teia__no-marca, .teia__no-circulo) {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 3.5px var(--cor-erro);
+}
+
+.teia__no--liga-n :is(.teia__no-ponto, .teia__no-marca, .teia__no-circulo, .teia__no-centro) {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 3.5px var(--cor-texto-suave);
+}
+
+.teia__no--realce :is(.teia__no-ponto, .teia__no-marca, .teia__no-circulo) {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--cor-texto-secundario);
+}
+
+.teia__no:focus-visible :is(.teia__no-ponto, .teia__no-marca, .teia__no-circulo, .teia__no-centro) {
+  box-shadow: var(--anel-foco);
+}
+
+/* ================================================================ os rótulos do foco */
+.teia__rotulo {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin: 0;
+  padding: 0 7px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 560;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 7px;
+  box-shadow: var(--sombra-2);
+  cursor: pointer;
+  animation: teia-rotulo-entra 0.14s ease-out;
+  transition: opacity var(--duracao-2);
+}
+
+.teia__rotulo-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teia__rotulo-efeito {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.teia__rotulo--m { border-color: color-mix(in srgb, var(--cor-sucesso) 45%, var(--cor-borda)); }
+.teia__rotulo--m .teia__rotulo-efeito { color: var(--cor-sucesso); }
+.teia__rotulo--p { border-color: color-mix(in srgb, var(--cor-erro) 45%, var(--cor-borda)); }
+.teia__rotulo--p .teia__rotulo-efeito { color: var(--cor-erro); }
+
+.teia__rotulo--sel {
+  z-index: 7;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 650;
+  border-color: var(--cor-marca);
+  box-shadow: 0 0 0 3px var(--cor-marca-suave), var(--sombra-2);
+}
+
+.teia__rotulo--sel .teia__rotulo-efeito { color: var(--cor-texto-secundario); }
+.teia__rotulo--realce { z-index: 8; border-color: var(--cor-texto-secundario); }
+.teia__rotulo:hover .teia__rotulo-nome { text-decoration: underline; text-underline-offset: 2px; }
+.teia__rotulo:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+
+.teia__mapa--lado-entra .teia__rotulo:not(.teia__rotulo--lado-entra, .teia__rotulo--sel),
+.teia__mapa--lado-sai .teia__rotulo:not(.teia__rotulo--lado-sai, .teia__rotulo--sel),
+.teia__mapa--lado-op .teia__rotulo:not(.teia__rotulo--lado-op, .teia__rotulo--sel) {
+  opacity: 0.12;
+}
+
+@keyframes teia-rotulo-entra {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teia__rotulo { animation: none; }
+}
+
+/* ================================================================ os filtros, embaixo do mapa */
+.teia__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4) 14px;
+}
+
+.teia__filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 11px 0 6px;
+  font: inherit;
+  font-size: var(--texto-xs);
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: opacity var(--duracao-2), background-color var(--duracao-2), border-color var(--duracao-2);
+}
+
+.teia__filtro:hover { border-color: var(--cor-borda-forte); }
+.teia__filtro:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+
+.teia__filtro-marca {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+  border-radius: 6px;
+}
+
+.teia__filtro-marca .icone { width: 12px; height: 12px; }
+
+.teia__filtro-n {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  color: var(--cor-texto-suave);
+}
+
+.teia__filtro[aria-pressed="false"] {
+  text-decoration: line-through;
+  background: none;
+  opacity: 0.5;
+}
+
+/* ================================================================ o painel ao lado */
+.teia__painel {
+  container: painel / inline-size;
+}
+
+.teia__painel-conteudo {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.teia__ficha {
+  display: grid;
+  gap: 4px;
+  padding: var(--espaco-4) var(--espaco-5) 18px;
+}
+
+.teia__ficha-avatar {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--espaco-2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--cor-superficie), 0 0 0 4px var(--cor-borda-forte);
+}
+
+.teia__ficha-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.teia__ficha-valor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 6px;
+}
+
+.teia__ficha-numero {
+  font-family: var(--fonte-mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.teia__ficha--alerta .teia__ficha-numero { color: var(--cor-erro); }
+
+.teia__ficha-unidade {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.teia__variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.teia__variacao .icone { width: 13px; height: 13px; }
+.teia__variacao--melhorou { color: var(--cor-sucesso); }
+.teia__variacao--piorou { color: var(--cor-erro); }
+
+.teia__alerta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--texto-2xs);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-erro);
+}
+
+.teia__alerta .icone { width: 12px; height: 12px; }
+
+.teia__ficha-detalhe {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.teia__linha-do-tempo {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: var(--espaco-2);
+  overflow: visible;
+}
+
+.teia__linha-do-tempo-area { fill: color-mix(in srgb, var(--cor-marca) 14%, transparent); stroke: none; }
+
+.teia__linha-do-tempo-linha {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.teia__ficha--alerta .teia__linha-do-tempo-area { fill: color-mix(in srgb, var(--cor-erro) 12%, transparent); }
+.teia__ficha--alerta .teia__linha-do-tempo-linha { stroke: var(--cor-erro); }
+
+.teia__ficha-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.teia__ficha-acao .icone { width: 15px; height: 15px; }
+
+.teia__lista {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: 14px var(--espaco-5);
+}
+
+.teia__lista-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.teia__linhas {
+  display: grid;
+}
+
+.teia__puxa {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  color: var(--cor-texto);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--cor-borda);
+  cursor: pointer;
+}
+
+.teia__puxa:first-child { border-top: 0; }
+.teia__puxa:hover .teia__puxa-nome,
+.teia__puxa--realce .teia__puxa-nome { color: var(--cor-marca); }
+.teia__puxa:focus-visible { outline: none; box-shadow: var(--anel-foco); border-radius: 6px; }
+
+.teia__puxa-icone {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-realce);
+  border-radius: 6px;
+}
+
+.teia__puxa-icone .icone { width: 13px; height: 13px; }
+
+.teia__puxa-ponto {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.teia__puxa-avatar {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.teia__puxa-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A barra pela força (--forca, de 0 a 1, posta pelo JS); no painel estreito, mais curta, para sobrar nome. */
+.teia__puxa-barra {
+  display: block;
+  width: calc(6px + var(--forca, 0) * 46px);
+  height: 5px;
+  color: var(--cor-texto-suave);
+  background: currentColor;
+  border-radius: 3px;
+  opacity: 0.75;
+}
+
+@container painel (max-width: 340px) {
+  .teia__puxa {
+    gap: var(--espaco-2);
+  }
+
+  .teia__puxa-barra {
+    width: calc(4px + var(--forca, 0) * 22px);
+  }
+
+  .teia__puxa-valor {
+    min-width: 0;
+  }
+}
+
+.teia__puxa-valor {
+  min-width: 46px;
+  font-family: var(--fonte-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+  color: var(--cor-texto-suave);
+}
+
+.teia__puxa--m :is(.teia__puxa-barra, .teia__puxa-valor) { color: var(--cor-sucesso); }
+.teia__puxa--p :is(.teia__puxa-barra, .teia__puxa-valor) { color: var(--cor-erro); }
+
+.teia__mais,
+.teia__vazio {
+  padding-top: 6px;
+  font-size: 12.5px;
+  color: var(--cor-texto-suave);
+}
+
+.teia__mais { border-top: 1px solid var(--cor-borda); }
+
+/* ================================================================ a teia em foco, no celular */
+.teia__foco {
+  position: relative;
+  margin: 0 auto;
+  padding: var(--espaco-3) var(--espaco-3) var(--espaco-4);
+}
+
+.teia__foco-desenho {
+  position: relative;
+  margin: 0 auto;
+}
+
+.teia__foco-rotulo {
+  position: absolute;
+  left: 0;
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.teia__foco-chip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cor-texto);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.teia__foco-chip:focus-visible { outline: none; box-shadow: var(--anel-foco); }
+
+.teia__foco-marca {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--cor-texto-suave);
+  border-radius: 50%;
+}
+
+.teia__foco-marca--causa { background: var(--cor-texto); border-radius: 2px; }
+.teia__foco-marca--ouro { background: var(--cor-ouro); border-radius: 2px; }
+
+.teia__foco-avatar {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.teia__foco-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teia__foco-efeito {
+  flex: none;
+  margin-left: auto;
+  padding: 0 5px;
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--cor-texto-suave);
+  background: var(--cor-realce);
+  border-radius: 5px;
+}
+
+.teia__foco-efeito--m { color: var(--cor-sucesso); background: var(--cor-sucesso-suave); }
+.teia__foco-efeito--p { color: var(--cor-erro); background: var(--cor-erro-suave); }
+
+.teia__foco-mais {
+  justify-content: center;
+  padding: 0;
+  font-family: var(--fonte-mono);
+  font-size: 11.5px;
+  color: var(--cor-texto-suave);
+  cursor: default;
+}
+
+.teia__foco-centro {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--cor-superficie);
+  border: 1.5px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--cor-marca);
+}
+
+.teia__foco-centro-valor {
+  max-width: 58px;
+  overflow: hidden;
+  font-family: var(--fonte-mono);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teia__foco-centro-valor--medio { font-size: 13px; }
+.teia__foco-centro-valor--longo { font-size: 11px; }
+
+.teia__foco-centro-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.teia__foco-centro .icone {
+  width: 26px;
+  height: 26px;
+}
+
+/* O nome embaixo do número, num fundo próprio: as ligações de baixo passam por trás dele. */
+.teia__foco-centro-nome {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--cor-superficie);
+  border-radius: 6px;
+  transform: translateX(-50%);
+}
+
+/* ================================================================ o celular: o número no alto do cartão e as ações
+   embaixo, como no desenho do celular; o resumo, a legenda de dentro e os filtros ficam no computador */
+.teia--estreita .teia__topo,
+.teia--estreita .teia__filtros {
+  display: none;
+}
+
+.teia--estreita .teia__caixa {
+  border: 0;
+}
+
+.teia__foco-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: 14px var(--espaco-4) 0;
+}
+
+.teia__foco-topo[hidden],
+.teia__acoes[hidden],
+.teia__ficha-acao[hidden],
+.teia__legenda--fora[hidden] {
+  display: none;
+}
+
+.teia__foco-topo-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.teia__foco-topo-valor {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  max-width: 50%;
+  text-align: right;
+}
+
+.teia__foco-topo-numero {
+  font-family: var(--fonte-mono);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.teia__foco-topo-variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--fonte-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.teia__foco-topo-variacao .icone {
+  width: 12px;
+  height: 12px;
+}
+
+.teia__foco-topo-variacao--melhorou { color: var(--cor-sucesso); }
+.teia__foco-topo-variacao--piorou { color: var(--cor-erro); }
+
+.teia__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: 0 var(--espaco-4) 14px;
+}
+
+.teia__acoes .teia__ficha-acao {
+  margin-top: 0;
+}
+
+.teia__inteira {
+  --botao-fundo: var(--cor-superficie-suave);
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  border-radius: 10px;
+}
+
+.teia__inteira .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.teia__legenda--fora {
+  padding: 0 4px;
+  margin: 0 0 var(--espaco-3);
+}

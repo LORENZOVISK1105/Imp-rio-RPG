@@ -1,0 +1,905 @@
+/* Empresa (templates/prototipo/empresa.html): o resultado do tick como um extrato, linha por linha,
+   o que mexeu no lucro, acionistas, as decisões do dono, as licitações e os contratos, e o
+   pop-up de abrir empresa com o custo somado na hora. */
+
+.empresa-nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* A fórmula do motor, como um rótulo técnico. */
+.empresa-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+}
+
+.empresa-formula span {
+  padding: 1px 6px;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+}
+
+.empresa-formula i {
+  font-style: normal;
+  color: var(--cor-marca);
+}
+
+/* ================================================================ extrato do tick */
+.empresa-resultado {
+  display: grid;
+  margin: 0;
+}
+
+.empresa-resultado__linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--espaco-4);
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px dotted var(--cor-borda-forte);
+}
+
+.empresa-resultado__linha dt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.empresa-resultado__linha dt b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.empresa-resultado__linha dt small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.empresa-resultado__linha dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empresa-resultado__linha--custo dd {
+  color: var(--cor-voto-nao);
+}
+
+.empresa-resultado__linha--total {
+  padding-top: var(--espaco-4);
+  border-top: 2px solid var(--cor-texto);
+  border-bottom: 0;
+}
+
+.empresa-resultado__linha--total dt b {
+  font-size: var(--texto-md);
+}
+
+.empresa-resultado__linha--total dd {
+  font-size: var(--titulo-sm);
+  color: var(--cor-voto-sim);
+}
+
+/* ================================================================ efeitos e acionistas */
+.empresa-efeitos {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empresa-efeitos__item {
+  --cor-do-efeito: var(--cor-voto-sim);
+
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.empresa-efeitos__item--baixa {
+  --cor-do-efeito: var(--cor-voto-nao);
+}
+
+.empresa-efeitos__marca {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--cor-do-efeito);
+  background: color-mix(in srgb, var(--cor-do-efeito) 12%, transparent);
+  border-radius: 50%;
+}
+
+.empresa-efeitos__marca .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.empresa-efeitos__item b {
+  font-weight: 600;
+  color: var(--cor-do-efeito);
+  white-space: nowrap;
+}
+
+.empresa-acionistas {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empresa-acionistas li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-sm);
+}
+
+.empresa-acionistas .barra {
+  grid-column: 1 / -1;
+}
+
+.empresa-funcionarios > li > .pessoa {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ================================================================ decisões */
+.empresa-decisoes {
+  gap: var(--espaco-5);
+}
+
+.empresa-decisoes__grupo {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espaco-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.empresa-decisoes__grupo:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.empresa-decisoes__grupo legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--espaco-3);
+  padding: 0;
+}
+
+.empresa-decisoes__grupo legend + * {
+  clear: both;
+}
+
+/* ================================================================ tabelas */
+.empresa-tabela .tabela__numero,
+.empresa-tabela__data {
+  white-space: nowrap;
+}
+
+.empresa-tabela__objeto {
+  display: grid;
+  gap: 2px;
+}
+
+.empresa-tabela__objeto small {
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ abrir empresa */
+.empresa-dialogo__formulario {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0;
+  min-height: 0;
+}
+
+.empresa-dialogo__corpo {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.empresa-dialogo__aviso .icone {
+  color: var(--cor-alerta);
+}
+
+/* Sete setores: cartões menores, em até quatro colunas. */
+.empresa-dialogo__corpo .opcoes {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.empresa-custo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.empresa-custo dt {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.empresa-custo dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.empresa-custo__total dd {
+  color: var(--cor-marca);
+}
+
+.empresa-custo__falta {
+  margin: calc(var(--espaco-3) * -1) 0 0;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  color: var(--cor-sucesso);
+}
+
+.empresa-custo__falta[data-estado="falta"] {
+  color: var(--cor-erro);
+}
+
+.empresa-custo__falta[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .empresa-custo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .empresa-dialogo__corpo .opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ================================================================ a empresa do jogo (templates/jogo/empresa*.html) */
+/* O prejuízo no total do resultado, onde a empresa vende, o fechamento e o formulário de abrir (docs/11, "O mercado no
+   jogo"). */
+.empresa-resultado__linha--prejuizo dd {
+  color: var(--cor-voto-nao);
+}
+
+.empresa-unidades {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empresa-unidades li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.empresa-unidades li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.empresa-unidades__estado {
+  display: grid;
+  gap: 2px;
+}
+
+.empresa-unidades__estado small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.empresa-unidades__numeros {
+  grid-column: 1;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.empresa-unidades li > b {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+/* Fechar a empresa: um cartão no fim da coluna, com o botão vermelho; a confirmação vem no pop-up. */
+.empresa-fechar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+  border-color: color-mix(in srgb, var(--cor-erro) 28%, var(--cor-borda));
+}
+
+.empresa-fechar > div {
+  display: grid;
+  gap: 2px;
+}
+
+/* A logo, em Decisões: o quadrado grande e os botões ao lado. */
+.empresa-logo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-5);
+}
+
+.empresa-logo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.empresa-logo__acoes form {
+  margin: 0;
+}
+
+.empresa-abrir {
+  gap: var(--espaco-5);
+}
+
+/* Até sete setores: cartões menores, em até quatro colunas. */
+.empresa-abrir .opcoes {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+
+/* Os setores ocupam a linha inteira, sem a coluna vazia do fim. */
+.empresa-abrir [data-campo="setor"] .opcoes {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+@media (max-width: 600px) {
+  .empresa-abrir .opcoes,
+  .empresa-abrir [data-campo="setor"] .opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Os ramos de outro setor (19/10/2026, js/paginas/jogo-empresa.js) e os blocos do ramo e do tipo do comércio local,
+   escondidos pelo atributo. */
+.empresa-abrir .opcao[hidden],
+.empresa-abrir [data-so-com-ramo][hidden],
+.empresa-abrir [data-so-no-local][hidden] {
+  display: none;
+}
+
+/* O cartão das decisões fica do tamanho do formulário, sem esticar até a coluna do lado. */
+.empresa-decisoes__cartao {
+  align-self: start;
+}
+
+/* A equipe e o emprego (docs/11, "O mercado no jogo"): a lista da equipe do tamanho dela, o convite, com a escolha com
+   busca, e as respostas ao convite recebido, lado a lado. */
+.empresa-equipe__cartao {
+  align-self: start;
+}
+
+.empresa-convite {
+  gap: var(--espaco-4);
+}
+
+.empresa-convite-recebido__aviso {
+  color: var(--cor-erro);
+}
+
+.empresa-convite-recebido__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+@media (max-width: 600px) {
+  .empresa-convite-recebido {
+    flex-wrap: wrap;
+  }
+
+  .empresa-convite-recebido__acoes {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* ================================================================ a conta PJ */
+/* O caixa como conta: o saldo grande no alto, com o Pix ao lado, e, para o dono, a retirada do lucro. */
+.empresa-conta__retirada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+}
+
+.empresa-conta__retirada .campo {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.empresa-conta__retirada .formulario__acoes {
+  margin: 0;
+}
+
+/* ================================================================ minhas empresas */
+/* Cada empresa num cartão que leva às páginas dela: em cima, a marca e o papel de quem olha; no meio, o nome, com o
+   setor, o porte e os estados; embaixo, o caixa (para quem decide), a situação e a seta. */
+.empresas-minhas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empresas-minhas__item {
+  transition: border-color var(--duracao-2), box-shadow var(--duracao-2);
+}
+
+.empresas-minhas__item:hover {
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-borda));
+}
+
+.empresas-minhas__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  color: inherit;
+  text-decoration: none;
+  border-radius: inherit;
+}
+
+.empresas-minhas__link:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.empresas-minhas__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.empresas-minhas__texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.empresas-minhas__texto b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  line-height: 1.2;
+  letter-spacing: var(--tracado-titulo);
+  text-wrap: balance;
+}
+
+.empresas-minhas__link:hover .empresas-minhas__texto b {
+  color: var(--cor-marca);
+}
+
+.empresas-minhas__texto small,
+.empresas-minhas__pe small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.empresas-minhas__pe {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+  margin-top: auto;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.empresas-minhas__caixa {
+  display: grid;
+  gap: 2px;
+}
+
+.empresas-minhas__caixa b {
+  font-size: var(--texto-lg);
+}
+
+.empresas-minhas__ir {
+  display: grid;
+  margin-left: auto;
+  color: var(--cor-texto-suave);
+  transition: color var(--duracao-2), transform var(--duracao-2);
+}
+
+.empresas-minhas__link:hover .empresas-minhas__ir {
+  color: var(--cor-marca);
+  transform: translateX(2px);
+}
+
+.empresas-minhas__vermelho {
+  color: var(--cor-erro);
+}
+
+.empresas-vazio {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+}
+
+.empresas-vazio p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empresas-minhas__ir {
+    transition: none;
+  }
+
+  .empresas-minhas__link:hover .empresas-minhas__ir {
+    transform: none;
+  }
+}
+
+/* ================================================================ o Contrato Social */
+/* A página Sócios (templates/jogo/empresa_socios.html): o contrato como um documento em papel, claro nos dois temas,
+   como o Diário Oficial (docs/17), com o nome em serifa, as cláusulas, o quadro de sócios, as assinaturas e, depois do
+   registro, o carimbo da Junta Comercial, torto como carimbo de verdade. Os valores da tabela não quebram: no celular,
+   ela rola de lado. */
+.contrato-social {
+  --cor-texto: var(--cor-grafite);
+  --cor-texto-secundario: color-mix(in srgb, var(--cor-grafite) 78%, var(--cor-papel));
+  --cor-texto-suave: color-mix(in srgb, var(--cor-grafite) 62%, var(--cor-papel));
+  --cor-borda: color-mix(in srgb, var(--cor-grafite) 16%, var(--cor-papel));
+  --cor-superficie: var(--cor-papel);
+  --cor-superficie-suave: color-mix(in srgb, var(--cor-grafite) 4%, var(--cor-papel));
+
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-self: start;
+  gap: var(--espaco-5);
+  min-width: 0;
+  padding: var(--espaco-6);
+  color: var(--cor-texto);
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--cor-grafite) 6%, transparent),
+    6px 6px 0 -1px var(--cor-papel),
+    6px 6px 0 0 var(--cor-borda),
+    var(--sombra-2);
+}
+
+.contrato-social a {
+  color: inherit;
+}
+
+.contrato-social__cabeca {
+  display: grid;
+  gap: var(--espaco-1);
+  padding-bottom: var(--espaco-3);
+  text-align: center;
+  border-bottom: 3px double var(--cor-texto);
+}
+
+.contrato-social__tipo,
+.contrato-social__sobre {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.contrato-social__nome {
+  margin: 0;
+  font-family: var(--fonte-serifada);
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--cor-texto);
+  overflow-wrap: anywhere;
+}
+
+.contrato-social__clausulas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-left: var(--espaco-5);
+  font-family: var(--fonte-serifada);
+  line-height: 1.5;
+}
+
+.contrato-social__clausulas b {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-sm);
+}
+
+.contrato-social__quadro small,
+.contrato-social__esperando td {
+  color: var(--cor-texto-suave);
+}
+
+.contrato-social__quadro .tabela__numero {
+  white-space: nowrap;
+}
+
+/* No papel estreito (o celular), menos margem e células mais justas: as três colunas cabem sem rolar. */
+@media (max-width: 560px) {
+  .contrato-social {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+}
+
+@container (max-width: 420px) {
+  .contrato-social__quadro th,
+  .contrato-social__quadro td {
+    padding-inline: var(--espaco-2);
+  }
+}
+
+/* As contas do lado (a parte do sócio, o convite): duas colunas, sem quebrar o valor. */
+.empresa-custo--lado {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.empresa-custo--lado dd {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.contrato-social__assinaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: var(--espaco-5) var(--espaco-4);
+  padding-top: var(--espaco-3);
+}
+
+.assinatura {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+/* O nome escrito à mão, em serifa itálica, sobre a linha da assinatura. */
+.assinatura__traco {
+  display: block;
+  min-height: 2.4em;
+  overflow: hidden;
+  font-family: var(--fonte-serifada);
+  font-size: var(--texto-xl);
+  font-style: italic;
+  line-height: 2.4em;
+  color: color-mix(in srgb, var(--cor-info) 80%, var(--cor-grafite));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--cor-texto);
+}
+
+.assinatura small {
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.assinatura--esperando .assinatura__traco {
+  border-bottom-style: dashed;
+}
+
+.contrato-social__carimbo {
+  display: grid;
+  justify-items: center;
+  justify-self: end;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 14px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-sucesso);
+  border: 3px double currentColor;
+  border-radius: var(--raio-2);
+  opacity: 0.88;
+  transform: rotate(-8deg);
+  animation: contrato-carimbar 520ms var(--curva-mola) 360ms both;
+  pointer-events: none;
+}
+
+/* O carimbo cai no fim do papel, depois das assinaturas, e sobe um pouco sobre elas, sem cobrir o nome da empresa. */
+.contrato-social__assinaturas + .contrato-social__carimbo {
+  margin-top: calc(var(--espaco-4) * -1);
+}
+
+.contrato-social__carimbo b {
+  font-size: var(--texto-md);
+  letter-spacing: 0.18em;
+}
+
+.contrato-social__carimbo--desfeito {
+  color: var(--cor-erro);
+}
+
+@keyframes contrato-carimbar {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2.2);
+  }
+
+  60% {
+    opacity: 0.95;
+    transform: rotate(-8deg) scale(0.94);
+  }
+}
+
+/* O dinheiro reunido no contrato, perto do custo de abrir. */
+.contrato-registro {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.contrato-registro__numeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.contrato-registro__numeros b {
+  font-size: var(--texto-xl);
+}
+
+.contrato-registro__numeros span {
+  color: var(--cor-texto-suave);
+}
+
+/* A marca do app do banco (no pedido ao Banco Central e nas Decisões; docs/11, "O app do banco de jogador"): as duas
+   cores, com a amostra de cada uma no lugar do prefixo do campo, que o JS pinta com o código escrito
+   (js/paginas/jogo-empresa.js), e o estilo, nas opções em cartão. */
+.empresa-app {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.empresa-app[hidden] {
+  display: none;
+}
+
+/* O político na Mídia (24/10/2026, docs/12, "Quem tem um veículo"): a nota, a escolha de quem administra o veículo e
+   o salário, ou, com sócios, a linha do depois do registro. */
+.empresa-quem-administra {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.empresa-quem-administra[hidden] {
+  display: none;
+}
+
+.empresa-quem-administra__quem {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.empresa-cor .campo__prefixo {
+  width: 18px;
+  height: 18px;
+  font-size: 0;
+  background: var(--cor-da-amostra, transparent);
+  border: 1.5px dashed var(--cor-borda-forte);
+  border-radius: 50%;
+}
+
+.empresa-cor .campo__prefixo.empresa-cor__pronta {
+  border: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-texto) 15%, transparent);
+}
+
+/* Empresas e emprego (20/10/2026): o título de cada parte da página, as empresas e o emprego. O do emprego fica um pouco
+   abaixo, para a âncora (#emprego) não grudar na barra do alto. */
+.empresas-secao {
+  margin: var(--espaco-2) 0 calc(-1 * var(--espaco-2));
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracado-titulo);
+  scroll-margin-top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+}
+
+/* A assembleia dos sócios (a E11), na página Sócios: cada pauta com o título, o que ela destrava, a barra do sim, o
+   placar com a situação, os votos e os botões. */
+.empresa-assembleia {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.empresa-pauta {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.empresa-pauta:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.empresa-pauta .rotulo,
+.empresa-pauta small {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.empresa-pauta__placar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+}
+
+.empresa-pauta__votos {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empresa-pauta__votos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+}
+
+.empresa-pauta .formulario__acoes form {
+  display: contents;
+}

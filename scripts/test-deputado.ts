@@ -1,0 +1,40 @@
+import { allocateSeats, type DepCandidate } from '../lib/deputado/engine';
+import { deputySnapshot } from '../lib/deputado/apuracao';
+import { ApurationEngine, makeSeed } from '../lib/engine/ApurationEngine';
+import { generatePresidents, generateRaces } from '../lib/generate';
+import { DEP_SEATS } from '../lib/seats';
+import type { Candidate } from '../lib/types';
+let ok = true; const check = (n: string, c: boolean, d = '') => { if (!c) ok = false; console.log(`${c ? 'OK  ' : 'FAIL'} ${n} ${d}`); };
+// 10 vagas, 1.000.000 votos válidos → QE = 100.000
+const mk = (party: string, votes: number[]): DepCandidate[] => votes.map((v, i) => ({ id: `${party}${i}`, name: `${party} ${i}`, party, votes: v }));
+const cands = [...mk('A', [180000, 120000, 90000, 60000, 30000]), ...mk('B', [150000, 70000, 40000, 20000]), ...mk('C', [110000, 50000, 20000]), ...mk('D', [30000, 25000, 5000])]; // A=480k B=280k C=180k D=60k → 1.000.000
+const r = allocateSeats(cands, 10);
+check('QE = votos válidos ÷ vagas', r.validVotes === 1_000_000 && r.qe === 100_000);
+const get = (p: string) => r.parties.find((x) => x.party === p)!;
+check('QP: A=4 (480k÷100k), B=2, C=1, D=0', get('A').seatsQP === 4 && get('B').seatsQP === 2 && get('C').seatsQP === 1 && get('D').seatsQP === 0, r.parties.map((p) => `${p.party}:${p.seatsQP}+${p.seatsMedia}`).join(' '));
+check('total de cadeiras = vagas', r.parties.reduce((a, p) => a + p.seats, 0) === 10 && r.elected.length === 10);
+check('sobras por maiores médias (A 480k/5=96k, B 280k/3=93,3k, C 180k/2=90k)', get('A').seatsMedia + get('B').seatsMedia + get('C').seatsMedia === 3 && get('A').seats === 5, r.parties.map((p) => `${p.party}=${p.seats}`).join(' '));
+check('barreira do partido: D (60k < 80% do QE) não recebe sobra', get('D').passed === false && get('D').seats === 0);
+const noBar = allocateSeats([...mk('X', [300000, 150000, 10000]), ...mk('Y', [400000, 140000])], 3), few = allocateSeats([...mk('X', [300000, 10000]), ...mk('Y', [400000])], 3);
+check('barreira do candidato: quem tem < 20% do QE não é eleito se há outros aptos', !noBar.elected.some((e) => e.id === 'X2') && noBar.elected.length === 3);
+check('vagas remanescentes: faltando candidato apto, a vaga vai por maiores médias sem barreira (todas preenchidas)', few.elected.length === 3 && few.elected.some((e) => e.id === 'X1'));
+check('dentro do partido elegem-se os mais votados', r.elected.filter((e) => e.party === 'A').map((e) => e.id).join() === 'A0,A1,A2,A3,A4'.split(',').slice(0, get('A').seats).join());
+check('marcação por QP e por média (primeiros do partido = QP; o resto = média)', r.elected.filter((e) => e.how === 'qp').length === 7 && r.elected.filter((e) => e.how === 'media').length === 3);
+const leg = allocateSeats(cands, 10, { D: 90000 });
+check('voto de legenda soma ao partido (D passa a barreira)', leg.parties.find((p) => p.party === 'D')!.passed === true && leg.validVotes === 1_090_000);
+check('determinístico', JSON.stringify(allocateSeats(cands, 10)) === JSON.stringify(r));
+// ── apuração própria do Deputado Federal (acompanha o andamento do estado no motor principal)
+const T0 = 1_800_000_000_000, cfg: any = { round: 1, races: { presidente: generatePresidents(5, 4), ...generateRaces({ seed: 5, govPerState: 3, senPerState: 4 }), senSeats: 2 }, weights: { players: 0.2, fakes: 0.2 }, electorate: 156e6, turnout: 0.79, totalSections: 499258, batchMs: 4000, schedule: { voteStart: T0, voteEnd: T0 + 3.6e6, countStart: T0 + 3.6e6, countEnd: T0 + 3.6e6 + 1.8e6 } };
+const eng = ApurationEngine.create({ config: cfg, realVotes: {}, seed: makeSeed('x', {}, 1) }), cs = cfg.schedule.countStart, ce = cfg.schedule.countEnd, fin = eng.at(ce + 1);
+const PARTY = [['PAZ', '#2563eb', -0.5], ['PVL', '#16a34a', 0.4], ['PSD', '#f59e0b', 0], ['PRD', '#dc2626', 0.7]] as const;
+const deps: Record<string, Candidate[]> = {}; for (const uf of ['SP', 'RS', 'AC']) deps[uf] = Array.from({ length: 24 }, (_, i) => { const [p, c, id] = PARTY[i % 4]; return { id: `${uf}-${i}`, name: `Cand ${uf} ${i}`, number: String(1000 + i), party: p, color: c, ideology: id }; });
+const mid = deputySnapshot(deps, eng.at(cs + 0.5 * (ce - cs)), fin, 'sd', {}, 0.2), end = deputySnapshot(deps, fin, fin, 'sd', {}, 0.2), end2 = deputySnapshot(deps, fin, fin, 'sd', {}, 0.2);
+check('deputado/apuração: só estados com candidatos; cadeiras = bancada real (SP 70, RS 31, AC 8)', Object.keys(end.states).sort().join() === 'AC,RS,SP' && end.states.SP!.seats === DEP_SEATS.SP && end.states.RS!.seats === 31 && end.states.AC!.seats === 8);
+check('deputado/apuração: no fim cada estado elege exatamente as cadeiras (ou as que têm candidato apto) e marca QP/média', Object.values(end.states).every((s) => s!.done && s!.ranking.filter((r) => r.status).length <= s!.seats && s!.ranking.filter((r) => r.status).length > 0 && s!.ranking.every((r) => r.status === null || r.status === 'qp' || r.status === 'media')));
+check('deputado/apuração: durante a contagem ninguém é "eleito" e os votos contados são menores que os finais', Object.values(mid.states).every((s) => !s!.ranking.some((r) => r.status)) && mid.states.SP!.validVotes < end.states.SP!.validVotes);
+check('deputado/apuração: votos só crescem ao longo do tempo (por candidato)', (() => { const a = deputySnapshot(deps, eng.at(cs + 0.3 * (ce - cs)), fin, 'sd'), b = deputySnapshot(deps, eng.at(cs + 0.6 * (ce - cs)), fin, 'sd'); return a.states.SP!.ranking.every((r) => (b.states.SP!.ranking.find((x) => x.id === r.id)?.votes ?? 0) >= r.votes); })());
+check('deputado/apuração: determinística', JSON.stringify(end) === JSON.stringify(end2));
+check('deputado/apuração: voto real dos jogadores pesa (candidato votado sobe)', (() => { const base = deputySnapshot(deps, fin, fin, 'sd', {}).states.SP!.ranking.find((r) => r.id === 'SP-5')!.votes, boosted = deputySnapshot(deps, fin, fin, 'sd', { 'SP-5': 50 }).states.SP!.ranking.find((r) => r.id === 'SP-5')!.votes; return boosted > base; })());
+check('deputado/apuração: quadro nacional soma cadeiras dos estados fechados', end.national.seatsDecided === Object.values(end.states).reduce((a, s) => a + s!.parties.reduce((x, p) => x + p.seats, 0), 0) && mid.national.seatsDecided === 0);
+check('deputado/opinião do motor do Legado: momento positivo sobe os votos do candidato (e negativo desce)', (() => { const b = deputySnapshot(deps, fin, fin, 'sd', {}).states.SP!.ranking.find((r) => r.id === 'SP-5')!.votes, up = deputySnapshot(deps, fin, fin, 'sd', {}, 0.2, { momentum: {}, byState: { SP: { 'SP-5': 1 } } }).states.SP!.ranking.find((r) => r.id === 'SP-5')!.votes, dn = deputySnapshot(deps, fin, fin, 'sd', {}, 0.2, { momentum: {}, byState: { SP: { 'SP-5': -1 } } }).states.SP!.ranking.find((r) => r.id === 'SP-5')!.votes; return up > b && dn < b; })());
+console.log(ok ? '\nTodos os testes do Deputado Federal passaram.' : '\nHÁ FALHAS.'); process.exit(ok ? 0 : 1);

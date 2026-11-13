@@ -1,0 +1,211 @@
+/* Os documentos dos atos da Justiça (templates/componentes/_documentos.html, js/componentes/documentos.js): o campo
+   de anexar, com os escolhidos em linhas, e a lista dos que vieram junto do texto, em cartões que abrem o arquivo.
+   Só as cores do tema: funciona no claro e no escuro. */
+
+/* ================================================================ o campo de anexar */
+.documentos-campo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  min-width: 0;
+}
+
+.documentos-campo__botao {
+  cursor: pointer;
+}
+
+/* O arquivo fica escondido, e o rótulo é o botão: o foco do teclado acende nele. */
+.documentos-campo__entrada:focus-visible + .documentos-campo__botao {
+  box-shadow: var(--anel-foco);
+}
+
+.documentos-campo__ajuda {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.documentos-campo__lista {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.documentos-campo__lista[hidden],
+.documentos-campo__erro[hidden] {
+  display: none;
+}
+
+.documentos-campo__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.documentos-campo__nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentos-campo__tamanho {
+  flex: none;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.documentos-campo__tirar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--cor-texto-suave);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background var(--duracao-1) ease, color var(--duracao-1) ease;
+}
+
+.documentos-campo__tirar:hover {
+  color: var(--cor-texto);
+  background: var(--cor-borda);
+}
+
+.documentos-campo__tirar:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.documentos-campo__tirar .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.documentos-campo__erro {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-erro);
+}
+
+/* ================================================================ a lista dos documentos de um texto */
+.documentos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--espaco-2);
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.documento {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  height: 100%;
+  padding: var(--espaco-2) var(--espaco-3);
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  transition: border-color var(--duracao-1) ease, background var(--duracao-1) ease;
+}
+
+.documento:hover {
+  background: var(--cor-superficie-suave);
+  border-color: var(--cor-borda-forte);
+}
+
+.documento:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.documento__tipo,
+.documento__miniatura {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-1);
+}
+
+.documento__miniatura {
+  object-fit: cover;
+  background: var(--cor-superficie-suave);
+}
+
+/* O tipo numa etiqueta, com a cor de cada família de arquivo (o PDF vermelho, a planilha verde, o texto azul). */
+.documento__tipo {
+  display: grid;
+  place-items: center;
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+}
+
+.documento__tipo--pdf {
+  color: var(--cor-erro);
+  background: var(--cor-erro-suave);
+  border-color: transparent;
+}
+
+.documento__tipo--planilha {
+  color: var(--cor-sucesso);
+  background: var(--cor-sucesso-suave);
+  border-color: transparent;
+}
+
+.documento__tipo--documento,
+.documento__tipo--texto {
+  color: var(--cor-marca-forte);
+  background: var(--cor-marca-suave);
+  border-color: transparent;
+}
+
+.documento__texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.documento__texto b {
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documento__texto small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.documento__baixar {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+}

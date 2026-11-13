@@ -1,0 +1,1465 @@
+/* Campanha: a tela do jogo (templates/jogo/campanha.html: os pontos, a ação, a opinião por segmento e o histórico) e o
+   protótipo (templates/prototipo/campanha.html, que tem também o dinheiro e os debates). */
+
+/* ================================================================ pontos */
+.campanha__pontos {
+  border-color: color-mix(in srgb, var(--cor-marca) 40%, var(--cor-borda));
+}
+
+.campanha__bolinhas {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.campanha__bolinha {
+  width: 100%;
+  height: 6px;
+  background: var(--cor-marca);
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-3) var(--curva-saida), transform var(--duracao-3) var(--curva-mola);
+}
+
+.campanha__bolinha--usada {
+  background: var(--cor-realce);
+  transform: scaleY(0.6);
+}
+
+/* ================================================================ blocos de ação */
+.campanha__formulario {
+  gap: var(--espaco-4);
+}
+
+.campanha__acao {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  transition: border-color var(--duracao-2), box-shadow var(--duracao-2), background-color var(--duracao-2);
+}
+
+.campanha__acao[data-preenchida] {
+  background: var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-marca) 40%, var(--cor-borda));
+  box-shadow: 0 0 0 3px var(--cor-marca-suave);
+}
+
+.campanha__acao:focus-within {
+  border-color: var(--cor-borda-forte);
+}
+
+.campanha__acao-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  padding: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 650;
+}
+
+/* A legenda fica dentro do bloco (e não no traço da borda). */
+.campanha__acao > legend {
+  float: left;
+}
+
+.campanha__acao > legend + * {
+  clear: both;
+}
+
+.campanha__acao-titulo small {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.campanha__acao-numero {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+  border-radius: 50%;
+}
+
+.campanha__acao-custo {
+  margin-left: auto;
+}
+
+.campanha__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+
+.campanha__condicional {
+  min-width: 0;
+  animation: campanha-aparecer var(--duracao-3) var(--curva-saida);
+}
+
+.campanha__condicional[hidden] {
+  display: none;
+}
+
+@keyframes campanha-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.campanha__texto,
+.campanha__largo {
+  grid-column: 1 / -1;
+}
+
+/* ================================================================ a ação do jogo */
+/* O tipo em cartões pequenos, o ícone ao lado do nome; a bolinha sai, e o cartão marcado fica na cor da marca. */
+.campanha__tipos .opcoes {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.campanha__tipos .opcao__corpo,
+.campanha__lados .opcao__corpo,
+.campanha__fatos .opcao__corpo {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--espaco-3);
+  row-gap: 0;
+  padding: 10px 12px;
+}
+
+.campanha__tipos .opcao__topo,
+.campanha__fatos .opcao__topo {
+  grid-row: 1 / span 2;
+}
+
+.campanha__tipos .opcao__indicador {
+  display: none;
+}
+
+.campanha__tipos .opcao__titulo,
+.campanha__tipos .opcao__descricao,
+.campanha__fatos .opcao__titulo,
+.campanha__fatos .opcao__descricao {
+  grid-column: 2;
+}
+
+.campanha__tipos .opcao__titulo,
+.campanha__lados .opcao__titulo,
+.campanha__fatos .opcao__titulo {
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+.campanha__fatos .opcoes {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+/* Os dois lados da pauta: a bolinha na frente do nome dele. */
+.campanha__lados .opcoes {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.campanha__lados .opcao__corpo {
+  padding: 12px 14px;
+}
+
+.campanha__hoje {
+  margin: 6px 0 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+/* A prévia: cada segmento (ou estado) numa linha, com a barra que cresce do meio, para a direita a favor e para a
+   esquerda contra. O tamanho vem do JS, em --tamanho (de 0 a 1). */
+.campanha__previa {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.campanha__previa[hidden],
+.campanha__legenda span[hidden] {
+  display: none;
+}
+
+.campanha__previa-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.campanha__previa-topo > * {
+  margin: 0;
+}
+
+.campanha__legenda b {
+  font-weight: 500;
+}
+
+.campanha__segmentos {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campanha__segmento {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.campanha__segmento-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.campanha__segmento-barra {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 10px;
+  overflow: hidden;
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-pilula);
+}
+
+/* O meio, onde o segmento nem ganha nem perde. */
+.campanha__segmento-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--cor-borda-forte);
+}
+
+.campanha__segmento-lado {
+  display: flex;
+}
+
+.campanha__segmento-lado--contra {
+  justify-content: flex-end;
+}
+
+.campanha__segmento-lado i {
+  width: calc(var(--tamanho, 0) * 100%);
+  height: 100%;
+  transition: width var(--duracao-3) var(--curva-saida);
+}
+
+.campanha__segmento-lado--a-favor i {
+  background: var(--cor-voto-sim);
+  border-radius: 0 var(--raio-pilula) var(--raio-pilula) 0;
+}
+
+.campanha__segmento-lado--contra i {
+  background: var(--cor-voto-nao);
+  border-radius: var(--raio-pilula) 0 0 var(--raio-pilula);
+}
+
+/* De um lado só (onde o alvo da crítica perde): a barra cresce da ponta esquerda, sem o meio. */
+.campanha__segmento-barra--um-lado {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.campanha__segmento-barra--um-lado::after {
+  display: none;
+}
+
+.campanha__segmento-barra--um-lado .campanha__segmento-lado--contra {
+  justify-content: flex-start;
+}
+
+.campanha__segmento-barra--um-lado .campanha__segmento-lado i {
+  border-radius: var(--raio-pilula);
+}
+
+.campanha__efeito {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-2);
+}
+
+.campanha__efeito .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--cor-marca);
+}
+
+.campanha__efeito--vazia {
+  color: var(--cor-texto-suave);
+  background: transparent;
+  border: 1px dashed var(--cor-borda-forte);
+}
+
+.campanha__efeito--vazia .icone {
+  color: var(--cor-texto-suave);
+}
+
+.campanha__efeito--bloqueada {
+  color: var(--cor-erro);
+  background: var(--cor-erro-suave);
+}
+
+.campanha__efeito--bloqueada .icone {
+  color: var(--cor-erro);
+}
+
+.campanha__enviar {
+  padding-top: var(--espaco-2);
+}
+
+/* ================================================================ dinheiro */
+.campanha__saldo {
+  display: grid;
+  gap: 2px;
+}
+
+.campanha__saldo p {
+  margin: 0;
+}
+
+.campanha__saldo-valor {
+  font-size: var(--titulo-sm);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.campanha__saldo-nota {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.campanha__teto {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.campanha__teto-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.campanha__teto-topo b {
+  font-size: var(--texto-sm);
+}
+
+.campanha__teto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.campanha__caixa2 {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ debates */
+.campanha__debates {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campanha__debate {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.campanha__debate:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.campanha__debate-data,
+.campanha__debate-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.campanha__debate-data b {
+  font-size: var(--texto-sm);
+}
+
+.campanha__debate-data small,
+.campanha__debate-texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.campanha__debate-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.campanha__regra b {
+  color: var(--cor-texto);
+}
+
+/* ================================================================ opinião */
+.campanha__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.campanha__legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.campanha__cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.campanha__cor--conhecimento { background: var(--cor-ouro); }
+.campanha__cor--aprovacao { background: var(--cor-voto-sim); }
+.campanha__cor--rejeicao { background: var(--cor-voto-nao); }
+
+.campanha__opiniao th:not(:first-child) {
+  width: 24%;
+}
+
+.campanha__medida {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+}
+
+.campanha__medida b {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-align: right;
+  color: var(--cor-texto);
+}
+
+/* ================================================================ histórico */
+.campanha__historico {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campanha__tick {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.campanha__tick-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.campanha__tick-titulo small {
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.campanha__feitas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0 0 0 var(--espaco-3);
+  list-style: none;
+  border-left: 2px solid var(--cor-borda);
+}
+
+.campanha__feita {
+  --cor-da-feita: var(--cor-texto-suave);
+
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: var(--espaco-2);
+}
+
+.campanha__feita--alta { --cor-da-feita: var(--cor-voto-sim); }
+.campanha__feita--baixa { --cor-da-feita: var(--cor-voto-nao); }
+.campanha__feita--neutro { --cor-da-feita: var(--cor-alerta); }
+
+.campanha__feita-marca {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--cor-da-feita);
+  background: color-mix(in srgb, var(--cor-da-feita) 14%, transparent);
+  border-radius: 50%;
+}
+
+.campanha__feita-marca .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.campanha__feita-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.campanha__feita-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.campanha__feita-texto b small {
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+.campanha__feita-rp {
+  font-size: var(--texto-xs);
+  font-style: italic;
+  color: var(--cor-texto-suave);
+}
+
+.campanha__feita-efeito {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+/* ================================================================ a Campanha do jogo */
+/* templates/jogo/campanha.html: o aviso no lugar do formulário, o "Hoje" e os estados da opinião. */
+.campanha__aviso {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+  color: var(--cor-texto-secundario);
+}
+
+/* O ícone vai na linha do texto: o svg do reset é bloco. */
+.campanha__aviso .icone {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--espaco-1);
+  vertical-align: -3px;
+  color: var(--cor-info);
+}
+
+.campanha__ancora {
+  scroll-margin-top: var(--espaco-8);
+}
+
+.campanha__conta {
+  margin-bottom: var(--espaco-3);
+}
+
+.campanha__teto {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+}
+
+.campanha__teto .barra {
+  flex: 1;
+}
+
+.campanha__teto small {
+  flex: none;
+  color: var(--cor-texto-suave);
+}
+
+.campanha__dinheiro {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.campanha__dinheiro .campanha__subtitulo {
+  margin-top: 0;
+}
+
+.campanha__pesquisa {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campanha__pesquisa li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-left: var(--espaco-3);
+  border-left: 3px solid var(--cor-do-partido, var(--cor-borda-forte));
+  font-size: var(--texto-sm);
+}
+
+.campanha__valor {
+  font-weight: 600;
+  color: var(--cor-voto-sim);
+}
+
+.campanha__valor--saida {
+  color: var(--cor-texto-secundario);
+}
+
+.campanha__convite {
+  justify-self: start;
+  margin-top: var(--espaco-4);
+}
+
+.campanha__subtitulo {
+  margin: var(--espaco-5) 0 var(--espaco-2);
+}
+
+.campanha__estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-4);
+}
+
+/* As cidades do estado (24/10/2026): a fileira das abas, que no celular rola de lado, como as do sistema. */
+.campanha__cidades {
+  margin-bottom: var(--espaco-4);
+}
+
+/* ================================================================ cortes */
+@media (max-width: 600px) {
+  .campanha__campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* No celular, o cartão do tipo fica sem o ícone, para o nome e a linha caberem em duas colunas. */
+  .campanha__tipos .opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campanha__tipos .opcao__topo {
+    display: none;
+  }
+
+  .campanha__tipos .opcao__titulo,
+  .campanha__tipos .opcao__descricao {
+    grid-column: 1 / -1;
+  }
+
+  /* O nome do segmento em cima da barra, inteiro. */
+  .campanha__segmento {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .campanha__previa {
+    padding: var(--espaco-3);
+  }
+
+  .campanha__acao {
+    padding: var(--espaco-3);
+  }
+
+  .campanha__medida {
+    width: 100%;
+  }
+
+  .campanha__opiniao td[data-rotulo] {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+/* ================================================================ a tela por disputa (19/10/2026) */
+/* A faixa do alto: a disputa, os pontos e, de quem vai à urna, a conta de campanha. */
+.campanha-faixa {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-5);
+}
+
+.campanha-faixa--com-conta {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.2fr);
+}
+
+.campanha-faixa__titulo {
+  margin: 2px 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cor-texto);
+}
+
+.campanha-faixa__conta {
+  border-color: color-mix(in srgb, var(--cor-ouro) 35%, var(--cor-borda));
+}
+
+.campanha-faixa__conta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.campanha-faixa__ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+}
+
+.campanha-faixa__ver:hover {
+  color: var(--cor-texto);
+}
+
+.campanha-faixa__ver .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.campanha-faixa__teto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: 6px;
+}
+
+.campanha-faixa__teto small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.campanha-faixa__por {
+  margin-top: var(--espaco-3);
+}
+
+.campanha-faixa__por > summary {
+  list-style: none;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.campanha-faixa__por > summary::-webkit-details-marker {
+  display: none;
+}
+
+.campanha-faixa__por[open] > summary {
+  margin-bottom: var(--espaco-3);
+}
+
+.campanha-faixa__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--espaco-2);
+}
+
+.campanha-faixa__form .campo {
+  margin: 0;
+}
+
+.campanha-faixa__form .botao {
+  margin-bottom: 22px;
+}
+
+/* A ação e a coluna da disputa. */
+.campanha-principal {
+  align-items: start;
+}
+
+/* Os tipos de ação, em grupos. */
+.campanha__tipos {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.campanha__grupo {
+  display: grid;
+  gap: 6px;
+}
+
+.campanha__grupo-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.campanha__grupo-nome .icone {
+  width: 14px;
+  height: 14px;
+  color: var(--cor-ouro);
+}
+
+.campanha__grupo--dinheiro .opcao__icone {
+  color: var(--cor-ouro);
+}
+
+.campanha__tipos .opcao__descricao {
+  font-size: var(--texto-2xs);
+  line-height: 1.35;
+}
+
+/* O valor da ação paga: o campo e os atalhos, e a conta ao lado. */
+.campanha-gasto {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  background: color-mix(in srgb, var(--cor-ouro) 6%, var(--cor-superficie));
+  border: 1px solid color-mix(in srgb, var(--cor-ouro) 30%, var(--cor-borda));
+  border-radius: var(--raio-2);
+}
+
+.campanha-gasto[hidden] {
+  display: none;
+}
+
+.campanha-gasto__campo .campo {
+  margin: 0;
+}
+
+.campanha-gasto__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--espaco-2);
+}
+
+.campanha-gasto__atalhos .botao {
+  font-family: var(--fonte-mono);
+}
+
+.campanha-gasto__conta {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.campanha-gasto__conta > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.campanha-gasto__conta > div:last-child {
+  border-bottom: 0;
+}
+
+.campanha-gasto__conta dt {
+  flex: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.campanha-gasto__atalhos .botao[hidden] {
+  display: none;
+}
+
+.campanha-gasto__conta dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  text-align: right;
+  color: var(--cor-texto);
+}
+
+.campanha-gasto__onde dd {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.campanha-gasto__conta dd.campanha-gasto__falta {
+  color: var(--cor-voto-nao);
+}
+
+.campanha-gasto__alcance {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.campanha-gasto__alcance i {
+  width: 14px;
+  height: 8px;
+  background: var(--cor-borda-forte);
+  border-radius: 2px;
+  transition: background-color var(--duracao-2);
+}
+
+.campanha-gasto__alcance i.campanha-gasto__cheia {
+  background: var(--cor-ouro);
+}
+
+/* As médias da disputa: três números numa linha. */
+.campanha-medias {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-4);
+}
+
+.campanha-medias p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.campanha-medias b {
+  font-size: var(--texto-xl);
+  color: var(--cor-texto);
+}
+
+.campanha-medias b.campanha-segmento__sim { color: var(--cor-voto-sim); }
+.campanha-medias b.campanha-segmento__nao { color: var(--cor-voto-nao); }
+
+/* O mapa da disputa de presidente. */
+.campanha-mapa {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--espaco-3);
+}
+
+.campanha-mapa__brasil {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.campanha-mapa .mapa-brasil__uf {
+  fill: color-mix(in srgb, var(--cor-texto) 7%, transparent);
+  stroke: var(--cor-superficie);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.campanha-mapa .campanha-mapa__uf {
+  cursor: pointer;
+  stroke-width: 2;
+  transition: filter var(--duracao-2), fill var(--duracao-2), stroke var(--duracao-2);
+}
+
+.campanha-mapa .campanha-mapa__uf:hover {
+  filter: brightness(1.18);
+}
+
+.campanha-mapa .campanha-mapa__uf--neutro { fill: color-mix(in srgb, var(--cor-texto) 26%, transparent); }
+.campanha-mapa .campanha-mapa__uf--bom { fill: var(--cor-voto-sim); }
+.campanha-mapa .campanha-mapa__uf--ruim { fill: var(--cor-voto-nao); }
+.campanha-mapa .campanha-mapa__uf--bom.campanha-mapa__uf--f0,
+.campanha-mapa .campanha-mapa__uf--ruim.campanha-mapa__uf--f0 { fill-opacity: 0.45; }
+.campanha-mapa .campanha-mapa__uf--f1 { fill-opacity: 0.6; }
+.campanha-mapa .campanha-mapa__uf--f2 { fill-opacity: 0.75; }
+.campanha-mapa .campanha-mapa__uf--f3 { fill-opacity: 0.88; }
+
+.campanha-mapa .campanha-mapa__uf--escolhida {
+  stroke: var(--cor-marca);
+  stroke-width: 7;
+}
+
+.campanha-mapa .mapa-brasil__sigla {
+  font-family: var(--fonte-titulo);
+  font-size: 34px;
+  font-weight: 700;
+  fill: var(--cor-texto);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--cor-superficie);
+  stroke-width: 6px;
+  pointer-events: none;
+}
+
+/* Os estados da disputa de presidente, que também escolhem o estado da ação. */
+.campanha-estados {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 var(--espaco-3);
+  padding: 0;
+  list-style: none;
+}
+
+.campanha-estado {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  cursor: pointer;
+  transition: border-color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.campanha-estado:hover {
+  border-color: var(--cor-borda-forte);
+}
+
+.campanha-estado:focus-visible {
+  outline: none;
+  box-shadow: var(--anel);
+}
+
+.campanha-estado--escolhido {
+  background: var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-marca) 55%, var(--cor-borda));
+  box-shadow: 0 0 0 3px var(--cor-marca-suave);
+}
+
+.campanha-estado__sigla {
+  font-size: var(--texto-md);
+  color: var(--cor-texto);
+}
+
+.campanha-estado__nome {
+  display: grid;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+}
+
+.campanha-estado__nome small {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.campanha-estado__numeros,
+.campanha-segmento__numeros {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--texto-xs);
+}
+
+.campanha-estado__numeros small,
+.campanha-segmento__numeros small {
+  color: var(--cor-ouro);
+}
+
+.campanha-segmento__sim { color: var(--cor-voto-sim); }
+.campanha-segmento__nao { color: var(--cor-voto-nao); }
+
+/* Os segmentos do estado da disputa: a aprovação contra a rejeição, e o conhecimento em número. */
+.campanha-segmentos {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 var(--espaco-3);
+  padding: 0;
+  list-style: none;
+}
+
+.campanha-segmento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.campanha-segmento:last-child {
+  border-bottom: 0;
+}
+
+.campanha-segmento__nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+}
+
+.campanha-segmento__barra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 8px;
+  overflow: hidden;
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-pilula);
+}
+
+.campanha-segmento__barra i {
+  display: block;
+  height: 100%;
+  width: calc(var(--tamanho, 0) * 1%);
+  transition: width var(--duracao-3) var(--curva-saida);
+}
+
+.campanha-segmento__aprovacao {
+  justify-self: end;
+  background: var(--cor-voto-sim);
+  border-radius: var(--raio-pilula) 0 0 var(--raio-pilula);
+}
+
+.campanha-segmento__rejeicao {
+  justify-self: start;
+  background: var(--cor-voto-nao);
+  border-radius: 0 var(--raio-pilula) var(--raio-pilula) 0;
+}
+
+@media (max-width: 1100px) {
+  .campanha-faixa--com-conta {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .campanha-faixa--com-conta .campanha-faixa__conta {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .campanha-faixa,
+  .campanha-faixa--com-conta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campanha-gasto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campanha-segmento {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .campanha-segmento__barra {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campanha-segmento__barra i,
+  .campanha-gasto__alcance i,
+  .campanha-mapa .campanha-mapa__uf {
+    transition: none;
+  }
+}
+
+/* ================================================================ ajustes da tela por disputa (19/10/2026, 2ª passada) */
+/* Os cartões dos tipos: largos o bastante para o nome não vazar, com o grupo separado do anterior. */
+.campanha__tipos .opcoes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 184px), 1fr));
+  gap: 8px;
+}
+
+.campanha__grupo + .campanha__grupo {
+  margin-top: var(--espaco-3);
+}
+
+.campanha__grupo-nome {
+  margin-bottom: 2px;
+}
+
+.campanha__tipos .opcao {
+  min-width: 0;
+}
+
+.campanha__tipos .opcao__corpo {
+  height: 100%;
+  align-content: center;
+}
+
+.campanha__tipos .opcao__titulo,
+.campanha__tipos .opcao__descricao {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.campanha-gasto__conta > div[hidden],
+.campanha-gasto__veiculo[hidden] {
+  display: none;
+}
+
+/* O veículo do anúncio, numa faixa de cima a baixo do bloco: a visibilidade, o público, a reputação e o mínimo. */
+.campanha-gasto__veiculo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  grid-column: 1 / -1;
+  padding-bottom: var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  border-bottom: 1px solid color-mix(in srgb, var(--cor-ouro) 25%, var(--cor-borda));
+}
+
+.campanha-gasto__ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.campanha-gasto__ficha b {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+}
+
+.campanha-gasto__ficha b.campanha-gasto__falta {
+  color: var(--cor-voto-nao);
+}
+
+.campanha-gasto__conta small {
+  margin-left: 6px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+/* O que já foi feito: por dia, com o ícone da ação, onde, o valor e o selo do que ela deu. */
+.campanha-historico {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.campanha-historico__dia {
+  display: grid;
+  gap: 4px;
+}
+
+.campanha-historico__data {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-bottom: 6px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.campanha-historico__data small {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cor-texto-suave);
+}
+
+.campanha-historico__lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campanha-historico__item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--espaco-3);
+  padding: 10px 8px;
+  border-radius: var(--raio-2);
+  transition: background-color var(--duracao-2);
+}
+
+.campanha-historico__item:hover {
+  background: var(--cor-superficie-suave);
+}
+
+.campanha-historico__icone {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-2);
+}
+
+.campanha-historico__icone .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.campanha-historico__icone--dinheiro {
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+}
+
+.campanha-historico__texto {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.campanha-historico__texto p {
+  margin: 0;
+}
+
+.campanha-historico__titulo {
+  font-size: var(--texto-sm);
+  line-height: 1.3;
+  color: var(--cor-texto);
+}
+
+.campanha-historico__onde {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.campanha-historico__onde span + span::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--cor-texto-suave);
+}
+
+.campanha-historico__valor {
+  color: var(--cor-ouro);
+}
+
+.campanha-historico__pauta {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto);
+}
+
+.campanha-historico__rp {
+  margin-top: 2px !important;
+  padding-left: 8px;
+  font-size: var(--texto-xs);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+  border-left: 2px solid var(--cor-borda-forte);
+  overflow-wrap: anywhere;
+}
+
+.campanha-historico__nota {
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.campanha-historico__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cor-texto-secundario);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+}
+
+.campanha-historico__selo .icone {
+  width: 12px;
+  height: 12px;
+}
+
+.campanha-historico__selo--entrou {
+  color: var(--cor-voto-sim);
+  background: color-mix(in srgb, var(--cor-voto-sim) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cor-voto-sim) 40%, transparent);
+}
+
+.campanha-historico__selo--menos {
+  color: var(--cor-alerta);
+  background: color-mix(in srgb, var(--cor-alerta) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cor-alerta) 40%, transparent);
+}
+
+.campanha-historico__selo--sem {
+  color: var(--cor-voto-nao);
+  background: color-mix(in srgb, var(--cor-voto-nao) 10%, transparent);
+  border-color: color-mix(in srgb, var(--cor-voto-nao) 35%, transparent);
+}
+
+@media (max-width: 640px) {
+  .campanha-historico__item {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .campanha-historico__selo {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campanha-historico__item {
+    transition: none;
+  }
+}

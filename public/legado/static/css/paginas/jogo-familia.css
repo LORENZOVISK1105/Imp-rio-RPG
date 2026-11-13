@@ -1,0 +1,277 @@
+/* A família e o cartório (templates/jogo/vida_familia.html, vida_cartorio.html e vida_certidao.html; o desenho
+   aprovado em 18/10/2026: prints-vida-pessoal/familia.png e certidao.png, com o código de
+   prints-vida-pessoal/fonte/static/vida-telas.css). As peças com os nomes do desenho: a árvore da família, o que espera
+   a assinatura, o formulário do cartório e a certidão, que é papel claro nos dois temas, como os documentos do jogo.
+   Vem depois de jogo-vida.css (o estilo da Vida). */
+
+/* ---------------------------------------------------------------- as cores do papel, iguais nos dois temas */
+:root {
+  --certidao-papel: #fbf7ec;
+  --certidao-borda: #e3d9c2;
+  --certidao-linha: #d9cdb2;
+  --certidao-tinta: #1d1b16;
+  --certidao-tinta-suave: #6b6457;
+  --certidao-traco: #2b2a25;
+  --certidao-rubrica: #2c3a66;
+  --vida-carimbo: #b42318;
+}
+
+/* ---------------------------------------------------------------- a família */
+.arvore {
+  display: grid;
+  gap: var(--espaco-6);
+  padding: var(--espaco-4) 0 var(--espaco-2);
+}
+
+.arvore__geracao {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.arvore__geracao--casal::before,
+.arvore__geracao--filhos::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--espaco-6));
+  left: 50%;
+  height: var(--espaco-6);
+  border-left: 2px solid var(--cor-borda-forte);
+}
+
+.arvore__geracao--casal::before { border-left-style: dashed; }
+
+.arvore__pessoa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 210px;
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-3) var(--espaco-3);
+  color: inherit;
+  text-decoration: none;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+a.arvore__pessoa:hover { border-color: var(--cor-borda-forte); }
+
+
+.arvore__pessoa--eu {
+  border-color: color-mix(in srgb, var(--cor-marca) 55%, var(--cor-borda));
+  box-shadow: 0 0 0 3px var(--cor-marca-suave);
+}
+
+.arvore__pessoa--pedido { border-style: dashed; opacity: 0.8; }
+.arvore__texto { display: grid; gap: 2px; min-width: 0; }
+.arvore__texto b { font-size: var(--texto-md); }
+.arvore__texto small { font-size: var(--texto-xs); color: var(--cor-texto-suave); }
+.arvore__uniao { display: grid; justify-items: center; gap: 2px; color: var(--cor-ouro); }
+.arvore__uniao small { font-size: var(--texto-2xs); color: var(--cor-texto-suave); }
+
+.arvore__alianca {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cor-ouro-suave);
+}
+
+.arvore__alianca .icone { width: 20px; height: 20px; }
+
+.arvore__lado {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  padding-left: var(--espaco-5);
+  margin-left: var(--espaco-2);
+  border-left: 2px dashed var(--cor-borda-forte);
+}
+
+.arvore__vaga {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  color: var(--cor-texto-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-3);
+}
+
+.arvore__vaga .icone { width: 18px; height: 18px; }
+.arvore__vaga small { font-size: var(--texto-sm); }
+.vida-botoes--direita { justify-content: flex-end; }
+.vida-botoes form { margin: 0; }
+
+/* O parente criado: sem perfil, o clique abre o editar dele. */
+button.arvore__pessoa {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.arvore__pessoa:hover { border-color: var(--cor-borda-forte); }
+
+/* O pop-up do parente: a foto escolhida, o aviso da recusada e o tirar à esquerda do rodapé. */
+.parente-foto__escolha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3); }
+.parente-foto__escolha .campo__ajuda { min-width: 0; overflow-wrap: anywhere; }
+.parente-recusada { color: var(--cor-erro); }
+.parente-tirar { margin-right: auto; color: var(--cor-erro); }
+
+/* Mais de um pedido no "Espera você": a linha entre eles. */
+.familia-espera { display: grid; gap: var(--espaco-3); }
+.familia-espera + .familia-espera { margin-top: var(--espaco-4); padding-top: var(--espaco-4); border-top: 1px solid var(--cor-borda); }
+
+/* ---------------------------------------------------------------- o cartório */
+.cartorio-formulario { display: grid; gap: var(--espaco-5); }
+.cartorio-formulario .opcoes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+.cartorio-formulario__acoes { display: flex; justify-content: flex-end; }
+.cartorio-casamento { display: grid; gap: var(--espaco-4); }
+.cartorio-testemunhas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espaco-4); }
+.cartorio-testemunhas > div { display: grid; gap: var(--espaco-2); min-width: 0; }
+
+.cartorio-conjuge {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.cartorio-formulario [data-mostrar-para][hidden] { display: none; }
+.cartorio-conjuge span { display: grid; gap: 2px; }
+.cartorio-conjuge small { font-size: var(--texto-xs); color: var(--cor-texto-suave); }
+
+/* ---------------------------------------------------------------- a certidão: papel nos dois temas */
+.certidao {
+  --cor-texto: var(--certidao-tinta);
+  --cor-texto-suave: var(--certidao-tinta-suave);
+
+  justify-self: center;
+  display: grid;
+  gap: var(--espaco-6);
+  width: min(860px, 100%);
+  margin: 0 auto;
+  padding: var(--espaco-8) var(--espaco-8) var(--espaco-7);
+  color: var(--cor-texto);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, rgb(120 100 70 / 0.05) 31px 32px),
+    var(--certidao-papel);
+  border: 1px solid var(--certidao-borda);
+  border-radius: 6px;
+  box-shadow: var(--sombra-3);
+}
+
+.certidao__alto { display: grid; justify-items: center; gap: 4px; text-align: center; }
+
+.certidao__orgao {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.certidao__cartorio { margin: 0; font-size: var(--texto-sm); color: var(--cor-texto-suave); }
+
+.certidao__titulo {
+  margin: var(--espaco-3) 0 0;
+  font-family: var(--fonte-serifada, var(--fonte-titulo));
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--cor-texto);
+}
+
+.certidao__matricula {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--certidao-linha);
+  border-radius: var(--raio-pilula);
+}
+
+.certidao__dados { display: grid; margin: 0; border-top: 2px solid var(--certidao-traco); }
+.certidao__linha { display: grid; border-bottom: 1px solid var(--certidao-linha); }
+.certidao__linha--dupla { grid-template-columns: 1fr 1fr; }
+.certidao__linha--tripla { grid-template-columns: repeat(3, 1fr); }
+.certidao__linha > div { display: grid; gap: 4px; padding: var(--espaco-3) var(--espaco-4); min-width: 0; }
+.certidao__linha > div + div { border-left: 1px solid var(--certidao-linha); }
+
+.certidao__linha dt {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.certidao__linha dd { margin: 0; font-size: var(--texto-md); font-weight: 650; overflow-wrap: anywhere; }
+.certidao__pe { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--espaco-5); }
+.certidao__selo-digital p { margin: 0; }
+.certidao__selo-digital .rotulo { color: var(--cor-texto-suave); }
+.certidao__selo-digital .mono { font-size: var(--texto-sm); font-weight: 600; }
+.certidao__emitida { font-size: var(--texto-xs); color: var(--cor-texto-suave); }
+
+.certidao__carimbo {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 138px;
+  height: 138px;
+  color: var(--vida-carimbo);
+  border: 4px double var(--vida-carimbo);
+  border-radius: 50%;
+  opacity: 0.82;
+  transform: rotate(-12deg);
+}
+
+.certidao__carimbo span {
+  font-family: var(--fonte-titulo);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.certidao__carimbo small { font-size: 12px; }
+.certidao__assinatura { display: grid; justify-items: center; gap: 4px; }
+
+.certidao__rubrica {
+  width: 170px;
+  height: 44px;
+  fill: none;
+  stroke: var(--certidao-rubrica);
+  stroke-width: 2;
+  stroke-linecap: round;
+  border-bottom: 1px solid var(--certidao-traco);
+}
+
+.certidao__assinatura small { font-size: var(--texto-xs); color: var(--cor-texto-suave); }
+
+/* ---------------------------------------------------------------- responsivo */
+@media (max-width: 900px) {
+  .certidao { padding: var(--espaco-5); }
+  .certidao__linha--dupla,
+  .certidao__linha--tripla { grid-template-columns: 1fr; }
+  .certidao__linha > div + div { border-left: 0; border-top: 1px solid var(--certidao-linha); }
+  .certidao__pe { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .cartorio-testemunhas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .vida-botoes--direita { flex-wrap: wrap; }
+  .cartorio-formulario .opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arvore__pessoa { min-width: 0; width: 100%; }
+  .arvore__lado { padding-left: var(--espaco-3); margin-left: 0; width: 100%; }
+  .certidao__titulo { font-size: 28px; }
+}

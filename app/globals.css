@@ -1,0 +1,146 @@
+:root { --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+body { @apply bg-ink-950 font-sans text-slate-100 antialiased; }
+::selection { background: rgba(56, 130, 255, .35); }
+* { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, .25) transparent; }
+
+@layer components {
+  /* Palco: três luzes de estúdio (azul, verde, dourado) sobre azul-marinho + grade quase invisível */
+  .stage { background:
+    radial-gradient(1100px 560px at 88% -8%, rgba(56, 110, 255, .24), transparent 62%),
+    radial-gradient(820px 460px at -6% 18%, rgba(0, 200, 150, .11), transparent 60%),
+    radial-gradient(760px 520px at 52% 118%, rgba(255, 205, 0, .07), transparent 60%), #060a14; }
+  .stage::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%); }
+  /* Vidro: gradiente sutil de cima para baixo + borda de 1px + sombra profunda → cartões "flutuam" sobre o palco */
+  .glass { @apply rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.065] to-white/[0.02] shadow-[0_10px_40px_rgba(0,0,0,.38),inset_0_1px_0_rgba(255,255,255,.05)]; }
+  .card-title { @apply flex items-center gap-2 text-[13px] font-semibold tracking-wide text-slate-200; }
+  .eyebrow { @apply font-mono text-[10.5px] uppercase tracking-[0.18em] text-slate-400; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-primary { @apply btn bg-gradient-to-b from-sky-400 to-blue-500 text-slate-950 shadow-[0_6px_20px_rgba(56,130,255,.35)] hover:brightness-110 active:translate-y-px; }
+  .btn-ghost { @apply btn border border-white/10 bg-white/5 text-slate-100 hover:bg-white/10; }
+  .btn-danger { @apply btn border border-red-500/40 bg-red-500/15 text-red-200 hover:bg-red-500/25; }
+  .btn-ok { @apply btn bg-gradient-to-b from-emerald-300 to-emerald-500 text-emerald-950 hover:brightness-110; }
+  .input { @apply rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-sky-400/70 focus:ring-2 focus:ring-sky-400/20; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px]; }
+  /* BUG DO CONTORNO QUADRADO: era o anel de foco do navegador (tabIndex no <path>) desenhado na bounding box.
+     Removemos o outline e destacamos pela silhueta (camada de highlight no SVG). */
+  .uf { outline: none; pointer-events: fill; stroke: rgba(6, 10, 19, .9); stroke-width: .6; vector-effect: non-scaling-stroke; }
+  .uf:focus, .uf:focus-visible { outline: none; }
+  /* borda fininha e clara: municípios minúsculos não viram "pretos" (antes a borda escura cobria o preenchimento) */
+  .muni { outline: none; stroke: rgba(8, 12, 24, .42); stroke-width: .35; vector-effect: non-scaling-stroke; }
+  .muni:hover { stroke: #fff; stroke-width: 1.3; }
+  /* O mapa é pintado em camada própria: sem backdrop-filter por perto e sem repintar o vidro a cada passada do mouse */
+  .map-wrap { isolation: isolate; contain: paint; transform: translateZ(0); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ── Anúncios de TV: carimbo, brilho do candidato e pulso do estado (todos temporários) ── */
+@keyframes stampSlam { 0% { transform: scale(2.4) rotate(-14deg); opacity: 0; } 55% { transform: scale(.94) rotate(-4deg); opacity: 1; } 75% { transform: scale(1.04) rotate(-4deg); } 100% { transform: scale(1) rotate(-4deg); opacity: 1; } }
+@keyframes stampRipple { 0% { box-shadow: 0 0 0 0 var(--c, #fff), 0 0 0 0 var(--c, #fff); } 100% { box-shadow: 0 0 0 26px transparent, 0 0 0 52px transparent; } }
+@keyframes ringPulse { 0% { box-shadow: 0 0 0 0 var(--flash, rgba(255,255,255,.55)); } 70% { box-shadow: 0 0 0 14px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+@keyframes shine { 0% { transform: translateX(-130%); } 60%, 100% { transform: translateX(130%); } }
+@keyframes ribbonIn { 0% { transform: translateX(120%); opacity: 0; } 60% { transform: translateX(-6%); opacity: 1; } 100% { transform: translateX(0); } }
+@keyframes ufPulse { 0% { stroke-opacity: 0; stroke-width: 1px; } 25% { stroke-opacity: 1; stroke-width: 4px; } 100% { stroke-opacity: 0; stroke-width: 1px; } }
+@keyframes autoBar { from { width: 0; } to { width: 100%; } }
+.stamp { animation: stampSlam .75s cubic-bezier(.2, .9, .3, 1.2) both; }
+.stamp-ring { animation: stampRipple 1.6s ease-out 2; }
+.flash-row { position: relative; overflow: hidden; animation: ringPulse 1.5s ease-out infinite; }
+.flash-row::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 25%, rgba(255,255,255,.2) 50%, transparent 75%); animation: shine 2.2s ease-in-out infinite; }
+.ribbon { animation: ribbonIn .6s cubic-bezier(.2, .9, .3, 1.1) both; }
+.uf-pulse { fill: none; stroke: #fff; vector-effect: non-scaling-stroke; pointer-events: none; animation: ufPulse 1.2s ease-out 5; }
+.auto-bar { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); animation: autoBar linear forwards; }
+
+/* ───────────── Temas por área ─────────────
+   "legado" (Eleições, Pesquisas, Debate): grafite quente + verde-menta, rótulos em mono — o visual do hub eleitoral.
+   "blue" (rede social): azul-marinho do X. O resto do app mantém o palco azul. */
+.stage[data-theme='legado'] { background: #181a1c; }
+.stage[data-theme='legado']::before { opacity: 0; }
+:is(.stage[data-theme='legado'], .legado-raiz) .glass { background: #212427; background-image: none; border-color: #2c3035; box-shadow: none; border-radius: 16px; }
+.stage[data-theme='legado'] .shell-top { background: #181a1c; box-shadow: none; border-color: #2a2d31; }
+.stage[data-theme='blue'] { background: #0b121a; }
+.stage[data-theme='blue']::before { opacity: 0; }
+.stage[data-theme='blue'] .glass { background: #111a24; background-image: none; border-color: #1b2a3a; box-shadow: none; }
+.stage[data-theme='blue'] .shell-top { background: #0b121a; box-shadow: none; border-color: #16222f; }
+.lg-card { background: #212427; border: 1px solid #2c3035; border-radius: 16px; }
+.lg-card-in { background: #1b1d20; border: 1px solid #2c3035; border-radius: 12px; }
+.lg-mono { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #8c939b; }
+.lg-grid { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 22px 22px; }
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-grow { transform-origin: left; animation: barGrow .9s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fadeIn .5s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes telaoMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.telao-marquee { animation: telaoMarquee 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .telao-marquee, .bar-grow, .fade-up, .fade-in { animation: none !important; } }
+
+/* ───────────── Painel de Apuração (Fase 4): mapa municipal ───────────── */
+.mp { stroke: rgba(14, 16, 18, .5); stroke-width: var(--sw, .25px); stroke-linejoin: round; outline: none; cursor: pointer; }
+/* PISCAR: ao entrar um lote, o município brilha branco ~300 ms e assume a cor. Duas animações com nomes diferentes (mf1/mf2) alternam
+   a cada mudança — é o que reinicia a animação numa célula que muda duas vezes seguidas. Só tem o "from": o destino é a cor real. */
+/* só o preenchimento anima (barato: repinta apenas esse município); `filter` custava ~20x mais com dezenas de municípios piscando */
+@keyframes mf1 { 0% { fill-opacity: .15; } 35% { fill-opacity: 1; } 55% { fill-opacity: .72; } 100% { fill-opacity: 1; } }
+@keyframes mf2 { 0% { fill-opacity: .15; } 35% { fill-opacity: 1; } 55% { fill-opacity: .72; } 100% { fill-opacity: 1; } }
+.mf1 { animation: mf1 .8s ease-out; }
+.mf2 { animation: mf2 .8s ease-out; }
+.ufg { transition: opacity .6s ease; }
+.hov { fill: none; stroke: #fff; stroke-width: 1.6px; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.mesh-in { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: .8px; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; transition: opacity .6s ease; }
+.mesh-out { fill: none; stroke: rgba(255, 255, 255, .72); stroke-width: 1.1px; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.mesh-focus { fill: none; stroke: #fff; stroke-width: 1.6px; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.uf-pill { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(20, 22, 25, .86); padding: 2px 6px; font-family: var(--font-mono); font-size: 10px; line-height: 14px; color: #e5e7eb; pointer-events: none; will-change: transform; }
+.uf-pill b { font-weight: 800; letter-spacing: .02em; }
+.uf-pill i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; }
+.map-ctl { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(24, 26, 28, .88); backdrop-filter: blur(6px); }
+.map-ctl button { height: 34px; width: 34px; font-size: 16px; line-height: 1; color: #e5e7eb; transition: background .15s; }
+.map-ctl button + button { border-top: 1px solid rgba(255, 255, 255, .1); }
+.map-ctl button:hover { background: rgba(255, 255, 255, .1); }
+.bc-card { background: #202225; border: 1px solid #2f3337; border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+.bc-grid { background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 28px 28px; }
+.bc-glow { background: radial-gradient(900px 420px at 50% 112%, rgba(52, 211, 153, .10), transparent 65%); }
+@keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.live-dot { animation: livePulse 1.4s ease-in-out infinite; }
+@keyframes goldGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, .0); } 50% { box-shadow: 0 0 18px 0 rgba(250, 204, 21, .22); } }
+.gold-glow { animation: goldGlow 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mf1, .mf2, .live-dot, .gold-glow { animation: none !important; } .ufg { transition: none; } }
+
+/* modo leve durante zoom/arraste: sem contornos finos nos municípios (raster ~3x mais barato); voltam 160 ms depois que o gesto para */
+.zooming .mp { stroke: none; shape-rendering: optimizeSpeed; }
+.zooming .mesh-in { opacity: .6; }
+
+/* ───────── TEMA CLARO nas telas que ainda usam as classes escuras do V17 (dentro da casca do Legado) ─────────
+   O tema escuro fica exatamente como era; no claro, estas regras trocam as cores fixas pelas variáveis do Legado. */
+html[data-tema='claro'] .legado-raiz :is(.text-slate-100, .text-slate-200, .text-slate-300, .text-slate-50) { color: var(--cor-texto); }
+html[data-tema='claro'] .legado-raiz :is(.text-slate-400, .text-slate-500, .text-slate-600, .eyebrow, .lg-mono) { color: var(--cor-texto-suave); }
+html[data-tema='claro'] .legado-raiz :is(h1, h2, h3, h4, h5).text-white { color: var(--cor-texto); }
+html[data-tema='claro'] .legado-raiz :is(.text-sky-300, .text-sky-400) { color: #1d6fb8; }
+html[data-tema='claro'] .legado-raiz :is(.text-emerald-300, .text-emerald-400) { color: #0f8a62; }
+html[data-tema='claro'] .legado-raiz :is(.text-amber-200, .text-amber-300, .text-yellow-300) { color: #8a5d00; }
+html[data-tema='claro'] .legado-raiz :is(.text-rose-300, .text-rose-400, .text-red-300, .text-red-400) { color: #c2413a; }
+html[data-tema='claro'] .legado-raiz :is(.text-violet-300, .text-indigo-300) { color: #5b3fc0; }
+html[data-tema='claro'] .legado-raiz :is(.bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.06\], .bg-black\/20, .bg-black\/25, .bg-black\/30) { background-color: rgb(0 0 0 / 0.05); }
+html[data-tema='claro'] .legado-raiz :is(.border-white\/10, .border-white\/12, .border-white\/15, .border-white\/20, .border-white\/\[0\.05\], .border-white\/\[0\.06\], .border-white\/\[0\.07\], .border-white\/\[0\.08\], .border-white\/\[0\.09\], .border-slate-500, .border-slate-400) { border-color: var(--cor-borda); }
+html[data-tema='claro'] .legado-raiz :is(.lg-card, .glass) { background: var(--cor-superficie); background-image: none; border-color: var(--cor-borda); box-shadow: none; }
+html[data-tema='claro'] .legado-raiz .lg-card-in { background: var(--cor-fundo-faixa); border-color: var(--cor-borda); }
+html[data-tema='claro'] .legado-raiz :is(.btn-ghost) { background: rgb(0 0 0 / 0.05); border-color: var(--cor-borda); color: var(--cor-texto); }
+html[data-tema='claro'] .legado-raiz .input { background: #fff; border-color: var(--cor-borda-forte); color: var(--cor-texto); }
+html[data-tema='claro'] .legado-raiz :is(.bg-\[\#1c1e21\], .bg-\[\#212427\], .bg-\[\#1d1f22\], .bg-\[\#202225\], .bg-\[\#181a1c\], .bg-\[\#17191b\]) { background-color: var(--cor-superficie); }
+html[data-tema='claro'] .legado-raiz .bg-\[\#33373c\] { background-color: var(--cor-realce); color: var(--cor-texto); }
+html[data-tema='claro'] .legado-raiz :is(.border-\[\#2f3337\], .border-\[\#2c3035\]) { border-color: var(--cor-borda); }
+
+/* ───────── CELULAR: nada alarga a página ─────────
+   • coluna única da tela com minmax(0,1fr): sem isto, qualquer filho “sem quebra de linha” (filtros, abas) empurra a coluna para fora da tela;
+   • abas rolam de lado no celular e só quebram em várias linhas no computador. */
+html, body { max-width: 100%; overflow-x: clip; }
+.tela { grid-template-columns: minmax(0, 1fr); }
+.tela > *, .jogo__principal > * { min-width: 0; max-width: 100%; }
+@media (min-width: 720px) { .abas--quebra { flex-wrap: wrap; border-radius: 20px; } }
+@media (max-width: 719px) { .abas--quebra { flex-wrap: nowrap; } img, video, canvas, svg { max-width: 100%; } table { max-width: 100%; } }

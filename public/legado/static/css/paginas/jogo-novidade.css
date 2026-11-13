@@ -1,0 +1,349 @@
+/* A novidade da casca do jogo (templates/jogo/_novidade.html): o pop-up do sistema (css/componentes/dialogo.css), mais
+   estreito, com o passo no meio, o ícone, o título, uma linha e, embaixo, os pontos e os botões. */
+.novidade {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.novidade__fechar {
+  position: absolute;
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+  z-index: 1;
+}
+
+.novidade__passo {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-7) var(--espaco-6) var(--espaco-5);
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cor-marca) 10%, transparent), transparent 70%),
+    var(--cor-superficie);
+}
+
+.novidade--passe .novidade__passo:first-of-type {
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cor-alerta) 14%, transparent), transparent 70%),
+    var(--cor-superficie);
+}
+
+.novidade__passo[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .novidade__passo:not([hidden]) {
+    animation: novidade-passo var(--duracao-3) var(--curva-saida);
+  }
+}
+
+@keyframes novidade-passo {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.novidade__icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--espaco-2);
+  border-radius: var(--raio-pilula);
+}
+
+.novidade__icone .icone {
+  width: 26px;
+  height: 26px;
+}
+
+.novidade__icone--ouro {
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+}
+
+.novidade__icone--alerta {
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+}
+
+.novidade__icone--marca {
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+}
+
+.novidade__rotulo--alerta {
+  color: var(--cor-alerta);
+}
+
+.novidade__titulo {
+  font-size: var(--titulo-sm);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.novidade__linha {
+  max-width: 34ch;
+  font-size: var(--texto-md);
+  color: var(--cor-texto-secundario);
+  text-wrap: balance;
+}
+
+.novidade__contagem {
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-4);
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-radius: var(--raio-pilula);
+}
+
+.novidade__preco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+  margin-top: var(--espaco-2);
+  font-size: var(--texto-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.novidade__preco--grande b {
+  font-size: var(--titulo-md, 2rem);
+}
+
+.novidade__preco small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* Os cargos fora da urna: cada um com o cadeado. */
+.novidade__cargos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  width: 100%;
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.novidade__cargos li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+}
+
+.novidade__cargos .icone {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-alerta);
+}
+
+.novidade__inclui {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.novidade__inclui li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-md);
+}
+
+.novidade__inclui .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-marca);
+}
+
+/* Embaixo: os pontos do passo, à esquerda, e os botões, à direita. */
+.novidade__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) var(--espaco-5);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.novidade__rodape .botao[hidden] {
+  display: none;
+}
+
+.novidade__pontos {
+  display: flex;
+  gap: 6px;
+  margin: 0 auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.novidade__ponto {
+  width: 8px;
+  height: 8px;
+  background: var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+}
+
+.novidade__ponto--atual {
+  width: 22px;
+  background: var(--cor-marca);
+}
+
+/* No celular, o botão principal ocupa a linha de baixo inteira. */
+@media (max-width: 560px) {
+  .novidade__rodape .botao--primario {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .novidade__ponto {
+    transition: width var(--duracao-3) var(--curva-padrao), background-color var(--duracao-3) var(--curva-padrao);
+  }
+}
+
+/* O plantão (30/10/2026): a manchete da fase do roteiro como um plantão de TV. A tela de cima é escura nos dois temas,
+   como uma TV: o vulcão (ou o ícone do mapa da fase) no clarão, o "Plantão" com o ponto aceso e o lugar; embaixo, a
+   tarja vermelha do "Urgente" com a manchete e o texto. */
+.novidade--plantao {
+  width: min(560px, calc(100vw - 32px));
+  overflow: hidden;
+}
+
+.novidade--plantao .novidade__fechar {
+  color: #f4efe6;
+}
+
+.plantao {
+  display: grid;
+  background: var(--cor-superficie);
+}
+
+.plantao__tela {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 190px;
+  padding: var(--espaco-6) var(--espaco-5) var(--espaco-5);
+  color: #f4efe6;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px),
+    radial-gradient(70% 90% at 50% 100%, #c2410c 0%, #7a2410 38%, #2a0f08 72%, #0d0707 100%);
+}
+
+.plantao__vivo {
+  position: absolute;
+  top: var(--espaco-4);
+  left: var(--espaco-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #e3261b;
+  color: #fff;
+  font: 700 .8rem/1.2 var(--fonte-texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.plantao__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.plantao__icone .icone {
+  width: 64px;
+  height: 64px;
+  color: #ffcf8a;
+  filter: drop-shadow(0 0 14px rgba(255, 140, 40, .75));
+}
+
+.plantao__lugar {
+  margin: var(--espaco-2) 0 0;
+  font: 600 .78rem/1.3 var(--fonte-texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .9;
+}
+
+.plantao__tarja {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 3px solid #e3261b;
+}
+
+.plantao__urgente {
+  display: grid;
+  place-items: center;
+  padding: 0 var(--espaco-3);
+  background: #e3261b;
+  color: #fff;
+  font: 800 .85rem/1 var(--fonte-texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.plantao__titulo {
+  flex: 1;
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+  font: 700 1.15rem/1.25 var(--fonte-titulo);
+  text-wrap: balance;
+}
+
+.plantao__texto {
+  margin: 0;
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-5);
+  color: var(--cor-texto-secundario);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plantao__ponto {
+    animation: plantao-ponto 1.2s ease-in-out infinite;
+  }
+
+  .plantao__icone .icone {
+    animation: plantao-clarao 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes plantao-ponto {
+  50% {
+    opacity: .25;
+  }
+}
+
+@keyframes plantao-clarao {
+  50% {
+    filter: drop-shadow(0 0 26px rgba(255, 140, 40, .95));
+  }
+}

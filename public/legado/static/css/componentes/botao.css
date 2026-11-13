@@ -1,0 +1,243 @@
+/* Botões. Uso: <button class="botao botao--primario">. Link com cara de botão: <a class="botao">.
+   Variações: --primario, --secundario (padrão), --fantasma, --perigo, --discord.
+   Tamanhos: --pequeno, --grande. Só ícone: --icone (com aria-label).
+   Carregando: aria-busy="true" (o texto some, aparece o indicador e o botão não aceita outro clique). */
+
+.botao {
+  --botao-fundo: var(--cor-superficie);
+  --botao-fundo-realce: var(--cor-realce);
+  --botao-texto: var(--cor-texto);
+  --botao-borda: var(--cor-borda-forte);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  overflow: hidden;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--botao-texto);
+  background: var(--botao-fundo);
+  border: 1px solid var(--botao-borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duracao-2) var(--curva-padrao),
+    border-color var(--duracao-2) var(--curva-padrao),
+    color var(--duracao-2) var(--curva-padrao),
+    box-shadow var(--duracao-2) var(--curva-padrao),
+    transform var(--duracao-1) var(--curva-padrao);
+}
+
+.botao:hover {
+  color: var(--botao-texto);
+  background: var(--botao-fundo-realce);
+}
+
+.botao:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.botao:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Ícone que acompanha o texto; a seta anda um pouco ao passar o mouse. */
+.botao .icone {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--duracao-3) var(--curva-saida);
+}
+
+.botao:hover .icone--anda {
+  transform: translateX(3px);
+}
+
+/* ---------------------------------------------------------------- variações */
+/* O principal é a ação: verde do logotipo com texto grafite, nos dois temas (manual da marca). */
+.botao--primario {
+  --botao-fundo: var(--cor-acao);
+  --botao-fundo-realce: var(--cor-acao-forte);
+  --botao-texto: var(--cor-sobre-acao);
+  --botao-borda: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), var(--sombra-1);
+}
+
+/* Um brilho atravessa o botão principal ao passar o mouse. */
+.botao--primario::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.24) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 800ms var(--curva-saida);
+}
+
+.botao--primario:hover::before {
+  transform: translateX(110%);
+}
+
+.botao--fantasma {
+  --botao-fundo: transparent;
+  --botao-borda: transparent;
+}
+
+.botao--perigo {
+  --botao-fundo: var(--cor-erro);
+  --botao-fundo-realce: color-mix(in srgb, var(--cor-erro) 86%, black);
+  --botao-texto: #ffffff;
+  --botao-borda: transparent;
+}
+
+/* Entrar com Discord: a cor oficial da marca, a mesma nos dois temas (docs/17). */
+.botao--discord {
+  --botao-fundo: var(--cor-discord);
+  --botao-fundo-realce: color-mix(in srgb, var(--cor-discord) 88%, black);
+  --botao-texto: var(--cor-sobre-discord);
+  --botao-borda: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), var(--sombra-1);
+}
+
+.botao--discord .simbolo-discord {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- tamanhos */
+.botao--pequeno {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: var(--texto-xs);
+  gap: 6px;
+}
+
+.botao--grande {
+  min-height: 54px;
+  padding: 0 26px;
+  font-size: var(--texto-md);
+}
+
+.botao--icone {
+  width: 44px;
+  padding: 0;
+}
+
+.botao--icone.botao--pequeno {
+  width: 34px;
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- carregando */
+.botao[aria-busy="true"] {
+  color: transparent;
+  pointer-events: none;
+}
+
+.botao[aria-busy="true"] .icone {
+  opacity: 0;
+}
+
+.botao[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid var(--botao-texto);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 700ms linear infinite;
+}
+
+.botao--primario[aria-busy="true"]::after {
+  border-color: var(--cor-sobre-acao);
+  border-right-color: transparent;
+}
+
+/* O botão do envio que já saiu (js/componentes/formulario.js) não aceita o segundo toque, tenha a classe que tiver.
+   O do Blue (.blue-botao), que não tem o indicador acima, fica apagado enquanto envia. */
+button[type="submit"][aria-busy="true"] {
+  pointer-events: none;
+}
+
+.blue-botao[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------- troca de tema
+   Botão redondo do topo: o sol vira lua (e volta) com um giro. */
+.chave-tema {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--cor-texto-secundario);
+  background: transparent;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  transition:
+    color var(--duracao-2),
+    background-color var(--duracao-2),
+    border-color var(--duracao-2);
+}
+
+.chave-tema:hover {
+  color: var(--cor-texto);
+  background: var(--cor-realce);
+}
+
+.chave-tema:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.chave-tema .icone {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transition:
+    transform var(--duracao-4) var(--curva-mola),
+    opacity var(--duracao-3);
+}
+
+.chave-tema__lua {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+:root[data-tema="escuro"] .chave-tema__sol {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
+:root[data-tema="escuro"] .chave-tema__lua {
+  opacity: 1;
+  transform: none;
+}

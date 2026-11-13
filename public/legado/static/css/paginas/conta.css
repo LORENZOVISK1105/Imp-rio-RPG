@@ -1,0 +1,1445 @@
+/* Central da conta (templates/conta/inicio.html): uma tela de sistema, como o painel e o jogo.
+
+   Uma coluna só, centrada: a saudação com os atalhos; o cartão do personagem, com a ação do momento e a linha fina
+   do andamento da temporada no pé; o passe; a faixa do lançamento; e as duas listas da conta lado a lado (no
+   celular, uma embaixo da outra). Só as variáveis do base.css, nos dois temas. */
+
+.corpo-conta {
+  background: var(--cor-fundo-faixa);
+}
+
+/* A barra do alto já nasce com cara de barra de sistema, como a do painel. */
+.corpo-conta .topo {
+  background: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
+  border-bottom-color: var(--cor-borda);
+}
+
+.conta-topo__nome {
+  /* O topo separa a marca do resto com um espaço largo; aqui o nome fica colado a ela, depois de uma linha. */
+  margin-left: calc(var(--espaco-3) - var(--espaco-5));
+  padding-left: var(--espaco-3);
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  border-left: 1px solid var(--cor-borda);
+}
+
+.conta-topo__sair {
+  margin: 0;
+}
+
+/* ================================================================ esqueleto */
+.conta {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: calc(820px + 2 * var(--margem-lateral));
+  padding-block: var(--espaco-6) var(--espaco-8);
+}
+
+.conta-cartao {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-5);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+/* ================================================================ a saudação */
+.conta-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-4);
+  padding-bottom: var(--espaco-2);
+}
+
+.conta-cabecalho__titulo {
+  font-size: var(--titulo-sm);
+  line-height: 1.1;
+}
+
+.conta-cabecalho__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.conta-cabecalho__discord {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* ================================================================ o cartão do personagem
+   O retrato, o nome e o cargo, com a ação à direita; em cima, a temporada e o momento dela, com uma etiqueta; no
+   pé, a linha fina do andamento, colada na borda. Um brilho verde suave no canto, nos dois temas. */
+.conta-heroi {
+  position: relative;
+  overflow: hidden;
+  gap: var(--espaco-5);
+  padding-bottom: calc(var(--espaco-5) + 4px);
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--cor-marca) 12%, transparent), transparent 60%),
+    var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.conta-heroi__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  min-height: 24px;
+}
+
+.conta-heroi__temporada {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.conta-heroi__pausa {
+  color: var(--cor-alerta);
+}
+
+.conta-heroi__corpo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-5);
+}
+
+.conta-heroi .retrato--grande {
+  --lado-do-retrato: 104px;
+}
+
+/* No lugar do retrato, quando ainda não há personagem: o quadrado tracejado com o ícone da ação. */
+.conta-heroi__vazio {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  color: var(--cor-marca);
+  background: color-mix(in srgb, var(--cor-marca) 6%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--cor-marca) 45%, var(--cor-borda));
+  border-radius: var(--raio-3);
+}
+
+.conta-heroi__vazio .icone {
+  width: 30px;
+  height: 30px;
+}
+
+.conta-heroi__quem {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.conta-heroi__nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  line-height: 1.05;
+  letter-spacing: var(--tracado-titulo);
+  overflow-wrap: anywhere;
+}
+
+.conta-heroi__cargo {
+  font-weight: 600;
+  color: var(--cor-marca);
+}
+
+.conta-heroi__cargo--sem {
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+.conta-heroi__acoes {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-2);
+}
+
+.conta-heroi__acoes form {
+  margin: 0;
+}
+
+.conta-heroi__acao {
+  min-width: 176px;
+}
+
+.conta-heroi__barra {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--cor-realce);
+}
+
+.conta-heroi__barra > span {
+  display: block;
+  width: var(--progresso, 0%);
+  height: 100%;
+  background: var(--cor-acao);
+}
+
+.conta-heroi__barra--pausada > span {
+  background: var(--cor-alerta);
+}
+
+/* ---------------------------------------------------------------- o que falta resolver */
+.conta-pendencias {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-pendencia {
+  --pendencia-cor: var(--cor-texto-suave);
+  --pendencia-fundo: var(--cor-superficie-suave);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--pendencia-fundo);
+  border: 1px solid color-mix(in srgb, var(--pendencia-cor) 30%, var(--cor-borda));
+  border-radius: var(--raio-2);
+}
+
+.conta-pendencia--alerta {
+  --pendencia-cor: var(--cor-alerta);
+  --pendencia-fundo: var(--cor-alerta-suave);
+}
+
+.conta-pendencia--erro {
+  --pendencia-cor: var(--cor-erro);
+  --pendencia-fundo: var(--cor-erro-suave);
+}
+
+.conta-pendencia > .icone {
+  align-self: start;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--pendencia-cor);
+}
+
+.conta-pendencia__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+}
+
+.conta-pendencia__texto b {
+  font-weight: 620;
+}
+
+.conta-pendencia__texto p {
+  color: var(--cor-texto-secundario);
+}
+
+/* As regras da reprovação: uma por linha, como as da criação (criar-regras__lista). */
+.conta-pendencia__regras {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--espaco-1);
+  color: var(--cor-texto);
+}
+
+/* O motivo da administração, antes das regras; e a espera do refazer, da 3ª reprovação em diante (30/10/2026). */
+.conta-pendencia__texto .conta-pendencia__motivo {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.conta-pendencia__espera {
+  display: flex;
+  gap: var(--espaco-1);
+  align-items: center;
+  margin-top: var(--espaco-3);
+}
+
+.conta-pendencia__formulario {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+  max-width: 420px;
+  margin-top: var(--espaco-3);
+}
+
+.conta-pendencia__formulario .campo {
+  width: 100%;
+}
+
+.conta-pendencia__foto {
+  margin: 0;
+}
+
+/* A foto do refazer, dentro do formulário: o botão, o formato e o erro, um embaixo do outro. */
+.conta-pendencia__arquivo {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-2);
+}
+
+/* O erro de um campo do refazer e da troca do nome fica na cor do erro (campo.css), e não na do texto da pendência. */
+.conta-pendencia__texto .campo__erro {
+  color: var(--cor-erro);
+}
+
+/* ================================================================ o passe
+   O ícone dourado, o que o passe libera e, à direita, o preço em cima do botão. */
+.conta-passe {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-4) var(--espaco-5);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--cor-ouro) 9%, transparent), transparent 55%),
+    var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-ouro) 40%, var(--cor-borda));
+}
+
+.conta-passe__icone {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: var(--raio-3);
+}
+
+.conta-passe__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.conta-passe__texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.conta-passe__titulo {
+  font-size: var(--texto-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.conta-passe__texto p {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-passe__compra {
+  display: grid;
+  justify-items: stretch;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.conta-passe__valor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.conta-passe__valor small {
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.conta-passe__condicoes {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+/* A chave de presente: discreta, embaixo da compra; abre o pop-up do resgate. */
+.conta-passe__chave {
+  justify-self: center;
+}
+
+.conta-passe__espectador {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-passe__espectador .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--cor-texto-suave);
+}
+
+.conta-passe__espectador a {
+  font-weight: 600;
+}
+
+/* ================================================================ a conta em revisão (conta/_revisao.html)
+   O cartão do passe, na cor do alerta: o que pesou embaixo do texto e o chamado à direita. A recusada, na do erro. */
+.conta-revisao {
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--cor-alerta) 9%, transparent), transparent 55%),
+    var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-alerta) 40%, var(--cor-borda));
+}
+
+.conta-revisao .conta-passe__icone {
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+}
+
+.conta-revisao--recusada {
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--cor-erro) 9%, transparent), transparent 55%),
+    var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-erro) 40%, var(--cor-borda));
+}
+
+.conta-revisao--recusada .conta-passe__icone {
+  color: var(--cor-erro);
+  background: var(--cor-erro-suave);
+}
+
+.conta-passe__texto .conta-revisao__sinais {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ a indicação de amigos (conta/_indicacao.html)
+   O ícone à esquerda, como no passe, na cor da marca; à direita, o título, o link com copiar e enviar e o andamento
+   até o próximo passe, com as marcas de quem já comprou. */
+.conta-indicacao {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espaco-3) var(--espaco-5);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--cor-marca) 8%, transparent), transparent 55%),
+    var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-marca) 32%, var(--cor-borda));
+}
+
+.conta-indicacao__icone {
+  display: grid;
+  grid-row: span 3;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-3);
+}
+
+.conta-indicacao__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.conta-indicacao__texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.conta-indicacao__alto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.conta-indicacao__titulo {
+  font-size: var(--texto-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.conta-indicacao__texto p {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-indicacao__link {
+  display: flex;
+  align-items: stretch;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+/* O link à mostra, para ler e conferir; quem copia usa o botão. */
+.conta-indicacao__endereco {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--espaco-3);
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--cor-fundo-faixa);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  user-select: all;
+}
+
+.conta-indicacao__botao {
+  flex: none;
+}
+
+/* O "Enviar" nasce escondido e só aparece onde o navegador sabe compartilhar (js/paginas/conta.js): o display do
+   .botao venceria o [hidden] do navegador. */
+.conta-indicacao__botao[hidden] {
+  display: none;
+}
+
+.conta-indicacao__andamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.conta-indicacao__marcas {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-indicacao__marca {
+  width: 28px;
+  height: 6px;
+  background: var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+}
+
+.conta-indicacao__marca--feita {
+  background: var(--cor-marca);
+}
+
+.conta-indicacao__contagem {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-indicacao__contagem b {
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+.conta-indicacao__ver {
+  margin-left: auto;
+}
+
+.conta-indicacao__quantos {
+  min-width: 1.6em;
+  padding: 0 6px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+  background: var(--cor-fundo-faixa);
+  border-radius: var(--raio-pilula);
+}
+
+/* ================================================================ as advertências (conta/_advertencias.html)
+   Como a indicação de amigos, no tom de alerta: o escudo à esquerda e, à direita, o título, a barra das 3 (as marcas da
+   indicação, com a dada em alerta) e a lista das que valem, cada uma com o número, o tipo, a data e o recurso. */
+.conta-advertencias {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espaco-3) var(--espaco-5);
+}
+
+.conta-advertencias--com {
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--cor-alerta) 8%, transparent), transparent 55%),
+    var(--cor-superficie);
+  border-color: color-mix(in srgb, var(--cor-alerta) 32%, var(--cor-borda));
+}
+
+.conta-advertencias__icone {
+  display: grid;
+  grid-row: span 3;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-radius: var(--raio-3);
+}
+
+.conta-advertencias__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.conta-advertencias__texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.conta-advertencias__titulo {
+  font-size: var(--texto-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.conta-advertencias__texto p {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-advertencias__andamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.conta-advertencias__marca--dada {
+  background: var(--cor-alerta);
+}
+
+.conta-advertencias__lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-advertencia {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0 0;
+}
+
+.conta-advertencia__numero {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-alerta);
+  background: var(--cor-alerta-suave);
+  border-radius: var(--raio-pilula);
+}
+
+.conta-advertencia__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.conta-advertencia__texto b {
+  font-weight: 600;
+}
+
+.conta-advertencia__texto small,
+.conta-advertencia__prazo {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ as chaves de presente compradas */
+.conta-presentes {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-5);
+}
+
+.conta-presentes__icone {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: var(--raio-3);
+}
+
+.conta-presentes__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.conta-presentes__texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.conta-presentes__titulo {
+  font-size: var(--texto-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.conta-presentes__texto p {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-presentes__andamento {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.conta-presentes__contagem {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-presentes__contagem b {
+  font-weight: 650;
+  color: var(--cor-texto);
+}
+
+.conta-presentes__ver {
+  margin-left: auto;
+}
+
+/* O pop-up das chaves: o código, o copiar da que ninguém usou e a situação de cada uma. */
+.conta-chaves {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-chave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-chave:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.conta-chave__codigo {
+  flex: 1 1 auto;
+  font-size: var(--texto-md);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+.conta-chave--usada .conta-chave__codigo,
+.conta-chave--cancelada .conta-chave__codigo {
+  color: var(--cor-texto-suave);
+  text-decoration: line-through;
+  user-select: text;
+}
+
+/* ================================================================ o pop-up dos indicados */
+.conta-indicados {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-indicado {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-indicado:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.conta-indicado__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+}
+
+.conta-indicado__texto b {
+  overflow: hidden;
+  font-weight: 620;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.conta-indicado__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ a faixa do lançamento
+   Numa linha só quando cabe: a data, a contagem e a agenda. */
+.conta-lancamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.conta-lancamento__icone {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-2);
+}
+
+.conta-lancamento__icone .icone {
+  width: 17px;
+  height: 17px;
+}
+
+.conta-lancamento__quando {
+  flex: 1 1 200px;
+  font-size: var(--texto-sm);
+}
+
+.conta-lancamento__quando b {
+  font-weight: 620;
+}
+
+.conta-lancamento__fim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.conta-lancamento__contagem {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ================================================================ as listas da conta
+   Duas lado a lado no computador: a conta e os pagamentos e termos. Cada linha, o nome à esquerda e o valor à
+   direita, com linhas finas entre elas; as que abrem alguma coisa ganham a seta e o realce ao passar o mouse. */
+.conta-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--espaco-4);
+}
+
+.conta-lista {
+  gap: var(--espaco-2);
+  padding-block: var(--espaco-4) var(--espaco-2);
+}
+
+.conta-lista__titulo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.conta-linhas {
+  display: grid;
+  margin: 0 calc(-1 * var(--espaco-3));
+  padding: 0;
+  list-style: none;
+}
+
+.conta-linha,
+.conta-linhas > li > .conta-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-height: 46px;
+  padding: 8px var(--espaco-3);
+  font-size: var(--texto-sm);
+  border: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-linhas > :first-child,
+.conta-linhas > li:first-child > .conta-linha {
+  border-top: 0;
+}
+
+.conta-linha dt,
+.conta-linha__nome {
+  color: var(--cor-texto-secundario);
+}
+
+.conta-linha dd,
+.conta-linha__valor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  color: var(--cor-texto);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Na linha que abre alguma coisa, o nome é o que se lê; o valor fica apagado, junto da seta. */
+.conta-linha--acao .conta-linha__nome {
+  color: var(--cor-texto);
+}
+
+.conta-linha--acao .conta-linha__valor {
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.conta-linha--acao {
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border-radius: var(--raio-2);
+  cursor: pointer;
+  transition: background-color var(--duracao-2);
+}
+
+.conta-linha--acao:hover {
+  background: var(--cor-realce);
+}
+
+.conta-linha--acao:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+/* O realce arredondado esconde a linha fina de cima e a de baixo, para não cortar o canto. */
+.conta-linhas > li:hover > .conta-linha--acao,
+.conta-linhas > li:hover + li > .conta-linha--acao {
+  border-top-color: transparent;
+}
+
+.conta-linha__seta {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+  transition: transform var(--duracao-2) var(--curva-padrao);
+}
+
+.conta-linha--acao:hover .conta-linha__seta {
+  transform: translateX(2px);
+}
+
+.conta-linha__aviso {
+  font-weight: 600;
+  color: var(--cor-alerta);
+}
+
+.conta-linha__discord {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-sobre-discord);
+  background: var(--cor-discord);
+  border-radius: 6px;
+}
+
+.conta-linha__simbolo {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.conta-linha__copiar {
+  width: 28px;
+  min-height: 28px;
+  margin: -4px -6px -4px 0;
+  color: var(--cor-texto-suave);
+}
+
+.conta-linha__copiar .icone {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------------------------------------------------------------- outros personagens */
+.conta-historico {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-historico__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-historico__item:first-child {
+  border-top: 0;
+}
+
+.conta-historico__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+}
+
+.conta-historico__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ o pop-up das faturas */
+.conta-faturas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-fatura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.conta-fatura:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.conta-fatura__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--texto-sm);
+}
+
+.conta-fatura__texto b {
+  font-weight: 620;
+}
+
+.conta-fatura__texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.conta-fatura__valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* O reembolso na fatura (conta/_reembolso.html): o botão, o pedido em análise ou a recusa, numa linha própria,
+   depois do valor e da etiqueta, também no celular. */
+.conta-fatura__reembolsar,
+.conta-fatura__reembolso {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.conta-fatura__reembolsar {
+  margin-left: calc(-1 * var(--espaco-2));
+  padding-inline: var(--espaco-2);
+}
+
+.conta-fatura__reembolso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-fatura__reembolso--recusado {
+  color: var(--cor-alerta);
+}
+
+.conta-fatura__reembolso .icone {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+
+/* O pop-up do reembolso, por cima do das faturas. */
+.conta-reembolso {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.conta-reembolso__compra {
+  display: grid;
+  gap: 2px;
+  font-size: var(--texto-sm);
+}
+
+.conta-reembolso__compra b {
+  font-weight: 620;
+}
+
+.conta-reembolso__compra small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.conta-reembolso__dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  background: var(--cor-superficie-suave);
+}
+
+.conta-reembolso__dados dt {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.conta-reembolso__dados dd {
+  margin: 2px 0 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.conta-reembolso__efeito,
+.conta-reembolso__nao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-reembolso__efeito .icone,
+.conta-reembolso__nao .icone {
+  margin-top: 1px;
+}
+
+.conta-reembolso__nao .icone {
+  color: var(--cor-alerta);
+}
+
+.conta-reembolso__nao b {
+  color: var(--cor-texto);
+}
+
+.conta-vazio {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.conta-vazio .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ celular */
+@media (max-width: 640px) {
+  .conta {
+    padding-block: var(--espaco-5) var(--espaco-7);
+  }
+
+  .conta-cartao {
+    padding: var(--espaco-4);
+  }
+
+  .conta-topo__nome {
+    display: none;
+  }
+
+  .conta-heroi {
+    gap: var(--espaco-4);
+    padding-bottom: calc(var(--espaco-4) + 4px);
+  }
+
+  .conta-heroi__corpo {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--espaco-4);
+  }
+
+  .conta-heroi .retrato--grande {
+    --lado-do-retrato: 72px;
+  }
+
+  .conta-heroi__vazio {
+    width: 72px;
+    height: 72px;
+  }
+
+  .conta-heroi__vazio .icone {
+    width: 24px;
+    height: 24px;
+  }
+
+  .conta-heroi__nome {
+    font-size: var(--texto-xl);
+  }
+
+  .conta-heroi__acoes {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+  }
+
+  .conta-heroi__acao {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .conta-pendencia {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .conta-pendencia__foto {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .conta-passe {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .conta-passe__compra {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* As chaves de presente numa coluna, sem o ícone: o botão de comprar embaixo do texto. */
+  .conta-presentes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conta-presentes__icone {
+    display: none;
+  }
+
+  .conta-presentes__andamento {
+    grid-column: 1;
+  }
+
+  /* As advertências numa coluna, sem o escudo: o recurso embaixo do tipo. */
+  .conta-advertencias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conta-advertencias__icone {
+    display: none;
+  }
+
+  .conta-advertencia {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .conta-advertencia__recurso,
+  .conta-advertencia__prazo {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  /* A indicação numa coluna: o link numa linha e, embaixo, copiar e enviar, lado a lado. */
+  .conta-indicacao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conta-indicacao__icone {
+    display: none;
+  }
+
+  .conta-indicacao__link {
+    flex-wrap: wrap;
+  }
+
+  .conta-indicacao__endereco {
+    flex: 1 1 100%;
+    min-height: 42px;
+  }
+
+  .conta-indicacao__botao {
+    flex: 1 1 0;
+  }
+
+  /* No celular, sem o ícone: a data numa linha e, embaixo, a contagem e a agenda, uma em cada ponta. */
+  .conta-lancamento__icone {
+    display: none;
+  }
+
+  .conta-lancamento__fim {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+  }
+
+  .conta-lancamento__fim > .botao {
+    margin-right: calc(-1 * var(--espaco-2));
+    padding-inline: var(--espaco-2);
+  }
+
+  .conta-lista {
+    padding-block: var(--espaco-3) var(--espaco-1);
+  }
+
+  .conta-fatura {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .conta-fatura .etiqueta {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* ================================================================ as provas (conta/_provas.html) */
+.conta-prova {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-4);
+  border-color: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-borda));
+}
+
+.conta-prova__icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-3);
+}
+
+.conta-prova__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.conta-prova__selo {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: var(--texto-2xs);
+  font-weight: 700;
+  color: #fff;
+  background: var(--cor-erro);
+  border: 2px solid var(--cor-superficie);
+  border-radius: var(--raio-pilula);
+}
+
+.conta-prova__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.conta-prova__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 600;
+}
+
+.conta-prova__texto p {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.conta-prova__ficha {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.conta-prova__ficha div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.conta-prova__ficha dt {
+  color: var(--cor-texto-suave);
+}
+
+.conta-prova__ficha dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .conta-prova {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .conta-prova__acao {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}

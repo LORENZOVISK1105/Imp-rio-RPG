@@ -1,0 +1,330 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name','uf','at'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "handle": {
+          ".validate": "newData.isString() && newData.val().length <= 25"
+        },
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 280"
+        },
+        "photo": {
+          ".read": true,
+          ".validate": "newData.isString() && newData.val().length <= 90000"
+        },
+        "thumb": {
+          ".validate": "newData.isString() && newData.val().length <= 20000"
+        },
+        "city": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      }
+    },
+    "directory": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "elections": {
+      "$eid": {
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "candidacies": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || (auth.uid === $uid && root.child('elections/'+$eid).child('meta/regStart').val() <= now && now <= root.child('elections/'+$eid).child('meta/regEnd').val() && (newData.child('status').val() === 'pendente' || newData.child('status').val() === 'retirada')))",
+            ".validate": "newData.hasChildren(['uid','name','office','number','party','status','at']) && newData.child('uid').val() === $uid && newData.child('number').val().matches(/^[0-9]{2,4}$/)",
+            "thumb": {
+              ".validate": "newData.isString() && newData.val().length <= 20000"
+            },
+            "slogan": {
+              ".validate": "newData.isString() && newData.val().length <= 140"
+            }
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+        },
+        "plan": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && (!data.exists() || !newData.exists())"
+        },
+        "ballots": {
+          ".read": "auth != null && now >= root.child('elections/'+$eid).child('meta/voteEnd').val()",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.isString() && newData.val().length < 400 && now >= root.child('elections/'+$eid).child('meta/voteStart').val() && now < root.child('elections/'+$eid).child('meta/voteEnd').val() && newData.parent().parent().child('turnout/'+auth.uid).val() === true && newData.val().endsWith('|'+root.child('profiles/'+auth.uid+'/uf').val())"
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+        },
+        "turnout": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true && now >= root.child('elections/'+$eid).child('meta/voteStart').val() && now < root.child('elections/'+$eid).child('meta/voteEnd').val()"
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+        },
+        "governo": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "gabinete": {
+          "atos": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val())"
+            }
+          },
+          "canais": {
+            ".read": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val())",
+            ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val())"
+          },
+          "consultas": {
+            ".read": "auth != null",
+            "$aid": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid",
+                ".validate": "newData.val() === 'sim' || newData.val() === 'nao' || newData.val() === 'abs'"
+              },
+              ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val()) && !newData.exists()"
+            }
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()",
+          "projetos": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid && root.child('elections/'+$eid+'/mandatos/'+auth.uid).exists()))",
+              ".validate": "newData.hasChildren(['uid','at','json']) && newData.child('uid').isString() && newData.child('json').isString() && newData.child('json').val().length < 6000"
+            }
+          },
+          "decisoes": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val())",
+              ".validate": "newData.hasChildren(['json']) && newData.child('json').isString() && newData.child('json').val().length < 6000"
+            }
+          },
+          "derrubadas": {
+            ".read": "auth != null",
+            "$id": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && (root.child('elections/'+$eid+'/mandatos/'+auth.uid+'/office').val() === 'senador' || root.child('elections/'+$eid+'/mandatos/'+auth.uid+'/office').val() === 'deputado')",
+                ".validate": "newData.val() === true"
+              }
+            }
+          },
+          "acoes": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val()) && !data.exists()",
+              ".validate": "newData.hasChildren(['at','json']) && newData.child('json').isString() && newData.child('json').val().length < 6000"
+            }
+          },
+          "audiencias": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val())",
+              ".validate": "newData.hasChildren(['at','ate','json']) && newData.child('ate').isNumber() && newData.child('json').isString() && newData.child('json').val().length < 6000"
+            }
+          },
+          "propostas": {
+            ".read": "auth != null",
+            "$aud": {
+              "$pid": {
+                ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid && ($pid === auth.uid + '_1' || $pid === auth.uid + '_2') && now < root.child('elections/'+$eid+'/gabinete/audiencias/'+$aud+'/ate').val()))",
+                ".validate": "newData.hasChildren(['uid','at','json']) && newData.child('json').isString() && newData.child('json').val().length < 6000"
+              }
+            }
+          },
+          "vereditos": {
+            ".read": "auth != null",
+            "$aud": {
+              "$pid": {
+                ".write": "auth != null && (root.child('admins/'+auth.uid).val() === true || auth.uid === root.child('elections/'+$eid).child('governo/uid').val())",
+                ".validate": "newData.hasChildren(['json']) && newData.child('json').isString() && newData.child('json').val().length < 6000"
+              }
+            }
+          }
+        },
+        "opinion": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "facts": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "archive": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "motor": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "offices": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && (!data.exists() || !newData.exists())"
+        },
+        "draft": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "anuncios": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "banners": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "liveCfg": {
+          ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "live": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "campanha": {
+          ".read": "auth != null",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('elections/'+$eid+'/meta/campStart').val() <= now && now < root.child('elections/'+$eid+'/meta/voteStart').val()",
+            ".validate": "newData.hasChildren(['uid','at','json']) && newData.child('json').val().length < 2500"
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+        },
+        "polls": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "approvals": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+        },
+        "pesquisas": {
+          "lista": {
+            ".read": "auth != null",
+            ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+          },
+          "participantes": {
+            ".read": "auth != null",
+            "$sid": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true && now >= root.child('elections/'+$eid+'/pesquisas/lista/'+$sid).child('opens').val() && now < root.child('elections/'+$eid+'/pesquisas/lista/'+$sid).child('closes').val()"
+              }
+            }
+          },
+          "respostas": {
+            ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+            "$sid": {
+              "$uid": {
+                ".write": "auth != null && ((auth.uid === $uid && !data.exists() && newData.parent().parent().parent().child('participantes/'+$sid+'/'+$uid).val() === true) || root.child('admins/'+auth.uid).val() === true)",
+                ".validate": "newData.child('json').val().length < 1500"
+              }
+            }
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+        },
+        "eco": {
+          "config": {
+            ".read": "auth != null",
+            ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+          },
+          "shocks": {
+            ".read": "auth != null",
+            ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+          },
+          "p": {
+            "$uid": {
+              ".read": "auth != null && (auth.uid === $uid || root.child('admins/'+auth.uid).val() === true)",
+              ".write": "auth != null && (auth.uid === $uid || root.child('admins/'+auth.uid).val() === true)",
+              ".validate": "newData.hasChildren(['v','name','mes','conta','esp'])",
+              "conta": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000000"
+              },
+              "esp": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000000"
+              },
+              "poup": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000000"
+              },
+              "camp": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000000"
+              },
+              "sujo": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000000"
+              },
+              "atraso": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000000000"
+              },
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+              }
+            },
+            ".read": "auth != null && root.child('admins/'+auth.uid).val() === true"
+          },
+          "l": {
+            "$uid": {
+              ".read": "auth != null && (auth.uid === $uid || root.child('admins/'+auth.uid).val() === true)",
+              "$id": {
+                ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || root.child('admins/'+auth.uid).val() === true)",
+                ".validate": "newData.hasChildren(['at','kind','amount','where','memo'])"
+              }
+            }
+          },
+          "in": {
+            "$to": {
+              ".read": "auth != null && (auth.uid === $to || root.child('admins/'+auth.uid).val() === true)",
+              "$id": {
+                ".write": "auth != null && ((auth.uid === newData.child('from').val() && !data.exists() && newData.child('valor').val() > 0 && newData.child('valor').val() < 1000000000) || (auth.uid === $to && !newData.exists()) || root.child('admins/'+auth.uid).val() === true)"
+              }
+            }
+          },
+          "rank": {
+            ".read": "auth != null",
+            "$uid": {
+              ".write": "auth != null && (auth.uid === $uid || root.child('admins/'+auth.uid).val() === true)",
+              ".validate": "newData.hasChildren(['name','pat','at'])"
+            }
+          },
+          "news": {
+            ".read": "auth != null",
+            "$id": {
+              ".write": "auth != null && ((newData.child('uid').val() === auth.uid && !data.exists()) || root.child('admins/'+auth.uid).val() === true)"
+            }
+          },
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+        },
+        "mandatos": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+          }
+        }
+      }
+    }
+  }
+}

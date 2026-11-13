@@ -1,0 +1,1744 @@
+/* Imprensa (templates/jogo/imprensa*.html e o protótipo, templates/prototipo/imprensa.html): a banca com as matérias
+   de todos os veículos, a avaliação na hora, a audiência, as mais lidas, os veículos, a redação, a página do jornal e
+   a da matéria. A capa e a matéria são papel:
+   continuam claras no tema escuro (docs/17), então elas redefinem as cores de texto e de linha dentro delas, sempre a
+   partir das variáveis. */
+
+/* Cada jornal com a sua cor: no papel, escurecida pelo grafite, para ler bem nos dois temas; fora dele, a do tema. */
+.imprensa-capa--folha, .imprensa-cracha--folha, .imprensa-vaga--folha, .imprensa-noticia--folha,
+.imprensa-cartao-veiculo--folha {
+  --destaque-do-jornal: color-mix(in srgb, var(--cor-info) 50%, var(--cor-grafite));
+  --cor-do-jornal: var(--cor-info);
+}
+.imprensa-capa--correio, .imprensa-cracha--correio, .imprensa-vaga--correio, .imprensa-noticia--correio,
+.imprensa-cartao-veiculo--correio {
+  --destaque-do-jornal: color-mix(in srgb, var(--cor-erro) 50%, var(--cor-grafite));
+  --cor-do-jornal: var(--cor-erro);
+}
+.imprensa-capa--gazeta, .imprensa-cracha--gazeta, .imprensa-vaga--gazeta, .imprensa-noticia--gazeta,
+.imprensa-cartao-veiculo--gazeta {
+  --destaque-do-jornal: color-mix(in srgb, var(--cor-sucesso) 50%, var(--cor-grafite));
+  --cor-do-jornal: var(--cor-sucesso);
+}
+/* Os veículos dos jogadores (docs/12, desde 15/10/2026): a cor e o desenho vêm do tipo, o jornal, o rádio ou a TV. */
+.imprensa-capa--jornal, .imprensa-cracha--jornal, .imprensa-noticia--jornal, .imprensa-cartao-veiculo--jornal {
+  --destaque-do-jornal: color-mix(in srgb, var(--cor-ouro) 45%, var(--cor-grafite));
+  --cor-do-jornal: var(--cor-ouro);
+}
+.imprensa-capa--radio, .imprensa-cracha--radio, .imprensa-noticia--radio, .imprensa-cartao-veiculo--radio {
+  --destaque-do-jornal: color-mix(in srgb, var(--cor-alerta) 50%, var(--cor-grafite));
+  --cor-do-jornal: var(--cor-alerta);
+}
+.imprensa-capa--tv, .imprensa-cracha--tv, .imprensa-noticia--tv, .imprensa-cartao-veiculo--tv {
+  --destaque-do-jornal: color-mix(in srgb, var(--cor-marca) 55%, var(--cor-grafite));
+  --cor-do-jornal: var(--cor-marca);
+}
+
+/* ================================================================ banca */
+.imprensa-banca {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+/* O filtro da banca pelo tipo do veículo (Todos, Jornais, Rádio e TV), em pílulas que quebram de linha; a de agora
+   fica na cor da marca. A pílula e a marca do veículo (a logo ou o ícone) servem também aos cartões. */
+.imprensa-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.imprensa-veiculo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 36px;
+  padding: 4px var(--espaco-3);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  transition: color var(--duracao-2), background-color var(--duracao-2), border-color var(--duracao-2);
+}
+
+.imprensa-veiculo:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.imprensa-veiculo:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.imprensa-veiculo[aria-current="page"] {
+  color: var(--cor-texto);
+  background: var(--cor-marca-suave);
+  border-color: color-mix(in srgb, var(--cor-marca) 55%, var(--cor-borda));
+}
+
+.imprensa-veiculo__nome {
+  white-space: nowrap;
+}
+
+.imprensa-filtro__quantos {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-veiculo__marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  color: var(--cor-do-jornal, var(--cor-texto-suave));
+  background: var(--cor-superficie-suave);
+  border-radius: 50%;
+}
+
+.imprensa-veiculo__marca .icone {
+  width: 14px;
+  height: 14px;
+}
+
+.imprensa-veiculo__marca img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ================================================================ as matérias da banca */
+/* Cada matéria num cartão do sistema, com a cor do veículo na borda; a primeira, a manchete, maior. As outras em
+   grade, que vira uma coluna no celular. */
+.imprensa-noticias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--espaco-4);
+}
+
+.imprensa-noticia {
+  --destaque-do-jornal: var(--cor-do-jornal, var(--cor-marca));
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border-left: 4px solid var(--cor-do-jornal, var(--cor-marca));
+}
+
+.imprensa-noticia--fake {
+  border-color: color-mix(in srgb, var(--cor-erro) 45%, var(--cor-borda));
+  border-left-color: var(--cor-erro);
+}
+
+.imprensa-noticia__foto {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--cor-superficie-suave);
+}
+
+.imprensa-noticia__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imprensa-noticia__corpo {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.imprensa-noticia__onde {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0;
+}
+
+.imprensa-noticia__veiculo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.imprensa-noticia__veiculo:hover b {
+  text-decoration: underline;
+}
+
+.imprensa-noticia__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-noticia__titulo a {
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.imprensa-noticia__titulo a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.imprensa-noticia__linha-fina {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.imprensa-noticia--manchete .imprensa-noticia__titulo {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+}
+
+/* Na tela larga, a foto da manchete fica ao lado do texto. */
+@media (min-width: 900px) {
+  .imprensa-noticia--manchete:has(.imprensa-noticia__foto) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: none;
+  }
+
+  .imprensa-noticia--manchete .imprensa-noticia__foto {
+    order: 2;
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+}
+
+.imprensa-lidas__gostei {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.imprensa-lidas__gostei .icone {
+  width: 13px;
+  height: 13px;
+  color: var(--cor-voto-sim);
+}
+
+.imprensa-banca__titulo {
+  margin: var(--espaco-2) 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+}
+
+/* O destaque: a borda mais grossa, a sombra e o selo no alto do texto. */
+.imprensa-noticia--manchete {
+  border-left-width: 6px;
+  box-shadow: var(--sombra-2);
+}
+
+.imprensa-noticia__selo {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: 4px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+  border-radius: var(--raio-pilula);
+}
+
+.imprensa-noticia__selo .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.imprensa-banca__vazia {
+  padding: var(--espaco-6) var(--espaco-5);
+}
+
+.imprensa-banca__mais {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+/* O alerta de fake news, no resumo e na capa. */
+.imprensa-alerta-fake {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
+.imprensa-alerta-fake[hidden] {
+  display: none;
+}
+
+.imprensa-alerta-fake .icone {
+  width: 14px;
+  height: 14px;
+}
+
+/* A avaliação na hora: quatro botões pequenos, cada um com o ícone e a contagem, o de quem olha marcado na cor dele.
+   Na capa (o papel), as cores saem da tinta. */
+.imprensa-avaliar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.imprensa-avaliar__botao {
+  --cor-da-avaliacao: var(--cor-texto-secundario);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: color var(--duracao-2), border-color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.imprensa-avaliar__botao--gostei { --cor-da-avaliacao: var(--cor-voto-sim); }
+.imprensa-avaliar__botao--nao_gostei { --cor-da-avaliacao: var(--cor-alerta); }
+.imprensa-avaliar__botao--fake { --cor-da-avaliacao: var(--cor-voto-nao); }
+
+.imprensa-avaliar__botao .icone {
+  width: 15px;
+  height: 15px;
+  color: var(--cor-da-avaliacao);
+}
+
+.imprensa-avaliar__botao:hover:not(:disabled) {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.imprensa-avaliar__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.imprensa-avaliar__botao[aria-pressed="true"] {
+  color: var(--cor-texto);
+  background: color-mix(in srgb, var(--cor-da-avaliacao) 14%, var(--cor-superficie));
+  border-color: color-mix(in srgb, var(--cor-da-avaliacao) 60%, transparent);
+}
+
+.imprensa-avaliar__botao:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.imprensa-capa .imprensa-avaliar__botao {
+  color: var(--tinta-2);
+  background: color-mix(in srgb, var(--tinta) 5%, transparent);
+  border-color: var(--fio);
+}
+
+.imprensa-capa .imprensa-avaliar__botao[aria-pressed="true"] {
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--cor-da-avaliacao) 16%, var(--cor-papel));
+  border-color: color-mix(in srgb, var(--cor-da-avaliacao) 60%, var(--cor-grafite));
+}
+
+/* ================================================================ os veículos */
+.imprensa-grupo {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-6);
+}
+
+.imprensa-grupo__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+}
+
+.imprensa-grupo__titulo .mono {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-grupo__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imprensa-cartao-veiculo {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border-left: 4px solid var(--cor-do-jornal, var(--cor-marca));
+}
+
+.imprensa-cartao-veiculo__link {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.imprensa-cartao-veiculo__link:hover b {
+  text-decoration: underline;
+}
+
+.imprensa-cartao-veiculo__link:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+  border-radius: var(--raio-1);
+}
+
+.imprensa-cartao-veiculo .imprensa-veiculo__marca {
+  width: 40px;
+  height: 40px;
+}
+
+.imprensa-cartao-veiculo .imprensa-veiculo__marca .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.imprensa-cartao-veiculo__texto {
+  display: grid;
+  min-width: 0;
+}
+
+.imprensa-cartao-veiculo__texto b {
+  overflow-wrap: anywhere;
+}
+
+.imprensa-cartao-veiculo__texto small {
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-cartao-veiculo__numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.imprensa-cartao-veiculo__numeros dd {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imprensa-veiculo,
+  .imprensa-avaliar__botao {
+    transition: none;
+  }
+}
+
+/* ================================================================ capa (papel) */
+.imprensa-capa {
+  --tinta: var(--cor-grafite);
+  --tinta-2: color-mix(in srgb, var(--cor-grafite) 74%, var(--cor-papel));
+  --tinta-3: color-mix(in srgb, var(--cor-grafite) 60%, var(--cor-papel));
+  --fio: color-mix(in srgb, var(--cor-grafite) 14%, var(--cor-papel));
+  --destaque-do-jornal: var(--tinta);
+
+  display: grid;
+  gap: var(--espaco-5);
+  min-width: 0;
+  padding: var(--espaco-6);
+  color: var(--tinta);
+  background: var(--cor-papel);
+  container-type: inline-size;
+  border: 1px solid var(--fio);
+  border-radius: var(--raio-2);
+  box-shadow: var(--sombra-2);
+}
+
+.imprensa-capa[hidden] {
+  display: none;
+}
+
+.js .imprensa-capa[data-painel-de-aba]:not([hidden]) {
+  animation: imprensa-virar var(--duracao-4) var(--curva-saida);
+}
+
+/* No papel, os links, os rótulos e as etiquetas do sistema tomam a tinta: o tema escuro não os apaga. */
+.imprensa-capa a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.imprensa-capa .rotulo {
+  color: var(--tinta-3);
+}
+
+.imprensa-capa .etiqueta {
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
+  border-color: var(--fio);
+}
+
+.imprensa-capa a:focus-visible {
+  outline: 2px solid var(--destaque-do-jornal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.imprensa-capa__cabeca {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-3);
+  text-align: center;
+  border-bottom: 4px double var(--tinta);
+}
+
+.imprensa-capa__faixa {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+.imprensa-capa__faixa:first-child {
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--fio);
+}
+
+.imprensa-capa__nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+}
+
+.imprensa-capa--correio .imprensa-capa__nome {
+  font-size: clamp(1.6rem, 1rem + 2.4vw, 2.7rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.imprensa-capa--gazeta .imprensa-capa__nome {
+  font-family: var(--fonte-texto);
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: var(--destaque-do-jornal);
+}
+
+/* O jornal do jogador: o nome na cor dele. O rádio: em maiúsculas, espaçado, como a marca de uma emissora. A TV: a
+   faixa grossa no alto, na cor do canal. */
+.imprensa-capa--jornal .imprensa-capa__nome {
+  color: var(--destaque-do-jornal);
+}
+
+.imprensa-capa--radio .imprensa-capa__nome {
+  font-size: clamp(1.6rem, 1rem + 2.4vw, 2.7rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--destaque-do-jornal);
+}
+
+.imprensa-capa--tv {
+  border-top: 6px solid var(--cor-do-jornal);
+}
+
+.imprensa-capa--tv .imprensa-capa__nome {
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+
+.imprensa-capa__faixa .icone {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: var(--espaco-1);
+  vertical-align: -0.2em;
+}
+
+.imprensa-capa__nome a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.imprensa-capa__audiencia {
+  display: inline-flex;
+  gap: var(--espaco-2);
+}
+
+.imprensa-capa__variacao--alta { color: color-mix(in srgb, var(--cor-voto-sim) 60%, var(--cor-grafite)); }
+.imprensa-capa__variacao--baixa { color: color-mix(in srgb, var(--cor-voto-nao) 70%, var(--cor-grafite)); }
+
+/* A reputação do veículo, de 0 a 100: verde a partir de 60, vermelha abaixo de 40. No papel, escurecida pelo
+   grafite; fora dele, a cor do tema. */
+.imprensa-reputacao {
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.imprensa-reputacao--alta { color: var(--cor-voto-sim); }
+.imprensa-reputacao--baixa { color: var(--cor-voto-nao); }
+.imprensa-capa .imprensa-reputacao { color: var(--tinta-3); }
+.imprensa-capa .imprensa-reputacao--alta { color: color-mix(in srgb, var(--cor-voto-sim) 60%, var(--cor-grafite)); }
+.imprensa-capa .imprensa-reputacao--baixa { color: color-mix(in srgb, var(--cor-voto-nao) 70%, var(--cor-grafite)); }
+
+.imprensa-reputacao-grande {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xl);
+}
+
+.imprensa-reputacao-grande small {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.imprensa-capa__manchete {
+  display: grid;
+  gap: var(--espaco-5);
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--fio);
+}
+
+.imprensa-capa__manchete:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+@container (min-width: 520px) {
+  .imprensa-capa__manchete--com-foto {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Na capa estreita, a foto vem antes do título. */
+@container (max-width: 519.98px) {
+  .imprensa-capa__manchete--com-foto .imprensa-foto {
+    order: -1;
+  }
+}
+
+.imprensa-capa__manchete-texto {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.imprensa-capa__editoria {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--destaque-do-jornal);
+}
+
+.imprensa-capa__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-capa__titulo a:hover,
+.imprensa-nota__titulo:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.imprensa-capa__linha-fina {
+  margin: 0;
+  font-size: var(--texto-lg);
+  line-height: 1.45;
+  color: var(--tinta-2);
+  text-wrap: pretty;
+}
+
+.imprensa-capa__vazia {
+  margin: 0;
+  padding: var(--espaco-6) 0;
+  font-style: italic;
+  text-align: center;
+  color: var(--tinta-3);
+}
+
+.imprensa-capa__pe {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.imprensa-assinatura {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--tinta-3, var(--cor-texto-suave));
+}
+
+.imprensa-assinatura b {
+  font-weight: 650;
+  color: var(--tinta, var(--cor-texto));
+}
+
+.imprensa-assinatura a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* O botão continua do sistema, com as cores do papel. */
+.imprensa-capa__ler {
+  color: var(--tinta);
+  background: transparent;
+  border-color: var(--tinta);
+}
+
+.imprensa-capa__ler:hover {
+  color: var(--cor-papel);
+  background: var(--tinta);
+}
+
+.imprensa-capa__ler:focus-visible {
+  outline: 2px solid var(--destaque-do-jornal);
+  outline-offset: 3px;
+}
+
+/* As outras notas: uma embaixo da outra na capa estreita; na larga, até três lado a lado, com o fio entre elas. */
+.imprensa-capa__outras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imprensa-nota {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--fio);
+}
+
+.imprensa-nota:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@container (min-width: 560px) {
+  .imprensa-capa__outras {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaco-5);
+  }
+
+  .imprensa-nota {
+    padding: 0 0 0 var(--espaco-4);
+    border-top: 0;
+    border-left: 1px solid var(--fio);
+  }
+
+  .imprensa-nota:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .imprensa-nota__titulo {
+    font-size: var(--texto-lg);
+  }
+}
+
+.imprensa-nota__titulo {
+  padding: 0;
+  font: inherit;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--tinta);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-nota__titulo:focus-visible {
+  outline: 2px solid var(--destaque-do-jornal);
+  outline-offset: 3px;
+}
+
+.imprensa-nota__linha-fina {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+/* A foto da matéria: na capa, ao lado da manchete; na página, larga. A em análise leva o selo. */
+.imprensa-foto {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--fio, var(--cor-superficie-suave));
+  border-radius: var(--raio-1);
+}
+
+.imprensa-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.imprensa-materia__foto img {
+  aspect-ratio: auto;
+  max-height: 520px;
+}
+
+.imprensa-foto--analise img {
+  opacity: 0.6;
+}
+
+.imprensa-foto__analise {
+  position: absolute;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: 2px var(--espaco-2);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  color: var(--cor-papel);
+  background: color-mix(in srgb, var(--cor-grafite) 82%, transparent);
+  border-radius: var(--raio-pilula);
+}
+
+.imprensa-foto__analise .icone {
+  width: 14px;
+  height: 14px;
+}
+
+/* Fato citado: um carimbo de sistema, ligando a matéria ao que aconteceu no jogo, com o link para ele. */
+.imprensa-fato {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  color: var(--tinta, var(--cor-texto));
+  text-decoration: none;
+  background: color-mix(in srgb, var(--destaque-do-jornal, var(--cor-marca)) 8%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--destaque-do-jornal, var(--cor-marca)) 55%, transparent);
+  border-radius: var(--raio-2);
+  transition: background-color var(--duracao-2);
+}
+
+a.imprensa-fato:hover {
+  background: color-mix(in srgb, var(--destaque-do-jornal, var(--cor-marca)) 15%, transparent);
+}
+
+.imprensa-fato .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--destaque-do-jornal, var(--cor-marca));
+}
+
+.imprensa-fato span {
+  display: grid;
+  min-width: 0;
+}
+
+.imprensa-fato small {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--tinta-3, var(--cor-texto-suave));
+}
+
+.imprensa-fato b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-fato--pequeno {
+  padding: var(--espaco-1) var(--espaco-2);
+}
+
+.imprensa-fato--pequeno b {
+  font-size: var(--texto-xs);
+}
+
+/* ================================================================ coluna da direita e listas */
+.imprensa-audiencia,
+.imprensa-lidas {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imprensa-audiencia__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: end;
+}
+
+.imprensa-audiencia__item .barra {
+  grid-column: 1 / -1;
+}
+
+.imprensa-audiencia__nome {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.imprensa-audiencia__nome a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.imprensa-audiencia__nome a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.imprensa-audiencia__nome b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.imprensa-audiencia__nome small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-audiencia__valor {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.imprensa-lidas__item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: var(--espaco-3);
+  align-items: start;
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.imprensa-lidas__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.imprensa-lidas__posicao {
+  font-size: var(--texto-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-lidas__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.imprensa-lidas__texto a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.imprensa-lidas__texto a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.imprensa-lidas__texto b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-lidas__leituras,
+.imprensa-lista__leituras {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+.imprensa-lista .linhas__principal b {
+  overflow-wrap: anywhere;
+}
+
+.imprensa-vazio {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-jornalista {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.imprensa-jornalista:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ================================================================ redação */
+.imprensa-cracha {
+  border-left: 4px solid var(--cor-do-jornal, var(--cor-marca));
+}
+
+.imprensa-cracha__corpo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-4) var(--espaco-5);
+  padding: var(--espaco-4) var(--espaco-5);
+}
+
+.imprensa-cracha__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-do-jornal, var(--cor-marca));
+  background: color-mix(in srgb, var(--cor-do-jornal, var(--cor-marca)) 12%, transparent);
+  border-radius: var(--raio-2);
+}
+
+.imprensa-cracha__icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.imprensa-cracha__texto {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.imprensa-cracha__nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.imprensa-cracha__nome a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.imprensa-cracha__nome a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.imprensa-cracha__numeros {
+  display: flex;
+  gap: var(--espaco-5);
+  margin: 0;
+}
+
+.imprensa-cracha__numeros dd {
+  margin: 0;
+  font-size: var(--texto-lg);
+  font-weight: 600;
+}
+
+.imprensa-redacao__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+.imprensa-redacao__fato {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.imprensa-redacao__fato legend {
+  padding: 0;
+  margin-bottom: var(--espaco-2);
+}
+
+.imprensa-redacao__foto-botoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.imprensa-redacao__foto-botoes [hidden] {
+  display: none;
+}
+
+.imprensa-redacao__foto-botoes [data-imprensa-nome-da-foto] {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imprensa-sugestoes {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-top: calc(var(--espaco-2) * -1);
+}
+
+.imprensa-sugestoes__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  max-height: 96px;
+  overflow-y: auto;
+}
+
+.imprensa-sugestoes__item {
+  padding: 3px 10px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: color var(--duracao-2), border-color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.imprensa-sugestoes__item:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-borda-forte);
+}
+
+.imprensa-sugestoes__item[aria-pressed="true"] {
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-color: transparent;
+}
+
+.imprensa-sugestoes__item:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.imprensa-previa {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa) + var(--espaco-4));
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.imprensa-capa--previa {
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  border-top: 4px solid var(--destaque-do-jornal);
+}
+
+.imprensa-previa__titulo {
+  font-size: var(--titulo-sm);
+  overflow-wrap: anywhere;
+}
+
+.imprensa-previa__titulo--vazio {
+  color: var(--tinta-3);
+}
+
+.imprensa-previa__linha-fina {
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+.imprensa-previa__fato {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--tinta-2);
+}
+
+.imprensa-previa__fato[hidden],
+.imprensa-previa__citados[hidden],
+.imprensa-previa__linha-fina[hidden] {
+  display: none;
+}
+
+.imprensa-previa__fato .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.imprensa-previa__citados {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--tinta-2);
+  overflow-wrap: anywhere;
+}
+
+.imprensa-previa__nota {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-passe {
+  margin: 0;
+}
+
+/* Os jornais para trabalhar: um cartão por jornal, com o fio na cor dele. */
+.imprensa-vagas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imprensa-vaga {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border-top: 4px solid var(--cor-do-jornal, var(--cor-marca));
+}
+
+.imprensa-vaga__topo {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.imprensa-vaga__nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.imprensa-vaga--correio .imprensa-vaga__nome {
+  font-size: var(--texto-xl);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.imprensa-vaga--gazeta .imprensa-vaga__nome {
+  font-family: var(--fonte-texto);
+  font-style: italic;
+}
+
+.imprensa-vaga__nome a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.imprensa-vaga__nome a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.imprensa-vaga__lema {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.imprensa-vaga__dados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.imprensa-vaga__dados dd {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-vaga__equipe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imprensa-vaga__acao .botao {
+  width: 100%;
+}
+
+/* ================================================================ a matéria (papel) */
+.imprensa-materia {
+  gap: var(--espaco-5);
+  padding: var(--espaco-7) clamp(var(--espaco-4), 4vw, var(--espaco-8));
+  border-top: 4px solid var(--destaque-do-jornal);
+}
+
+.imprensa-materia__cabeca {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-4);
+  border-bottom: 1px solid var(--fio);
+}
+
+.imprensa-materia__onde {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--destaque-do-jornal);
+}
+
+.imprensa-materia__onde span::before {
+  margin-right: var(--espaco-2);
+  content: "·";
+  color: var(--tinta-3);
+}
+
+.imprensa-materia__onde a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.imprensa-materia__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.9rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.imprensa-materia__linha-fina {
+  margin: 0;
+  font-size: var(--texto-lg);
+  line-height: 1.45;
+  color: var(--tinta-2);
+  text-wrap: pretty;
+}
+
+.imprensa-materia__autor {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.imprensa-materia__texto {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 68ch;
+}
+
+.imprensa-materia__texto > p {
+  margin: 0;
+  font-size: var(--texto-md);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* A capitular do primeiro parágrafo, como no jornal impresso. */
+.imprensa-materia__texto > p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: 3.3em;
+  font-weight: 800;
+  line-height: 0.85;
+  color: var(--destaque-do-jornal);
+}
+
+.imprensa-materia__pe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--fio);
+}
+
+.imprensa-materia__citados {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.imprensa-materia__citados .etiqueta:hover {
+  border-color: var(--tinta-3);
+}
+
+.imprensa-materia__acoes {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.imprensa-materia__acao {
+  color: var(--tinta-2);
+}
+
+.imprensa-materia__acao:hover {
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
+}
+
+@keyframes imprensa-virar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ================================================================ larguras */
+@media (max-width: 900px) {
+  .imprensa-redacao__corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .imprensa-previa {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .imprensa-capa {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+
+  .imprensa-capa__faixa {
+    justify-content: center;
+  }
+
+  .imprensa-cracha__corpo {
+    padding: var(--espaco-4);
+  }
+
+  .imprensa-cracha__texto {
+    flex-basis: calc(100% - 44px - var(--espaco-5));
+  }
+
+  .imprensa-cracha__numeros {
+    flex: 1 1 auto;
+  }
+}
+
+/* ================================================================ o protótipo (templates/prototipo/imprensa.html) */
+.imprensa-banca__topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.imprensa-capa__rodape-da-manchete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.imprensa-capa__receita {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.imprensa-receita {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+}
+
+.imprensa-receita__parte {
+  flex: 1 1 0;
+  min-width: 4px;
+}
+
+.imprensa-receita__parte--leituras,
+.imprensa-receita__cor--leituras { background: var(--tinta); }
+.imprensa-receita__parte--privada,
+.imprensa-receita__cor--privada { background: var(--tinta-3); }
+.imprensa-receita__parte--oficial,
+.imprensa-receita__cor--oficial { background: var(--destaque-do-jornal); }
+
+.imprensa-receita__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  font-size: var(--texto-xs);
+  color: var(--tinta-2);
+  list-style: none;
+}
+
+.imprensa-receita__legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.imprensa-receita__legenda b {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.imprensa-receita__cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.imprensa-efeitos {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.imprensa-efeitos__item dt {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-sm);
+  font-weight: 650;
+}
+
+.imprensa-efeitos__item dt .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-marca);
+}
+
+.imprensa-efeitos__item dd {
+  margin: 2px 0 0 26px;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.imprensa-leitura__titulo {
+  font-size: var(--titulo-sm);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.imprensa-leitura__corpo {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.imprensa-leitura__corpo > p {
+  margin: 0;
+  font-size: var(--texto-md);
+  line-height: 1.65;
+}
+
+.imprensa-leitura__autor {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.imprensa-leitura__citados {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.imprensa-leitura__citados .etiqueta {
+  text-decoration: none;
+}
+
+.imprensa-redacao .cartao-jogo__cabecalho {
+  flex-wrap: wrap;
+}
+
+/* ================================================================ avaliações da matéria */
+/* Os quatro botões (Gostei, Neutro, Não gostei e Fake News), com a contagem; o de quem olha, marcado na cor dele. */
+.imprensa-avaliacoes {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.imprensa-avaliacoes__botoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.imprensa-avaliacao {
+  --cor-da-avaliacao: var(--cor-texto-secundario);
+
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 44px;
+  padding: var(--espaco-2) var(--espaco-3);
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  text-align: left;
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  cursor: pointer;
+  transition: color var(--duracao-2), border-color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.imprensa-avaliacao--gostei { --cor-da-avaliacao: var(--cor-voto-sim); }
+.imprensa-avaliacao--nao_gostei { --cor-da-avaliacao: var(--cor-alerta); }
+.imprensa-avaliacao--fake { --cor-da-avaliacao: var(--cor-voto-nao); }
+
+.imprensa-avaliacao .icone {
+  flex: none;
+  color: var(--cor-da-avaliacao);
+}
+
+.imprensa-avaliacao span {
+  flex: 1;
+  min-width: 0;
+}
+
+.imprensa-avaliacao b {
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.imprensa-avaliacao:hover:not(:disabled) {
+  border-color: var(--cor-borda-forte);
+}
+
+.imprensa-avaliacao:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.imprensa-avaliacao[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cor-da-avaliacao) 12%, var(--cor-superficie));
+  border-color: color-mix(in srgb, var(--cor-da-avaliacao) 60%, transparent);
+}
+
+.imprensa-avaliacao[aria-pressed="true"] b {
+  color: var(--cor-texto);
+}
+
+.imprensa-avaliacao:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.imprensa-avaliacoes__nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.imprensa-avaliacoes__quem li {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.imprensa-avaliacoes__pessoas {
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+.imprensa-avaliacoes__pessoas a {
+  color: var(--cor-texto);
+}

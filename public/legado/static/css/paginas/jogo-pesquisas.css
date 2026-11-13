@@ -1,0 +1,1433 @@
+/* As pesquisas dos institutos (templates/jogo/eleicoes_pesquisas.html, eleicoes_rodada.html e o cartão do resumo, em
+   eleicoes.html; as peças em jogo/_pesquisas.html): o selo de cada instituto na cor da marca, o seletor dos
+   institutos, o comparativo da última pesquisa de cada um, a intenção de voto em barras com a faixa da margem de erro,
+   o gráfico da evolução (js/paginas/jogo-pesquisas.js), as rodadas próximas e publicadas e, na pesquisa profunda, os
+   recortes em mapa de calor, a rejeição, o conhecimento, a avaliação do governo e a simulação de 2º turno. As barras
+   são SVG com a largura no atributo (a política de segurança barra o estilo na linha): nada entra animando. */
+
+/* ================================================================ a marca dos institutos
+   As cores que a marca de um instituto pode ter (core/parametros.py, CORES_DOS_INSTITUTOS), no claro e no escuro: o
+   selo e a letra sobre ele passam no contraste AA nos dois temas. */
+:root {
+  --cor-instituto-ambar: #9a6300;
+  --cor-instituto-azul: #1d5fae;
+  --cor-instituto-roxo: #6a4cc2;
+  --cor-instituto-verde: #137a53;
+  --cor-instituto-vermelho: #b5352c;
+  --cor-instituto-grafite: #3a4346;
+  --cor-sobre-instituto: #ffffff;
+}
+
+:root[data-tema="escuro"] {
+  --cor-instituto-ambar: #e2ad55;
+  --cor-instituto-azul: #7eaeea;
+  --cor-instituto-roxo: #ad9bf0;
+  --cor-instituto-verde: #55c99a;
+  --cor-instituto-vermelho: #ee7a70;
+  --cor-instituto-grafite: #b9bdb9;
+  --cor-sobre-instituto: #16181a;
+}
+
+[data-instituto-cor] { --instituto-cor: var(--cor-instituto-grafite); }
+[data-instituto-cor="ambar"] { --instituto-cor: var(--cor-instituto-ambar); }
+[data-instituto-cor="azul"] { --instituto-cor: var(--cor-instituto-azul); }
+[data-instituto-cor="roxo"] { --instituto-cor: var(--cor-instituto-roxo); }
+[data-instituto-cor="verde"] { --instituto-cor: var(--cor-instituto-verde); }
+[data-instituto-cor="vermelho"] { --instituto-cor: var(--cor-instituto-vermelho); }
+
+/* O selo: o círculo na cor da marca, com as letras, e um halo da mesma cor em volta. */
+.pesquisas__selo {
+  --lado-do-selo: 32px;
+
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--lado-do-selo);
+  height: var(--lado-do-selo);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--lado-do-selo) * 0.42);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--cor-sobre-instituto);
+  background: var(--instituto-cor);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--instituto-cor) 16%, transparent);
+  user-select: none;
+}
+
+.pesquisas__selo--mini {
+  --lado-do-selo: 20px;
+
+  box-shadow: none;
+}
+
+.pesquisas__selo--pequeno {
+  --lado-do-selo: 24px;
+
+  box-shadow: none;
+}
+
+.pesquisas__selo--grande {
+  --lado-do-selo: 44px;
+
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--instituto-cor) 16%, transparent);
+}
+
+.pesquisas__selo--enorme {
+  --lado-do-selo: 64px;
+
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--instituto-cor) 16%, transparent);
+}
+
+/* Com a logo (static/img/institutos), o selo é a logo inteira, redonda, com um fio por cima para a logo escura não
+   sumir no tema escuro. O halo fica neutro: a cor do instituto pode não ser a da logo. */
+.pesquisas__selo--logo {
+  --halo-da-logo: color-mix(in srgb, var(--cor-texto) 7%, transparent);
+
+  overflow: hidden;
+  background: var(--cor-superficie-suave);
+  outline: 1px solid color-mix(in srgb, var(--cor-texto) 14%, transparent);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--halo-da-logo);
+}
+
+.pesquisas__selo--mini.pesquisas__selo--logo,
+.pesquisas__selo--pequeno.pesquisas__selo--logo {
+  box-shadow: none;
+}
+
+.pesquisas__selo--grande.pesquisas__selo--logo {
+  box-shadow: 0 0 0 4px var(--halo-da-logo);
+}
+
+.pesquisas__selo--enorme.pesquisas__selo--logo {
+  box-shadow: 0 0 0 5px var(--halo-da-logo);
+}
+
+.pesquisas__selo-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A faixa da prévia, no alto da página da rodada que espera a confirmação: só a administração a vê. */
+.pesquisas__previa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  color: var(--cor-texto);
+  background: var(--cor-alerta-suave);
+  border: 1px solid color-mix(in srgb, var(--cor-alerta) 30%, transparent);
+  border-radius: var(--raio-3);
+}
+
+.pesquisas__previa > .icone {
+  flex: none;
+  color: var(--cor-alerta);
+}
+
+.pesquisas__previa > p {
+  flex: 1;
+  min-width: 12rem;
+  margin: 0;
+}
+
+/* ================================================================ peças comuns */
+/* A linha técnica, em mono: "DIA 6 · 2.500 ENTREVISTAS · MARGEM ±2,0". */
+.pesquisas__ficha {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+/* Cada item inteiro numa linha; o ponto fica no fim do item, e a linha que quebra não começa com ele. */
+.pesquisas__ficha > span {
+  white-space: nowrap;
+}
+
+.pesquisas__ficha > span:not(:last-child)::after {
+  content: "·";
+  margin-inline: 0.6em;
+}
+
+.pesquisas__tipo {
+  height: 22px;
+  padding-inline: 8px;
+}
+
+/* A chave de cor de uma legenda: o quadradinho da barra e o traço da linha. */
+.pesquisas__chave {
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--cor-do-partido, var(--cor-borda-forte));
+  border-radius: 2px;
+}
+
+.pesquisas__chave--linha {
+  width: 16px;
+  height: 3px;
+}
+
+.pesquisas__chave--nenhum {
+  background: var(--cor-borda-forte);
+}
+
+.pesquisas__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pesquisas__legenda--saiu {
+  opacity: 0.6;
+}
+
+/* ================================================================ o seletor das disputas e dos institutos
+   Em cima, o cargo à esquerda e os institutos à direita; embaixo, os estados da disputa. No celular, um embaixo do
+   outro, cada um rolando de lado quando não cabe. */
+.pesquisas__filtros {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.pesquisas__filtros-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+/* Cada fileira encolhe e rola de lado em vez de alargar a página. */
+.pesquisas__filtros-linha > .abas {
+  min-width: 0;
+}
+
+.pesquisas__estado {
+  font-family: var(--fonte-mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.pesquisas__instituto-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 7px;
+}
+
+/* ================================================================ a última pesquisa */
+.pesquisas__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5) var(--espaco-5) 0;
+}
+
+.pesquisas__instituto {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.pesquisas__instituto-texto {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pesquisas__instituto-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.pesquisas__instituto-nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* No resumo: o selo, o nome, o tipo e a linha técnica numa fileira só. */
+.pesquisas__instituto--compacto {
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.pesquisas__instituto--compacto .pesquisas__instituto-nome {
+  font-size: var(--texto-md);
+}
+
+/* ================================================================ as barras
+   Cada linha: o retrato; o nome e o partido em cima, a barra embaixo, da largura que sobra; o número grande e a
+   variação à direita. A barra vai de zero ao teto da pesquisa, e a faixa da margem de erro fica em volta do fim dela,
+   na cor do partido mais clara. */
+.pesquisas__barras {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pesquisas__linha {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 4.75rem 3.25rem;
+  grid-template-areas:
+    "retrato quem numero variacao"
+    "retrato barra numero variacao";
+  align-items: center;
+  gap: 6px var(--espaco-4);
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.pesquisas__linha:first-child {
+  border-top: 0;
+  padding-top: var(--espaco-1);
+}
+
+.pesquisas__barras--sem-variacao .pesquisas__linha {
+  grid-template-columns: 36px minmax(0, 1fr) 4.75rem;
+  grid-template-areas:
+    "retrato quem numero"
+    "retrato barra numero";
+}
+
+.pesquisas__barras--sem-variacao .pesquisas__variacao {
+  display: none;
+}
+
+.pesquisas__retrato {
+  grid-area: retrato;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.pesquisas__retrato .retrato {
+  --lado-do-retrato: 36px;
+}
+
+.pesquisas__quem {
+  grid-area: quem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--espaco-2);
+  min-width: 0;
+}
+
+.pesquisas__nome {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pesquisas__quem .selo-partido {
+  padding-block: 1px;
+}
+
+.pesquisas__saiu {
+  height: 20px;
+  padding-inline: 7px;
+  font-size: 10px;
+}
+
+.pesquisas__barra {
+  grid-area: barra;
+  display: block;
+  width: 100%;
+  height: 16px;
+  overflow: visible;
+}
+
+.pesquisas__trilho {
+  fill: var(--cor-realce);
+}
+
+.pesquisas__cheio {
+  fill: var(--cor-do-partido, var(--cor-marca));
+}
+
+.pesquisas__faixa {
+  fill: color-mix(in srgb, var(--cor-do-partido, var(--cor-marca)) 28%, transparent);
+}
+
+:root[data-tema="escuro"] .pesquisas__faixa {
+  fill: color-mix(in srgb, var(--cor-do-partido, var(--cor-marca)) 36%, transparent);
+}
+
+.pesquisas__numero {
+  grid-area: numero;
+  justify-self: end;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.pesquisas__numero small {
+  margin-left: 2px;
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__variacao {
+  grid-area: variacao;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 1px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__variacao .icone {
+  width: 13px;
+  height: 13px;
+}
+
+.pesquisas__variacao--alta {
+  color: var(--cor-sucesso);
+}
+
+.pesquisas__variacao--baixa {
+  color: var(--cor-erro);
+}
+
+/* O branco e nulo: por último, em cinza, com o número menor. */
+.pesquisas__linha--nenhum .pesquisas__nome {
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__linha--nenhum .pesquisas__cheio {
+  fill: var(--cor-borda-forte);
+}
+
+.pesquisas__linha--nenhum .pesquisas__numero {
+  font-size: var(--texto-lg);
+  color: var(--cor-texto-secundario);
+}
+
+/* Quem saiu da disputa depois da pesquisa: a barra apagada. */
+.pesquisas__linha--saiu .pesquisas__cheio {
+  fill: color-mix(in srgb, var(--cor-do-partido, var(--cor-marca)) 40%, var(--cor-realce));
+}
+
+.pesquisas__linha--saiu .pesquisas__nome {
+  color: var(--cor-texto-secundario);
+}
+
+/* A rejeição e o conhecimento: as mesmas linhas, sem a variação e com o número menor. */
+.pesquisas__barras--simples .pesquisas__linha {
+  grid-template-columns: 36px minmax(0, 1fr) 3.75rem;
+  grid-template-areas:
+    "retrato quem numero"
+    "retrato barra numero";
+}
+
+.pesquisas__barras--simples .pesquisas__numero {
+  font-size: 1.375rem;
+}
+
+/* A versão do resumo: cada candidato numa linha só, com a sigla sem a pílula. */
+.pesquisas__barras--compactas .pesquisas__linha {
+  grid-template-columns: 28px minmax(0, 11rem) minmax(0, 1fr) 3.5rem;
+  grid-template-areas: "retrato quem barra numero";
+  padding-block: var(--espaco-2);
+}
+
+.pesquisas__barras--compactas .pesquisas__linha:first-child {
+  padding-top: 0;
+}
+
+.pesquisas__barras--compactas .pesquisas__retrato,
+.pesquisas__barras--compactas .pesquisas__retrato .retrato {
+  --lado-do-retrato: 28px;
+
+  width: 28px;
+  height: 28px;
+}
+
+.pesquisas__barras--compactas .pesquisas__quem {
+  flex-wrap: nowrap;
+}
+
+.pesquisas__barras--compactas .selo-partido {
+  flex: none;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.pesquisas__barras--compactas .pesquisas__numero {
+  font-size: 1.25rem;
+}
+
+.pesquisas__barras--compactas .pesquisas__linha--nenhum .pesquisas__numero {
+  font-size: var(--texto-md);
+}
+
+.pesquisas__empate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin: 0;
+  padding-top: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ================================================================ a evolução */
+.pesquisas__grafico {
+  position: relative;
+  height: 280px;
+  border-radius: var(--raio-2);
+}
+
+.pesquisas__grafico:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.pesquisas__grafico svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pesquisas__grafico-grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.pesquisas__grafico-eixo {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  fill: var(--cor-texto-suave);
+}
+
+.pesquisas__grafico-dia {
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--cor-texto-secundario);
+}
+
+.pesquisas__grafico-selo {
+  fill: var(--instituto-cor);
+}
+
+.pesquisas__grafico-letra {
+  font-family: var(--fonte-titulo);
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--cor-sobre-instituto);
+  pointer-events: none;
+}
+
+.pesquisas__grafico-final {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--cor-do-partido, var(--cor-texto-secundario));
+}
+
+.pesquisas__grafico-serie {
+  fill: none;
+  stroke: var(--cor-do-partido, var(--cor-borda-forte));
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pesquisas__grafico-ponto {
+  fill: var(--cor-do-partido, var(--cor-borda-forte));
+  stroke: var(--cor-superficie);
+  stroke-width: 2;
+}
+
+.pesquisas__grafico-saiu {
+  opacity: 0.5;
+}
+
+.pesquisas__grafico-guia {
+  stroke: var(--cor-borda-forte);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  opacity: 0;
+}
+
+.pesquisas__grafico[data-apontando] .pesquisas__grafico-guia {
+  opacity: 1;
+}
+
+.pesquisas__grafico-alvo {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+/* ================================================================ as próximas e as publicadas */
+.pesquisas__proximas,
+.pesquisas__publicadas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pesquisas__proxima {
+  display: grid;
+  grid-template-columns: 3.75rem 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 40px;
+  padding-block: 6px;
+}
+
+.pesquisas__proxima--novo-dia {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.pesquisas__dia {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__proxima-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--espaco-2);
+  min-width: 0;
+}
+
+.pesquisas__proxima-nome b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.pesquisas__proxima-nome small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* O campo aberto: a rodada já está ouvindo os eleitores. */
+.pesquisas__em-campo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cor-info);
+}
+
+.pesquisas__em-campo::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* As publicadas em blocos, da mais nova à mais velha, quantos couberem na largura. */
+.pesquisas__publicadas {
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: var(--espaco-3);
+}
+
+.pesquisas__publicada {
+  display: grid;
+  grid-template-columns: 3.25rem 24px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: var(--espaco-3);
+  height: 100%;
+  padding: var(--espaco-3) var(--espaco-4);
+  color: var(--cor-texto);
+  text-decoration: none;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  transition: background-color var(--duracao-1), border-color var(--duracao-1);
+}
+
+.pesquisas__publicada:hover {
+  background: var(--cor-superficie-suave);
+  border-color: var(--cor-borda-forte);
+}
+
+.pesquisas__publicada:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.pesquisas__publicada-texto {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pesquisas__publicada-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--espaco-2);
+}
+
+.pesquisas__publicada-linha b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.pesquisas__publicada-linha small {
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__publicada-linha .etiqueta {
+  height: 20px;
+  padding-inline: 7px;
+  font-size: 10px;
+}
+
+.pesquisas__primeiros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--espaco-3);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__primeiro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pesquisas__primeiro b {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.pesquisas__primeiro-nome {
+  max-width: 8.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pesquisas__seta {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ sem pesquisa ainda */
+.pesquisas__vazio {
+  display: grid;
+  gap: var(--espaco-5);
+  padding: var(--espaco-6) var(--espaco-5);
+}
+
+.pesquisas__vazio-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.pesquisas__vazio-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  border-radius: var(--raio-3);
+}
+
+.pesquisas__vazio-icone .icone {
+  width: 22px;
+  height: 22px;
+}
+
+.pesquisas__vazio-proximas {
+  display: grid;
+  gap: var(--espaco-2);
+  max-width: 560px;
+}
+
+/* ================================================================ a página da rodada */
+.pesquisas__alto .tela__identidade {
+  align-items: center;
+}
+
+.pesquisas__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+/* Sem o 2º turno e a avaliação ao lado (o Senado), a intenção ocupa a largura e, com muitos candidatos, as barras
+   correm em duas colunas. */
+@media (min-width: 1100px) {
+  .pesquisas__grade:not(.grade--principal) .pesquisas__barras:has(> .pesquisas__linha:nth-child(7)) {
+    display: block;
+    columns: 2;
+    column-gap: var(--espaco-8);
+  }
+
+  .pesquisas__grade:not(.grade--principal) .pesquisas__barras:has(> .pesquisas__linha:nth-child(7)) .pesquisas__linha {
+    break-inside: avoid;
+  }
+}
+
+/* A pessoa de uma linha de tabela (o comparativo e o mapa de calor): o retrato e o nome numa fileira. */
+.pesquisas__pessoa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  max-width: 16rem;
+}
+
+/* ================================================================ o mapa de calor dos recortes
+   Um candidato por linha e um grupo por coluna, em casas soltas: o tom é o do partido, pelo tamanho do número na
+   tabela, e o líder de cada grupo leva o contorno. A tabela rola dentro do cartão, com os nomes parados. */
+.pesquisas__recortes {
+  min-width: 0;
+}
+
+/* A caixa que rola é a referência do texto escondido das casas: sem ela, ele escaparia do corte e alargaria a
+   página. */
+.pesquisas__calor-rolagem {
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--raio-2);
+  scrollbar-width: thin;
+}
+
+.pesquisas__calor-rolagem:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.pesquisas__calor {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.pesquisas__calor th,
+.pesquisas__calor td {
+  padding: 0;
+  font-weight: inherit;
+}
+
+.pesquisas__calor .pesquisas__calor-canto,
+.pesquisas__calor .pesquisas__calor-quem {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 12rem;
+  padding-right: var(--espaco-3);
+  text-align: left;
+  background: var(--cor-superficie);
+}
+
+.pesquisas__calor .pesquisas__calor-grupo {
+  min-width: 5.75rem;
+  max-width: 8rem;
+  padding: 0 4px 8px;
+  font-size: var(--texto-xs);
+  line-height: 1.25;
+  text-align: center;
+  vertical-align: bottom;
+  color: var(--cor-texto);
+}
+
+.pesquisas__calor-grupo b {
+  display: block;
+  font-weight: 620;
+}
+
+.pesquisas__calor-grupo small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--texto-2xs);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__calor .pesquisas__calor-quem {
+  padding-block: 2px;
+}
+
+.pesquisas__calor-quem .pesquisas__quem {
+  flex-wrap: nowrap;
+}
+
+.pesquisas__calor-quem .pesquisas__retrato,
+.pesquisas__calor-quem .pesquisas__retrato .retrato {
+  --lado-do-retrato: 28px;
+
+  width: 28px;
+  height: 28px;
+}
+
+.pesquisas__calor-casa {
+  --tom-da-casa: 0%;
+
+  height: 42px;
+  font-size: var(--texto-sm);
+  font-weight: 560;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--cor-texto-secundario);
+  background: color-mix(in srgb, var(--cor-do-partido, var(--cor-borda-forte)) var(--tom-da-casa), transparent);
+  border-radius: var(--raio-2);
+}
+
+.pesquisas__calor-casa small {
+  margin-left: 1px;
+  font-size: 0.75em;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.pesquisas__calor-casa[data-nivel="0"] { --tom-da-casa: 0%; color: var(--cor-texto-suave); }
+.pesquisas__calor-casa[data-nivel="1"] { --tom-da-casa: 9%; }
+.pesquisas__calor-casa[data-nivel="2"] { --tom-da-casa: 18%; }
+.pesquisas__calor-casa[data-nivel="3"] { --tom-da-casa: 30%; color: var(--cor-texto); }
+.pesquisas__calor-casa[data-nivel="4"] { --tom-da-casa: 44%; color: var(--cor-texto); font-weight: 640; }
+.pesquisas__calor-casa[data-nivel="5"] { --tom-da-casa: 58%; color: var(--cor-texto); font-weight: 680; }
+
+:root[data-tema="escuro"] .pesquisas__calor-casa[data-nivel="5"] { --tom-da-casa: 50%; }
+
+.pesquisas__calor-casa--lider {
+  font-weight: 720;
+  box-shadow: inset 0 0 0 2px var(--cor-do-partido, var(--cor-borda-forte));
+}
+
+.pesquisas__calor-linha--nenhum .pesquisas__calor-casa {
+  --cor-do-partido: var(--cor-borda-forte);
+}
+
+.pesquisas__calor-linha--nenhum .pesquisas__nome {
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+}
+
+/* ================================================================ o comparativo dos institutos
+   Uma linha por candidato: a pessoa, o trilho com um ponto por instituto e a faixa entre eles, e o número de cada
+   instituto em colunas. O alto de cada coluna é o selo do instituto com o anel na cor dos pontos dele. */
+.pesquisas__comparada {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pesquisas__comparada th,
+.pesquisas__comparada td {
+  padding: 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.pesquisas__comparada thead th {
+  padding-bottom: var(--espaco-3);
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.pesquisas__comparada tbody th,
+.pesquisas__comparada tbody td {
+  padding-block: 11px;
+  vertical-align: middle;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.pesquisas__comparada tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.pesquisas__comparada .pesquisas__comparada-quem {
+  width: 1%;
+  padding-right: var(--espaco-4);
+}
+
+.pesquisas__comparada-quem .pesquisas__quem {
+  flex-wrap: nowrap;
+}
+
+.pesquisas__comparada .pesquisas__comparada-pista {
+  min-width: 8rem;
+  padding-right: var(--espaco-4);
+}
+
+.pesquisas__escala {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__pista {
+  display: block;
+  width: 100%;
+  height: 20px;
+  overflow: visible;
+}
+
+.pesquisas__pista-trilho {
+  fill: var(--cor-realce);
+}
+
+.pesquisas__pista-faixa {
+  fill: color-mix(in srgb, var(--cor-do-partido, var(--cor-marca)) 45%, transparent);
+}
+
+:root[data-tema="escuro"] .pesquisas__pista-faixa {
+  fill: color-mix(in srgb, var(--cor-do-partido, var(--cor-marca)) 62%, transparent);
+}
+
+.pesquisas__pista-ponto {
+  fill: var(--instituto-cor);
+  stroke: var(--cor-superficie);
+  stroke-width: 2.5;
+  transition: stroke-width var(--duracao-1);
+}
+
+.pesquisas__pista-ponto:hover {
+  stroke-width: 1;
+}
+
+.pesquisas__comparada-linha--nenhum .pesquisas__pista-faixa {
+  fill: color-mix(in srgb, var(--cor-borda-forte) 50%, transparent);
+}
+
+.pesquisas__comparada-linha--nenhum .pesquisas__nome,
+.pesquisas__comparada-linha--saiu .pesquisas__nome {
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__comparada .pesquisas__coluna {
+  width: 4.75rem;
+  text-align: center;
+}
+
+.pesquisas__coluna-link {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px 2px;
+  color: var(--cor-texto);
+  text-decoration: none;
+  border-radius: var(--raio-2);
+  transition: background-color var(--duracao-1);
+}
+
+a.pesquisas__coluna-link:hover {
+  background: var(--cor-superficie-suave);
+}
+
+.pesquisas__coluna-link:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.pesquisas__coluna .pesquisas__selo,
+.pesquisas__coluna .pesquisas__selo--logo {
+  box-shadow: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--instituto-cor);
+}
+
+.pesquisas__coluna-nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--texto-xs);
+  font-weight: 620;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pesquisas__coluna small {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__comparada .pesquisas__valor {
+  font-size: var(--texto-md);
+  font-weight: 540;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__valor small {
+  margin-left: 1px;
+  font-size: 0.65em;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__valor--lider {
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.pesquisas__valor--lider::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 3px;
+  margin: 4px auto 0;
+  background: var(--instituto-cor);
+  border-radius: 2px;
+}
+
+/* As barras divididas (a simulação de 2º turno e a avaliação do governo): os pedaços nas cores dos lados, com um fio
+   da cor do cartão entre eles. */
+.pesquisas__fatia {
+  fill: var(--cor-do-partido, var(--cor-borda-forte));
+  stroke: var(--cor-superficie);
+  stroke-width: 2px;
+}
+
+.pesquisas__fatia--nenhum {
+  fill: var(--cor-borda-forte);
+}
+
+.pesquisas__fatia--aprova {
+  fill: var(--cor-voto-sim);
+}
+
+.pesquisas__fatia--desaprova {
+  fill: var(--cor-voto-nao);
+}
+
+/* A simulação de 2º turno: os dois frente a frente, com o número grande, e a barra dividida embaixo. */
+.pesquisas__duelo-lados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--espaco-3);
+}
+
+.pesquisas__duelo-lado {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pesquisas__duelo-lado:last-child {
+  justify-items: end;
+  text-align: right;
+}
+
+.pesquisas__duelo-nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pesquisas__duelo-numero {
+  margin-top: var(--espaco-1);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.pesquisas__duelo-numero small,
+.pesquisas__avaliacao-lado b small {
+  margin-left: 2px;
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__duelo-x {
+  padding-bottom: 8px;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  color: var(--cor-texto-suave);
+}
+
+.pesquisas__duelo-barra,
+.pesquisas__avaliacao-barra {
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+
+/* A avaliação do governo: aprova à esquerda, desaprova à direita, na barra do sim e do não. */
+.pesquisas__avaliacao-numeros {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.pesquisas__avaliacao-lado {
+  display: grid;
+  gap: 6px;
+}
+
+.pesquisas__avaliacao-lado--desaprova {
+  justify-items: end;
+  text-align: right;
+}
+
+.pesquisas__avaliacao-lado > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.pesquisas__avaliacao-lado > small::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--cor-voto-sim);
+  border-radius: 2px;
+}
+
+.pesquisas__avaliacao-lado--desaprova > small::before {
+  background: var(--cor-voto-nao);
+}
+
+.pesquisas__avaliacao-lado b {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ================================================================ cortes */
+@media (max-width: 600px) {
+  .pesquisas__cabecalho {
+    padding-inline: var(--espaco-4);
+  }
+
+  .pesquisas__cabecalho .cartao-jogo__acao {
+    display: none;
+  }
+
+  .pesquisas__selo--grande {
+    --lado-do-selo: 40px;
+  }
+
+  .pesquisas__selo--enorme {
+    --lado-do-selo: 52px;
+  }
+
+  /* As colunas do número e da variação ficam mais estreitas; no resumo, a barra desce para baixo do nome. */
+  .pesquisas__linha {
+    grid-template-columns: 32px minmax(0, 1fr) 3.75rem 2.5rem;
+    column-gap: var(--espaco-3);
+  }
+
+  .pesquisas__barras--sem-variacao .pesquisas__linha {
+    grid-template-columns: 32px minmax(0, 1fr) 3.75rem;
+  }
+
+  .pesquisas__barras--simples .pesquisas__linha {
+    grid-template-columns: 32px minmax(0, 1fr) 3.25rem;
+  }
+
+  .pesquisas__barras--compactas .pesquisas__linha {
+    grid-template-columns: 28px minmax(0, 1fr) 3.25rem;
+    grid-template-areas:
+      "retrato quem numero"
+      "retrato barra numero";
+    row-gap: 6px;
+  }
+
+  .pesquisas__retrato,
+  .pesquisas__retrato .retrato {
+    --lado-do-retrato: 32px;
+
+    width: 32px;
+    height: 32px;
+  }
+
+  .pesquisas__numero {
+    font-size: 1.5rem;
+  }
+
+  .pesquisas__grafico {
+    height: 240px;
+  }
+
+  .pesquisas__proxima,
+  .pesquisas__publicada {
+    grid-template-columns: 3.25rem 24px minmax(0, 1fr) auto;
+    gap: var(--espaco-2) var(--espaco-3);
+  }
+
+  /* O comparativo: o trilho desce para baixo do nome, na largura toda, e os números ficam à direita do nome; o alto
+     das colunas fica só com o selo e o dia. */
+  .pesquisas__comparada,
+  .pesquisas__comparada thead,
+  .pesquisas__comparada tbody {
+    display: block;
+  }
+
+  .pesquisas__comparada tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .pesquisas__comparada tbody tr {
+    padding-block: 10px;
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .pesquisas__comparada tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .pesquisas__comparada thead tr {
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .pesquisas__comparada thead th,
+  .pesquisas__comparada tbody th,
+  .pesquisas__comparada tbody td {
+    padding-block: 0;
+    border: 0;
+  }
+
+  .pesquisas__comparada thead th {
+    padding-bottom: var(--espaco-2);
+  }
+
+  .pesquisas__comparada .pesquisas__comparada-quem {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: var(--espaco-2);
+  }
+
+  .pesquisas__comparada thead .pesquisas__comparada-pista {
+    display: none;
+  }
+
+  .pesquisas__comparada tbody .pesquisas__comparada-pista {
+    order: 1;
+    flex: 1 0 100%;
+    min-width: 0;
+    padding: 8px 0 0;
+  }
+
+  .pesquisas__comparada .pesquisas__coluna,
+  .pesquisas__comparada .pesquisas__valor {
+    flex: none;
+    width: 3.25rem;
+  }
+
+  .pesquisas__coluna-nome,
+  .pesquisas__comparada-quem .selo-partido {
+    display: none;
+  }
+
+  .pesquisas__comparada .pesquisas__valor {
+    font-size: var(--texto-sm);
+  }
+
+  .pesquisas__pessoa {
+    gap: var(--espaco-2);
+  }
+
+  /* O mapa de calor: a coluna dos nomes mais estreita, sem a sigla. */
+  .pesquisas__calor .pesquisas__calor-canto,
+  .pesquisas__calor .pesquisas__calor-quem {
+    min-width: 8.5rem;
+    max-width: 8.5rem;
+  }
+
+  .pesquisas__calor-quem .selo-partido,
+  .pesquisas__calor-quem .pesquisas__retrato {
+    display: none;
+  }
+
+  .pesquisas__calor .pesquisas__calor-grupo {
+    min-width: 4.75rem;
+  }
+
+  .pesquisas__duelo-numero {
+    font-size: 1.875rem;
+  }
+}

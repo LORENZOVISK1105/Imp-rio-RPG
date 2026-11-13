@@ -1,0 +1,487 @@
+/* O mapa das cidades em que se mora (templates/componentes/_mapa_de_cidades.html; js/componentes/mapa-de-cidades.js):
+   o mesmo desenho da escolha da cidade na criação do personagem, para o gatilho da cidade e a Mudança da Vida. O palco
+   com a grade no fundo, o caminho e a linha do que fazer no alto e o mapa do sistema (componentes/mapa-com-zoom.css),
+   com as camadas: os estados do jogo na divisa fina, as divisas dos municípios do estado de perto, as das cidades e os
+   pontos com o nome, do mesmo tamanho em qualquer zoom (--px-do-mapa). A disposição do mapa e dos cartões ao lado fica
+   com a página. */
+.mapa-de-cidades {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* o caminho comprido encolhe, em vez de alargar o palco */
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-3);
+  background:
+    linear-gradient(var(--cor-grade) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, var(--cor-grade) 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-4);
+}
+
+.mapa-de-cidades__trilha-passo[hidden] {
+  display: none;
+}
+
+/* O alto: o caminho (Brasil › o estado › a cidade) e o que fazer agora. */
+.mapa-de-cidades__alto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: var(--espaco-1) var(--espaco-1) 0;
+}
+
+.mapa-de-cidades__trilha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.mapa-de-cidades__trilha-passo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mapa-de-cidades__trilha-passo {
+    animation: mapa-de-cidades-entrar var(--duracao-3) var(--curva-saida);
+  }
+}
+
+@keyframes mapa-de-cidades-entrar {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.mapa-de-cidades__trilha-passo .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-suave);
+}
+
+/* Cada nível do caminho: o de cima é um botão em pílula, que volta a ele; o de agora (desligado) é só o nome. */
+.mapa-de-cidades__migalha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 var(--espaco-3);
+  overflow: hidden;
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 620;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--cor-marca);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  cursor: pointer;
+  transition: background-color var(--duracao-2), border-color var(--duracao-2), color var(--duracao-2);
+}
+
+.mapa-de-cidades__migalha .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.mapa-de-cidades__migalha:hover:not(:disabled) {
+  border-color: var(--cor-marca);
+}
+
+.mapa-de-cidades__migalha:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.mapa-de-cidades__migalha:disabled,
+.mapa-de-cidades__migalha--fim {
+  padding-inline: var(--espaco-1);
+  color: var(--cor-texto);
+  background: none;
+  border-color: transparent;
+  cursor: default;
+}
+
+.mapa-de-cidades__instrucao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: 560;
+  color: var(--cor-texto-secundario);
+}
+
+/* O ponto que pulsa enquanto falta escolher; aceso e parado quando a cidade está escolhida. */
+.mapa-de-cidades__instrucao-ponto {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  background: var(--cor-ouro);
+  border-radius: 50%;
+}
+
+.mapa-de-cidades__instrucao-ponto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--cor-ouro);
+  animation: mapa-de-cidades-pulsar 1.8s var(--curva-saida) infinite;
+}
+
+.mapa-de-cidades--pronto .mapa-de-cidades__instrucao {
+  color: var(--cor-marca);
+}
+
+.mapa-de-cidades--pronto .mapa-de-cidades__instrucao-ponto,
+.mapa-de-cidades--pronto .mapa-de-cidades__instrucao-ponto::after {
+  background: var(--cor-marca);
+  animation: none;
+}
+
+@keyframes mapa-de-cidades-pulsar {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(3); }
+}
+
+/* O mapa: a largura toda do palco. Os botões do zoom no canto de baixo, à esquerda: à direita fica o litoral. */
+.mapa-de-cidades__zoom {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.mapa-de-cidades__zoom .mapa-com-zoom__controles {
+  right: auto;
+  left: var(--espaco-2);
+}
+
+/* O desenho de baixo: os 27 estados, apagados; os do jogo saem dele (a camada de cima os desenha). */
+.mapa-de-cidades__brasil .mapa-brasil__uf {
+  fill: var(--cor-realce);
+  stroke: var(--cor-superficie-suave);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  transition: opacity var(--duracao-4) var(--curva-padrao);
+}
+
+.mapa-de-cidades__brasil .mapa-de-cidades__coberto {
+  visibility: hidden;
+}
+
+.mapa-de-cidades__brasil .mapa-brasil__sigla {
+  display: none;
+}
+
+/* De perto, os outros estados somem um pouco: o escolhido é o assunto. */
+.mapa-de-cidades--no-estado .mapa-de-cidades__brasil .mapa-brasil__uf {
+  opacity: 0.55;
+}
+
+/* Os estados do jogo, no verde da marca: mais forte ao apontar, cheio no escolhido. */
+.mapa-de-cidades__uf {
+  fill: color-mix(in srgb, var(--cor-marca) 34%, var(--cor-superficie));
+  stroke: var(--cor-superficie);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  cursor: pointer;
+  pointer-events: visiblePainted;
+  transition: fill var(--duracao-3) var(--curva-padrao), opacity var(--duracao-4) var(--curva-padrao);
+}
+
+/* O realce é do Brasil inteiro: de perto, o estado fica claro embaixo do mouse que acabou de escolhê-lo. */
+.mapa-de-cidades:not(.mapa-de-cidades--no-estado) .mapa-de-cidades__uf:hover,
+.mapa-de-cidades:not(.mapa-de-cidades--no-estado) .mapa-de-cidades__uf.mapa-de-cidades__uf--realce {
+  fill: color-mix(in srgb, var(--cor-marca) 62%, var(--cor-superficie));
+}
+
+.mapa-de-cidades__uf.mapa-de-cidades__uf--escolhido {
+  fill: color-mix(in srgb, var(--cor-marca) 78%, var(--cor-superficie));
+  stroke: var(--cor-texto);
+  stroke-width: 2px;
+}
+
+/* De perto, o estado escolhido fica claro, para as divisas dos municípios e das cidades aparecerem por cima. */
+.mapa-de-cidades--no-estado .mapa-de-cidades__uf.mapa-de-cidades__uf--escolhido {
+  fill: color-mix(in srgb, var(--cor-marca) 16%, var(--cor-superficie));
+  stroke: var(--cor-marca);
+}
+
+.mapa-de-cidades--no-estado .mapa-de-cidades__uf:not(.mapa-de-cidades__uf--escolhido) {
+  opacity: 0.45;
+}
+
+/* De perto, o outro estado do jogo acende ao apontar: o clique leva a ele. No estado só (o gatilho), ele é só o
+   lugar: não leva a nada. */
+.mapa-de-cidades--no-estado .mapa-de-cidades__uf:not(.mapa-de-cidades__uf--escolhido):hover {
+  opacity: 0.8;
+}
+
+.mapa-de-cidades--so-o-estado .mapa-de-cidades__uf {
+  cursor: default;
+}
+
+.mapa-de-cidades__uf--lotado,
+.mapa-de-cidades__uf--lotado:hover {
+  fill: var(--cor-borda-forte);
+  cursor: not-allowed;
+}
+
+/* As divisas dos municípios do estado escolhido, finas, buscadas quando o zoom chega nele. */
+.mapa-de-cidades__municipios-do-estado {
+  fill: none;
+  stroke: color-mix(in srgb, var(--cor-marca) 30%, var(--cor-superficie));
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-4) var(--curva-padrao);
+}
+
+.mapa-de-cidades--no-estado .mapa-de-cidades__municipios-do-estado[data-uf-escolhida] {
+  opacity: 1;
+}
+
+/* As cidades em que dá para morar: a divisa de verdade, só as do estado escolhido. */
+.mapa-de-cidades__divisa {
+  fill: color-mix(in srgb, var(--cor-marca) 52%, var(--cor-superficie));
+  stroke: var(--cor-marca);
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-3) var(--curva-padrao), fill var(--duracao-2) var(--curva-padrao);
+}
+
+.mapa-de-cidades__divisa--do-estado {
+  opacity: 1;
+  pointer-events: visiblePainted;
+}
+
+.mapa-de-cidades__divisa--do-estado:hover,
+.mapa-de-cidades__divisa.mapa-de-cidades__divisa--realce {
+  fill: color-mix(in srgb, var(--cor-marca) 75%, var(--cor-superficie));
+}
+
+.mapa-de-cidades__divisa.mapa-de-cidades__divisa--escolhida {
+  fill: var(--cor-marca);
+  stroke: var(--cor-texto);
+  stroke-width: 2px;
+}
+
+/* Pousado na cidade, os municípios em volta aparecem mais, e a cidade escolhida fica um pouco transparente, para a
+   casa e o nome se lerem por cima dela. */
+.mapa-de-cidades--na-cidade .mapa-de-cidades__municipios-do-estado[data-uf-escolhida] {
+  stroke: color-mix(in srgb, var(--cor-marca) 60%, var(--cor-superficie));
+  stroke-width: 1px;
+}
+
+.mapa-de-cidades--na-cidade .mapa-de-cidades__divisa.mapa-de-cidades__divisa--escolhida {
+  fill: color-mix(in srgb, var(--cor-marca) 70%, transparent);
+  stroke-width: 2.5px;
+}
+
+/* A sigla de cada estado do jogo, no mapa inteiro; de perto, sai. Desenhada em px, do mesmo tamanho em qualquer zoom. */
+.mapa-de-cidades__sigla text {
+  transform: scale(var(--px-do-mapa));
+  font-family: var(--fonte-titulo);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--cor-off-white);
+  stroke: color-mix(in srgb, var(--cor-grafite) 70%, transparent);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  transition: opacity var(--duracao-3) var(--curva-padrao);
+}
+
+.mapa-de-cidades--no-estado .mapa-de-cidades__sigla text {
+  opacity: 0;
+}
+
+/* Os pontos das cidades, com o nome: só os do estado escolhido, de perto. */
+.mapa-de-cidades__pino {
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-3) var(--curva-padrao);
+}
+
+.mapa-de-cidades__pino--do-estado {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mapa-de-cidades__marca {
+  transform: scale(var(--px-do-mapa));
+}
+
+.mapa-de-cidades__alvo {
+  fill: transparent;
+}
+
+.mapa-de-cidades__ponto {
+  fill: var(--cor-superficie);
+  stroke: var(--cor-marca);
+  stroke-width: 2.5px;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill var(--duracao-2) var(--curva-padrao), transform var(--duracao-3) var(--curva-mola);
+}
+
+.mapa-de-cidades__pino:hover .mapa-de-cidades__ponto,
+.mapa-de-cidades__pino--realce .mapa-de-cidades__ponto {
+  fill: color-mix(in srgb, var(--cor-marca) 35%, var(--cor-superficie));
+  transform: scale(1.15);
+}
+
+/* A casa no ponto da cidade escolhida. */
+.mapa-de-cidades__casa {
+  fill: none;
+  stroke: var(--cor-sobre-marca);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mapa-de-cidades__pino--escolhida .mapa-de-cidades__ponto {
+  fill: var(--cor-marca);
+  stroke: var(--cor-superficie);
+  transform: scale(1.45);
+}
+
+.mapa-de-cidades__pino--escolhida .mapa-de-cidades__casa {
+  opacity: 1;
+}
+
+/* A onda que sai do ponto escolhido e pulsa devagar enquanto ele fica escolhido. */
+.mapa-de-cidades__onda {
+  fill: none;
+  stroke: var(--cor-marca);
+  stroke-width: 2px;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mapa-de-cidades__pino--escolhida .mapa-de-cidades__onda {
+  animation: mapa-de-cidades-onda 2.2s var(--curva-saida) infinite;
+}
+
+@keyframes mapa-de-cidades-onda {
+  from { opacity: 0.85; transform: scale(0.9); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+
+/* O anel da cidade de hoje: tracejado e parado, para não disputar com a onda da escolhida. */
+.mapa-de-cidades__anel {
+  fill: none;
+  stroke: var(--cor-texto-secundario);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 2.5;
+  pointer-events: none;
+}
+
+.mapa-de-cidades__rotulo {
+  font-family: var(--fonte-texto);
+  font-size: 12.5px;
+  font-weight: 650;
+  fill: var(--cor-texto);
+  stroke: var(--cor-superficie-suave);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  dominant-baseline: central;
+  transition: fill var(--duracao-2) var(--curva-padrao);
+}
+
+.mapa-de-cidades__pino--escolhida .mapa-de-cidades__rotulo {
+  font-weight: 720;
+  fill: var(--cor-marca);
+}
+
+/* O contorno da cidade no cartão dela, no lugar do ícone (silhueta_da_cidade). */
+.mapa-de-cidades__silhueta {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-2);
+}
+
+.mapa-de-cidades__silhueta path {
+  fill: color-mix(in srgb, var(--cor-marca) 45%, var(--cor-superficie));
+  stroke: var(--cor-marca);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--duracao-2) var(--curva-padrao);
+}
+
+.mapa-de-cidades__silhueta--icone .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.opcao__entrada:checked + .opcao__corpo .mapa-de-cidades__silhueta {
+  background: var(--cor-superficie);
+}
+
+.opcao__entrada:checked + .opcao__corpo .mapa-de-cidades__silhueta path {
+  fill: var(--cor-marca);
+}
+
+/* Com "menos movimento", nada pulsa: o ponto e o anel ficam parados (o base.css já zera as transições). */
+@media (prefers-reduced-motion: reduce) {
+  .mapa-de-cidades__instrucao-ponto::after,
+  .mapa-de-cidades__pino--escolhida .mapa-de-cidades__onda {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .mapa-de-cidades {
+    padding: var(--espaco-2);
+    border-radius: var(--raio-3);
+  }
+
+  .mapa-de-cidades__alto {
+    padding: 2px 2px 0;
+  }
+
+  /* No celular, de perto, a volta ao Brasil fica só no ícone (o nome continua para o leitor de tela): o caminho cabe
+     numa linha. */
+  .mapa-de-cidades__migalha[data-voltar-ao-brasil]:not(:disabled) {
+    padding-inline: 7px;
+  }
+
+  .mapa-de-cidades__migalha[data-voltar-ao-brasil]:not(:disabled) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

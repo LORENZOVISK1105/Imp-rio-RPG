@@ -1,0 +1,626 @@
+/* Temporada (templates/prototipo/temporada.html): fase atual, próximos marcos, a grade dos 90 dias,
+   a linha do tempo dos mandatos e o fim da temporada. */
+
+/* Cores das fases, iguais na grade, na legenda e nos marcos. */
+.temporada__dia,
+.temporada__legenda-item,
+.temporada__marco {
+  --fase-fundo: var(--cor-realce);
+  --fase-texto: var(--cor-texto-secundario);
+}
+
+.temporada__dia--pre-temporada,
+.temporada__legenda-item--pre-temporada,
+.temporada__marco--pre-temporada {
+  --fase-fundo: var(--cor-info-suave);
+  --fase-texto: var(--cor-info);
+}
+
+.temporada__dia--campanha,
+.temporada__legenda-item--campanha,
+.temporada__marco--campanha {
+  --fase-fundo: var(--cor-alerta-suave);
+  --fase-texto: var(--cor-alerta);
+}
+
+.temporada__dia--turno,
+.temporada__legenda-item--turno,
+.temporada__marco--turno {
+  --fase-fundo: var(--cor-ouro);
+  --fase-texto: var(--cor-fundo);
+}
+
+.temporada__dia--pre-campanha,
+.temporada__legenda-item--pre-campanha,
+.temporada__marco--pre-campanha {
+  --fase-fundo: repeating-linear-gradient(135deg, var(--cor-alerta-suave) 0 4px, var(--cor-marca-suave) 4px 8px);
+  --fase-texto: var(--cor-alerta);
+}
+
+.temporada__dia--mandato,
+.temporada__legenda-item--mandato,
+.temporada__marco--mandato {
+  --fase-fundo: var(--cor-marca-suave);
+  --fase-texto: var(--cor-marca);
+}
+
+.temporada__dia--encerramento,
+.temporada__legenda-item--encerramento {
+  --fase-fundo: linear-gradient(135deg, var(--cor-ouro), var(--cor-marca));
+  --fase-texto: var(--cor-fundo);
+}
+
+/* Os dias da eleição municipal: a cor da fase, com o contorno pontilhado por dentro. */
+.temporada__dia--municipal,
+.temporada__legenda-item--municipal .temporada__amostra {
+  outline: 1px dashed color-mix(in srgb, var(--fase-texto) 60%, transparent);
+  outline-offset: -3px;
+}
+
+/* ================================================================ agora */
+.temporada__agora {
+  display: grid;
+  align-self: start;
+  align-content: start;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5);
+}
+
+.temporada__agora-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.temporada__agora-topo > div {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.temporada__agora-topo p {
+  margin: 0;
+}
+
+.temporada__agora-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-md);
+  font-weight: 700;
+  line-height: var(--entrelinha-titulo);
+  letter-spacing: var(--tracado-titulo);
+}
+
+.temporada__agora-titulo span {
+  color: var(--cor-marca);
+}
+
+.temporada__agora-texto {
+  color: var(--cor-texto-secundario);
+}
+
+.temporada__numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+/* Só o dia e o que falta: o último tick é o dia, e o próximo é sempre às 8h (docs/17, "Menos texto na tela"). */
+.temporada__numeros--dois {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.temporada__numeros > div {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-3);
+  background: var(--cor-superficie-suave);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+}
+
+.temporada__numeros dd {
+  margin: 0;
+  font-size: var(--texto-xl);
+  font-weight: 600;
+}
+
+.temporada__numeros small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.temporada__progresso {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.temporada__barra {
+  height: 8px;
+}
+
+.temporada__progresso-rotulos {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.temporada__ciclo {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.temporada__ciclo .rotulo {
+  margin: 0;
+}
+
+/* ================================================================ marcos */
+.temporada__marcos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporada__marco {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: var(--espaco-3);
+  align-items: center;
+}
+
+.temporada__marco-faltam {
+  display: grid;
+  place-items: center;
+  gap: 0;
+  height: 52px;
+  color: var(--fase-texto);
+  background: var(--fase-fundo);
+  border-radius: var(--raio-2);
+}
+
+.temporada__marco-faltam b {
+  font-size: var(--texto-lg);
+  line-height: 1;
+}
+
+.temporada__marco-faltam small {
+  font-size: 10px;
+}
+
+.temporada__marco-texto {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.temporada__marco-texto b {
+  font-size: var(--texto-sm);
+  font-weight: 620;
+}
+
+.temporada__marco-texto small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.temporada__marco-texto small.mono {
+  font-size: var(--texto-2xs);
+}
+
+/* ================================================================ os 90 dias */
+.temporada__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporada__legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+  border-radius: var(--raio-1);
+}
+
+.temporada__legenda-item:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
+.temporada__amostra {
+  width: 14px;
+  height: 14px;
+  background: var(--fase-fundo);
+  border: 1px solid color-mix(in srgb, var(--fase-texto) 30%, transparent);
+  border-radius: 3px;
+}
+
+.temporada__legenda-item--hoje .temporada__amostra {
+  background: var(--cor-superficie);
+  border: 2px solid var(--cor-texto);
+}
+
+.temporada__grade {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporada__dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.25;
+  min-width: 0;
+  color: var(--fase-texto);
+  background: var(--fase-fundo);
+  border-radius: var(--raio-1);
+  cursor: default;
+  transition: transform var(--duracao-2) var(--curva-saida), box-shadow var(--duracao-2);
+}
+
+.temporada__dia:hover,
+.temporada__dia:focus-visible {
+  z-index: 1;
+  transform: scale(1.18);
+  box-shadow: var(--sombra-2);
+  outline: none;
+}
+
+.temporada__dia:focus-visible {
+  box-shadow: var(--anel-foco), var(--sombra-2);
+}
+
+.temporada__dia-numero {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+}
+
+/* A faixa embaixo diz de que mandato é o dia. */
+.temporada__dia--m1::after,
+.temporada__dia--m2::after,
+.temporada__dia--m3::after {
+  content: "";
+  position: absolute;
+  inset: auto 3px 3px;
+  height: 2px;
+  border-radius: var(--raio-pilula);
+}
+
+.temporada__dia--m1::after,
+.temporada__faixa--m1 .temporada__faixa-cor { background: color-mix(in srgb, var(--cor-texto) 85%, transparent); }
+.temporada__dia--m2::after,
+.temporada__faixa--m2 .temporada__faixa-cor { background: color-mix(in srgb, var(--cor-texto) 50%, transparent); }
+.temporada__dia--m3::after,
+.temporada__faixa--m3 .temporada__faixa-cor { background: color-mix(in srgb, var(--cor-texto) 22%, transparent); }
+
+.temporada__dia--turno.temporada__dia--m1::after,
+.temporada__dia--turno.temporada__dia--m2::after,
+.temporada__dia--turno.temporada__dia--m3::after {
+  background: var(--cor-fundo);
+}
+
+.temporada__dia--marco .temporada__dia-numero {
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
+
+.temporada__dia--passado {
+  opacity: 0.45;
+}
+
+.temporada__dia--hoje {
+  z-index: 1;
+  color: var(--cor-fundo);
+  background: var(--cor-texto);
+  box-shadow: 0 0 0 3px var(--cor-superficie), 0 0 0 5px var(--cor-texto);
+}
+
+.temporada__dia--hoje::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--cor-texto);
+  border-radius: var(--raio-2);
+  animation: temporada-hoje 2.2s var(--curva-saida) infinite;
+}
+
+@keyframes temporada-hoje {
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.temporada__faixas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-secundario);
+}
+
+.temporada__faixa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.temporada__faixa-cor {
+  width: 18px;
+  height: 3px;
+  border-radius: var(--raio-pilula);
+}
+
+.temporada__nota {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ mandatos */
+.temporada__mandatos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporada__mandato {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 240px);
+  gap: var(--espaco-5);
+  align-items: center;
+  padding: var(--espaco-4) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.temporada__mandato:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.temporada__mandato:last-child {
+  padding-bottom: 0;
+}
+
+.temporada__mandato-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.temporada__mandato-cabeca > div {
+  display: grid;
+  min-width: 0;
+}
+
+.temporada__mandato-cabeca b {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+}
+
+.temporada__mandato-cabeca small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.temporada__mandato-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-realce);
+  border-radius: var(--raio-2);
+}
+
+.temporada__mandato--atual .temporada__mandato-numero {
+  color: var(--cor-sobre-acao);
+  background: var(--cor-acao);
+}
+
+.temporada__mandato--futuro .temporada__mandato-trilho {
+  opacity: 0.55;
+}
+
+.temporada__mandato-quem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  font-size: var(--texto-sm);
+}
+
+.temporada__mandato-quem > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.temporada__mandato-vazio {
+  padding: 4px 10px;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+}
+
+/* ================================================================ fim */
+.temporada__fim {
+  display: grid;
+  gap: var(--espaco-5);
+  padding-top: var(--espaco-5);
+}
+
+.temporada__fim-cabecalho {
+  display: grid;
+  gap: var(--espaco-2);
+  max-width: 64ch;
+}
+
+.temporada__fim-cabecalho p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.temporada__fim-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-md);
+  font-weight: 700;
+  line-height: var(--entrelinha-titulo);
+  letter-spacing: var(--tracado-titulo);
+}
+
+.temporada__cartao-texto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+}
+
+.temporada__cartao--retro {
+  color: var(--cor-inverso-texto);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--cor-da-paleta-7) 55%, transparent), transparent 55%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--cor-verde-principal) 45%, transparent), transparent 60%),
+    var(--cor-grafite);
+  border-color: transparent;
+}
+
+.temporada__cartao--retro .rotulo,
+.temporada__cartao--retro .temporada__cartao-texto {
+  color: var(--cor-cinza-nevoa);
+}
+
+.temporada__retro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporada__retro li {
+  padding: 4px 10px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--cor-off-white) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cor-off-white) 18%, transparent);
+  border-radius: var(--raio-pilula);
+}
+
+.temporada__hall-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--cor-ouro);
+  background: var(--cor-ouro-suave);
+  border-radius: 50%;
+}
+
+.temporada__hall-icone .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.temporada__livro {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporada__livro li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0 var(--espaco-2);
+  font-size: var(--texto-sm);
+}
+
+.temporada__livro .mono {
+  grid-row: span 2;
+  padding-top: 2px;
+  font-size: var(--texto-2xs);
+  color: var(--cor-texto-suave);
+}
+
+.temporada__livro b {
+  font-weight: 620;
+}
+
+.temporada__livro small {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ cortes */
+@media (max-width: 1100px) {
+  .temporada__grade {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+  }
+
+  .temporada__mandato {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .temporada__mandato-trilho {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .temporada__fim .grade--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .temporada__grade {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .temporada__agora {
+    padding: var(--espaco-4);
+  }
+
+  .temporada__agora-topo {
+    flex-direction: column-reverse;
+  }
+
+  .temporada__numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .temporada__mandato {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* No celular, só o mandato em curso mostra os anos; os outros ficam no resumo. */
+  .temporada__mandato--futuro .temporada__mandato-trilho,
+  .temporada__mandato--feito .temporada__mandato-trilho {
+    display: none;
+  }
+}

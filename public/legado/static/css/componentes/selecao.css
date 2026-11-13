@@ -1,0 +1,223 @@
+/* Seleção: a lista de opções do sistema, no lugar do <select> padrão do navegador.
+   O template usa um <select data-selecao> comum (macro campo_selecao); o
+   js/componentes/selecao.js monta o gatilho e a lista, e o <select> continua
+   escondido, mandando o valor no formulário. Sem JS, o <select> aparece estilizado. */
+
+.selecao {
+  position: relative;
+}
+
+/* Com o JS pronto, o <select> nativo sai de cena (mas continua no formulário). */
+.selecao--pronta .selecao__nativo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.selecao__gatilho {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px 10px 14px;
+  text-align: left;
+  font-size: var(--texto-md);
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  outline: none;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.03);
+  transition:
+    border-color var(--duracao-2) var(--curva-padrao),
+    box-shadow var(--duracao-2) var(--curva-padrao);
+}
+
+.selecao__gatilho:hover {
+  border-color: var(--cor-texto-suave);
+}
+
+.selecao__gatilho:focus-visible,
+.selecao[data-aberta] .selecao__gatilho {
+  border-color: var(--cor-marca);
+  box-shadow: var(--anel-foco);
+}
+
+.selecao--com-erro .selecao__gatilho {
+  border-color: var(--cor-erro);
+}
+
+.selecao__valor {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selecao__valor--vazio {
+  color: var(--cor-texto-suave);
+}
+
+.selecao__sigla {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.selecao__seta {
+  color: var(--cor-texto-suave);
+  transition: transform var(--duracao-3) var(--curva-saida);
+}
+
+.selecao[data-aberta] .selecao__seta {
+  transform: rotate(180deg);
+}
+
+/* ---------------------------------------------------------------- painel com as opções */
+.selecao__painel {
+  z-index: var(--camada-flutuante);
+  max-height: min(288px, var(--selecao-espaco, 288px));
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  box-shadow: var(--sombra-3);
+  transform-origin: top center;
+  animation: abrir-painel var(--duracao-3) var(--curva-saida);
+}
+
+/* Na camada de cima (popover), onde nada corta a lista, nem o corpo de um diálogo, que rola.
+   O selecao.js põe a posição e a largura do botão, e o espaço livre na tela (--selecao-espaco). */
+.selecao__painel[popover] {
+  position: fixed;
+  inset: auto;
+  height: auto; /* sem a altura fit-content do popover, que o Safari 26 esticava (bug 270334 do WebKit) */
+  margin: 0;
+}
+
+/* Sem suporte a popover, a lista fica presa ao botão. */
+.selecao__painel:not([popover]) {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+}
+
+.selecao__painel[hidden] {
+  display: none;
+}
+
+/* Sem espaço embaixo, o painel abre para cima. */
+.selecao[data-para-cima] .selecao__painel {
+  transform-origin: bottom center;
+}
+
+.selecao[data-para-cima] .selecao__painel:not([popover]) {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.selecao__opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 10px 10px;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  border-radius: var(--raio-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.selecao__opcao[data-ativa] {
+  background: var(--cor-realce);
+}
+
+.selecao__opcao[aria-selected="true"] {
+  font-weight: 620;
+  color: var(--cor-marca);
+}
+
+.selecao__opcao[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.selecao__opcao-texto {
+  flex: 1;
+}
+
+/* A busca no alto da lista longa (selecao.js, LIMITE_DA_BUSCA): fica parada enquanto as opções rolam. */
+.selecao__busca {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  outline: none;
+  box-shadow: 0 -6px 0 var(--cor-superficie);
+}
+
+.selecao__busca:focus-visible {
+  border-color: var(--cor-marca);
+  box-shadow: 0 -6px 0 var(--cor-superficie), var(--anel-foco);
+}
+
+.selecao__opcao[hidden],
+.selecao__grupo[hidden] {
+  display: none;
+}
+
+/* O nome do grupo (o <optgroup>), antes das opções dele. */
+.selecao__grupo {
+  padding: 12px 10px 4px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.selecao__grupo:first-child {
+  padding-top: 6px;
+}
+
+.selecao__visto {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  color: var(--cor-marca);
+  transform: scale(0.6);
+  transition:
+    opacity var(--duracao-2),
+    transform var(--duracao-3) var(--curva-mola);
+}
+
+.selecao__opcao[aria-selected="true"] .selecao__visto {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes abrir-painel {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}

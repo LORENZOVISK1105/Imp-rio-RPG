@@ -1,0 +1,525 @@
+/* A seção Leis (templates/jogo/leis_*.html): a Constituição na folha de papel, que continua clara no tema escuro como
+   o Diário Oficial (docs/17, "Leis"), com a busca, o sumário e as emendas ao lado. */
+
+/* ================================================================ a grade */
+.leis__grade {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
+  align-items: start;
+}
+
+.leis__lado {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--altura-sistema, 60px) + var(--altura-faixa, 0px) + var(--espaco-4));
+  max-height: calc(100vh - var(--altura-sistema, 60px) - var(--altura-faixa, 0px) - var(--espaco-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.leis__folha {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* ================================================================ a folha */
+.leis__folha {
+  --cor-texto: var(--cor-grafite);
+  --cor-texto-secundario: color-mix(in srgb, var(--cor-grafite) 78%, var(--cor-papel));
+  --cor-texto-suave: color-mix(in srgb, var(--cor-grafite) 62%, var(--cor-papel));
+  --cor-borda: color-mix(in srgb, var(--cor-grafite) 16%, var(--cor-papel));
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--espaco-5);
+  min-width: 0;
+  padding: var(--espaco-6) var(--espaco-7);
+  color: var(--cor-texto);
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-1);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--cor-grafite) 6%, transparent),
+    6px 6px 0 -1px var(--cor-papel),
+    6px 6px 0 0 var(--cor-borda),
+    var(--sombra-2);
+}
+
+.leis__folha a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.leis__folha a:hover,
+.leis__folha a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.leis__cabeca {
+  display: grid;
+  gap: var(--espaco-2);
+  padding-bottom: var(--espaco-3);
+  text-align: center;
+  border-bottom: 3px double var(--cor-texto);
+}
+
+.leis__sobre,
+.leis__linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-4);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-secundario);
+}
+
+.leis__cabeca .leis__sobre:last-child {
+  justify-content: center;
+}
+
+.leis__nome {
+  margin: 0;
+  padding-block: var(--espaco-2);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-block: 1px solid var(--cor-texto);
+}
+
+.leis__corpo,
+.leis__resultado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-2);
+}
+
+/* ================================================================ os cabeçalhos */
+.leis__titulo,
+.leis__capitulo,
+.leis__secao {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+}
+
+.leis__titulo {
+  margin-top: var(--espaco-6);
+  padding-block: var(--espaco-3);
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-sm);
+  font-weight: 800;
+  border-block: 1px solid var(--cor-texto);
+}
+
+.leis__corpo > .leis__titulo:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.leis__titulo--parte {
+  border-block-width: 3px;
+  border-block-style: double;
+}
+
+.leis__capitulo {
+  margin-top: var(--espaco-4);
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+.leis__secao {
+  margin-top: var(--espaco-3);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  font-style: italic;
+}
+
+.leis__titulo-rotulo {
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ os trechos */
+.leis__trecho {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--recuo, 0px);
+}
+
+.leis__trecho:target {
+  outline: 2px solid color-mix(in srgb, var(--cor-voto-abstencao) 70%, transparent);
+  outline-offset: 4px;
+  border-radius: var(--raio-1);
+}
+
+.leis__trecho--artigo {
+  margin-top: var(--espaco-2);
+}
+
+/* O recuo de cada nível: o parágrafo, o inciso, a alínea e o item. */
+.leis__nivel-1 { --recuo: var(--espaco-4); }
+.leis__nivel-2 { --recuo: var(--espaco-6); }
+.leis__nivel-3 { --recuo: var(--espaco-8); }
+.leis__nivel-4 { --recuo: calc(var(--espaco-8) + var(--espaco-4)); }
+
+.leis__texto {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.leis__rotulo {
+  font-weight: 700;
+}
+
+.leis__trecho--revogado .leis__texto {
+  color: var(--cor-texto-suave);
+}
+
+/* O trecho que uma emenda mudou: a faixa na margem, sem mexer no recuo do texto. */
+.leis__trecho--mudou {
+  margin-left: calc(-1 * var(--espaco-3));
+  padding-left: calc(var(--recuo, 0px) + var(--espaco-3) - 3px);
+  border-left: 3px solid var(--cor-voto-sim);
+}
+
+.leis__nota {
+  font-size: var(--texto-xs);
+  font-style: italic;
+  color: var(--cor-texto-secundario);
+}
+
+a.leis__nota {
+  text-decoration: underline;
+  text-decoration-color: var(--cor-borda);
+  text-underline-offset: 3px;
+}
+
+.leis__anteriores > summary {
+  width: fit-content;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.leis__anteriores[open] > summary {
+  margin-bottom: var(--espaco-1);
+}
+
+.leis__texto--antigo {
+  text-align: left;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ a busca e o que mudou */
+.leis__resultado .leis__trecho {
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.leis__resultado .leis__trecho:last-child {
+  border-bottom: 0;
+}
+
+.leis__resultado .leis__trecho--mudou {
+  margin-left: 0;
+  padding-left: var(--espaco-3);
+}
+
+.leis__citacao {
+  margin: 0;
+  font-size: var(--texto-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.leis__vazio {
+  margin: 0;
+  padding: var(--espaco-6) 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ ao lado */
+.leis__busca {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--espaco-2);
+}
+
+.leis__busca .campo__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.leis__busca .campo__entrada::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.leis__buscar.botao {
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+}
+
+.leis__sumario {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leis__sumario a {
+  display: grid;
+  gap: 1px;
+  padding: var(--espaco-2) var(--espaco-2);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto);
+  text-decoration: none;
+  border-radius: var(--raio-1);
+}
+
+.leis__sumario a:hover,
+.leis__sumario a:focus-visible {
+  background: var(--cor-superficie-suave);
+}
+
+.leis__sumario .mono {
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ cortes */
+@media (max-width: 1100px) {
+  .leis__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leis__lado,
+  .leis__folha {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .leis__lado {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* No celular, o sumário vira uma faixa de títulos que rola de lado, e as emendas ficam nas 3 mais novas: o texto
+     não fica lá embaixo. */
+  .leis__sumario {
+    display: flex;
+    gap: var(--espaco-2);
+    overflow-x: auto;
+    padding-bottom: var(--espaco-1);
+    scroll-snap-type: x proximity;
+  }
+
+  .leis__sumario li {
+    flex: none;
+    max-width: 240px;
+    scroll-snap-align: start;
+  }
+
+  .leis__sumario a {
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-2);
+  }
+
+  .leis__sumario a > :last-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .leis__lado .linhas > li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .leis__folha {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+
+  .leis__nivel-1 { --recuo: var(--espaco-3); }
+  .leis__nivel-2 { --recuo: var(--espaco-4); }
+  .leis__nivel-3 { --recuo: var(--espaco-5); }
+  .leis__nivel-4 { --recuo: var(--espaco-6); }
+
+  .leis__texto {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leis__trecho:target {
+    outline-offset: 2px;
+  }
+}
+
+/* ================================================================ a pesquisa de leis */
+.leis__filtros {
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+}
+
+.leis__filtros-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  align-items: end;
+}
+
+.leis__filtros-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.leis__filtros-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.leis__normas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leis__norma {
+  display: grid;
+  gap: var(--espaco-1);
+  padding: var(--espaco-4) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.leis__norma:first-child {
+  padding-top: 0;
+}
+
+.leis__norma:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.leis__norma-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.leis__norma-nome {
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.leis__norma-ementa {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.leis__norma-ficha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0;
+  font-size: var(--texto-2xs);
+  letter-spacing: var(--tracado-rotulo);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.leis__vazio-da-pesquisa {
+  margin: 0;
+  padding: var(--espaco-5) 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+@media (max-width: 1100px) {
+  .leis__filtros-campos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .leis__filtros-campos > :first-child,
+  .leis__filtros-campos > :nth-child(2) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .leis__filtros {
+    padding: var(--espaco-4);
+  }
+
+  .leis__filtros-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leis__filtros-campos > :first-child,
+  .leis__filtros-campos > :nth-child(2) {
+    grid-column: auto;
+  }
+}
+
+/* ================================================================ a alteração da PEC */
+.alteracao__condicional {
+  min-width: 0;
+}
+
+.alteracao__condicional[hidden],
+[data-usar-o-texto][hidden] {
+  display: none;
+}
+
+/* O trecho de hoje, ao lado do formulário: o mesmo texto da folha, sem o papel. */
+.alteracao__hoje {
+  display: grid;
+  gap: var(--espaco-2);
+  min-height: 3lh;
+}
+
+.alteracao__hoje .leis__texto {
+  text-align: left;
+  color: var(--cor-texto);
+}

@@ -1,0 +1,1481 @@
+/* O Trampo in (docs/11, "O Trampo in"; docs/17): o Trampo como rede profissional, com a cara do LinkedIn e a marca roxa
+   da logo, no desenho aprovado em 18/10/2026 (prints-trampoin/, com o CSS dos mockups em
+   prints-trampoin/fonte/static/trampoin.css). O app fica dentro da casca do jogo, numa moldura, como os apps dos bancos:
+   a barra roxa com a logo, a busca e as páginas, e a página cinza com os cartões. No celular, a moldura ocupa a tela e
+   as páginas descem para a barra de baixo, no lugar da do jogo.
+
+   As cores são só do Trampo in (--ti-*), no <body data-trampoin> (claro) e no :root[data-tema="escuro"] (escuro), para
+   valerem também nos pop-ups, como as do Blue (--bl-*). A letra é a do sistema, como a do LinkedIn. Nenhum arquivo do
+   LinkedIn: os desenhos são do jogo (os ícones do sprite e os de templates/trampoin/_trampoin.html, no mesmo traço).
+
+   A T1 trouxe o app, as vagas, Suas vagas, os candidatos e o perfil; a T3, o chat (a página Mensagens e a aba
+   flutuante), as Notificações, quem viu o perfil, a Análise e a busca de pessoas da barra. O feed, o post e o Em alta (a
+   T2) têm o CSS pronto no dos mockups. */
+
+/* ================================================================ as cores (claro) */
+.corpo-jogo[data-trampoin] {
+  --ti-roxo: #5d2cd8; /* o roxo da logo: a barra, o botão principal e a marca */
+  --ti-roxo-forte: #4a1fb8;
+  --ti-roxo-texto: #5427cf; /* o link sobre o branco: 7,2 de contraste */
+  --ti-roxo-suave: #f0ebfd;
+  --ti-roxo-borda: #c9b8f6;
+  --ti-sobre-roxo: #ffffff;
+  --ti-barra: #5d2cd8;
+  --ti-barra-texto: rgb(255 255 255 / 0.78);
+  --ti-barra-ativo: #ffffff;
+  --ti-barra-campo: rgb(255 255 255 / 0.16);
+  --ti-barra-campo-texto: rgb(255 255 255 / 0.82);
+  --ti-fundo: #f4f2ee;
+  --ti-cartao: #ffffff;
+  --ti-cartao-2: #f9f8f6;
+  --ti-borda: rgb(140 140 140 / 0.24);
+  --ti-linha: #e8e6e1;
+  --ti-texto: rgb(0 0 0 / 0.9);
+  --ti-texto-2: rgb(0 0 0 / 0.62);
+  --ti-texto-3: rgb(0 0 0 / 0.56);
+  --ti-hover: rgb(0 0 0 / 0.05);
+  --ti-campo: #edf0f3;
+  --ti-verde: #057642; /* o #DisponívelProTrampo, como o #OpenToWork */
+  --ti-verde-suave: #e6f4ec;
+  --ti-aviso: #cb112d; /* a bolinha das novidades */
+  --ti-foto: #e9e5f7; /* o fundo das iniciais */
+  --ti-foto-texto: #4a1fb8;
+  --ti-capa: linear-gradient(118deg, #5d2cd8 0%, #7b52e6 46%, #a98cf3 100%);
+  --ti-sombra: 0 0 0 1px var(--ti-borda), 0 2px 3px rgb(0 0 0 / 0.04);
+  --ti-sombra-flutuante: 0 0 0 1px rgb(0 0 0 / 0.08), 0 4px 18px rgb(0 0 0 / 0.16);
+  --ti-raio: 10px;
+  --ti-fonte: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu,
+    Oxygen, Cantarell, "Apple Color Emoji", "Segoe UI Emoji", Helvetica, Arial, sans-serif;
+  /* As cores do quadrado da empresa sem logo, pelo setor (a sigla em branco), iguais nos dois temas: são a marca. */
+  --ti-setor-comercio: #d9480f;
+  --ti-setor-construcao: #1e5d57;
+  --ti-setor-agronegocio: #3f6b1f;
+  --ti-setor-industria: #3e4c63;
+  --ti-setor-banco: #0f1c35;
+  --ti-setor-midia: #8c1d40;
+  --ti-setor-advocacia: #5a3a1a;
+  --ti-setor-outro: #4b4d57;
+}
+
+/* ================================================================ as cores (escuro) */
+/* O escuro do LinkedIn, com a barra num roxo mais fundo: a página quase preta, os cartões um tom acima, o roxo claro
+   nos links e no botão principal, com o texto escuro em cima (como o azul claro do LinkedIn no escuro). */
+:root[data-tema="escuro"] .corpo-jogo[data-trampoin] {
+  --ti-roxo: #a689ff;
+  --ti-roxo-forte: #bba6ff;
+  --ti-roxo-texto: #b49cff;
+  --ti-roxo-suave: rgb(166 137 255 / 0.13);
+  --ti-roxo-borda: rgb(166 137 255 / 0.45);
+  --ti-sobre-roxo: #170b3b;
+  --ti-barra: #3f1d9c;
+  --ti-barra-texto: rgb(255 255 255 / 0.74);
+  --ti-barra-campo: rgb(255 255 255 / 0.13);
+  --ti-fundo: #101113;
+  --ti-cartao: #1c1d21;
+  --ti-cartao-2: #232429;
+  --ti-borda: rgb(255 255 255 / 0.09);
+  --ti-linha: #2c2e33;
+  --ti-texto: rgb(255 255 255 / 0.92);
+  --ti-texto-2: rgb(255 255 255 / 0.64);
+  --ti-texto-3: rgb(255 255 255 / 0.56);
+  --ti-hover: rgb(255 255 255 / 0.06);
+  --ti-campo: #26282d;
+  --ti-verde: #4fc58c;
+  --ti-verde-suave: rgb(79 197 140 / 0.13);
+  --ti-aviso: #f2425b;
+  --ti-foto: #2d2547;
+  --ti-foto-texto: #c9b8ff;
+  --ti-capa: linear-gradient(118deg, #34178a 0%, #4f27b8 50%, #7a5bd6 100%);
+  --ti-sombra: 0 0 0 1px var(--ti-borda);
+  --ti-sombra-flutuante: 0 0 0 1px rgb(255 255 255 / 0.1), 0 6px 22px rgb(0 0 0 / 0.55);
+  --ti-setor-comercio: #d9480f;
+  --ti-setor-construcao: #1e5d57;
+  --ti-setor-agronegocio: #3f6b1f;
+  --ti-setor-industria: #3e4c63;
+  --ti-setor-banco: #0f1c35;
+  --ti-setor-midia: #8c1d40;
+  --ti-setor-advocacia: #5a3a1a;
+  --ti-setor-outro: #4b4d57;
+}
+
+/* ================================================================ a moldura do app, dentro da casca */
+.app-trampoin {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100dvh - var(--altura-sistema, 60px) - 48px);
+  overflow: clip;
+  color: var(--ti-texto);
+  font-family: var(--ti-fonte);
+  font-size: 14px;
+  line-height: 1.43;
+  background: var(--ti-fundo);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 22px 54px rgb(0 0 0 / 0.2);
+}
+
+:where(.app-trampoin, .ti-flutuante) :where(p, h1, h2, h3) { margin: 0; }
+:is(.app-trampoin, .ti-flutuante) :is(h1, h2, h3) { font-family: var(--ti-fonte); letter-spacing: 0; }
+
+/* A pilha de texto ao lado da foto ou da marca: o nome, a linha e o detalhe. */
+.ti-pilha { display: grid; flex: 1; gap: 1px; min-width: 0; line-height: 1.35; }
+:where(.app-trampoin, .ti-flutuante, .ti-dialogo) a { color: inherit; text-decoration: none; }
+:where(.app-trampoin, .ti-flutuante) button { font: inherit; color: inherit; cursor: pointer; }
+.app-trampoin .icone { stroke-width: 1.7; }
+.ti-mono { font-variant-numeric: tabular-nums; }
+
+/* ================================================================ a barra roxa */
+.ti-alto {
+  position: sticky;
+  top: var(--altura-sistema, 60px);
+  z-index: 5;
+  background: var(--ti-barra);
+}
+
+.ti-alto__barra {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1128px;
+  height: 58px;
+  margin-inline: auto;
+  padding: 0 20px;
+}
+
+.ti-alto__marca { display: flex; flex: none; align-items: center; }
+.ti-alto__marca img { display: block; width: auto; height: 27px; }
+
+.ti-busca {
+  display: flex;
+  flex: 0 1 280px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--ti-barra-campo-texto);
+  background: var(--ti-barra-campo);
+  border-radius: 6px;
+}
+
+.ti-busca { position: relative; }
+.ti-busca .icone { width: 18px; height: 18px; }
+.ti-busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: #fff;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.ti-busca input::placeholder { color: var(--ti-barra-campo-texto); opacity: 1; }
+.ti-busca:focus-within { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); }
+
+/* As pessoas da busca, enquanto se escreve (proposta da T3): a lista embaixo do campo, como no LinkedIn. */
+.ti-busca__achados {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 6;
+  display: grid;
+  width: max(100%, 320px);
+  padding: 6px 0;
+  overflow: hidden;
+  font-family: var(--ti-fonte);
+  color: var(--ti-texto);
+  background: var(--ti-cartao);
+  border-radius: 8px;
+  box-shadow: var(--ti-sombra-flutuante);
+}
+
+.ti-busca__achados[hidden] { display: none; }
+.ti-busca__achado { display: flex; align-items: center; gap: 10px; padding: 7px 14px; color: var(--ti-texto); }
+.ti-busca__achado:hover,
+.ti-busca__achado[aria-selected="true"] { background: var(--ti-hover); }
+.ti-busca__achado .ti-pilha b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ti-busca__achado .ti-pilha small { overflow: hidden; font-size: 12px; color: var(--ti-texto-2); text-overflow: ellipsis; white-space: nowrap; }
+.ti-busca__achado--vagas { border-top: 1px solid var(--ti-linha); }
+.ti-busca__icone { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--ti-texto-2); }
+.ti-busca .ti-busca__icone .icone { width: 18px; height: 18px; }
+.ti-busca input::-webkit-search-cancel-button,
+.ti-procura__campo input::-webkit-search-cancel-button { appearance: none; }
+
+.ti-nav {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  margin-left: auto;
+}
+
+.ti-nav__item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 80px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--ti-barra-texto);
+  white-space: nowrap;
+}
+
+.ti-nav__item .icone { width: 24px; height: 24px; stroke-width: 1.8; }
+.ti-nav__item:hover { color: var(--ti-barra-ativo); }
+.ti-nav__item[aria-current] { color: var(--ti-barra-ativo); }
+.ti-nav__item[aria-current] .icone { stroke-width: 2.2; }
+
+.ti-nav__item[aria-current]::after {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  left: 6px;
+  height: 3px;
+  content: "";
+  background: #fff;
+  border-radius: 3px 3px 0 0;
+}
+
+.ti-nav__icone { position: relative; display: inline-grid; place-items: center; height: 24px; }
+
+.ti-bolinha {
+  position: absolute;
+  top: -7px;
+  right: -11px;
+  box-sizing: border-box;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  color: #fff;
+  text-align: center;
+  background: var(--ti-aviso);
+  border: 2px solid var(--ti-barra);
+  border-radius: 999px;
+}
+
+.ti-nav__eu .ti-avatar { width: 24px; height: 24px; }
+.ti-nav__seta { display: inline-flex; align-items: center; gap: 1px; }
+.ti-nav__seta .icone { width: 14px; height: 14px; }
+
+.ti-nav__divisa {
+  align-self: center;
+  width: 1px;
+  height: 38px;
+  margin: 0 6px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+/* ================================================================ a página e as colunas */
+.ti-pagina {
+  container-type: inline-size;
+  container-name: trampoin;
+  max-width: 1128px;
+  margin-inline: auto;
+  padding: 24px 20px 40px;
+}
+
+.ti-inicio {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 22px;
+}
+
+.ti-duas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 22px;
+}
+
+.ti-coluna { display: grid; gap: 10px; min-width: 0; }
+
+/* ================================================================ o cartão */
+.ti-cartao {
+  min-width: 0;
+  overflow: clip;
+  background: var(--ti-cartao);
+  border-radius: var(--ti-raio);
+  box-shadow: var(--ti-sombra);
+}
+
+.ti-cartao__alto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 4px;
+}
+
+.ti-cartao__titulo { font-size: 16px; font-weight: 600; }
+.ti-cartao__titulo--grande { font-size: 20px; }
+.ti-cartao__sub { font-size: 12px; color: var(--ti-texto-2); }
+.ti-cartao__corpo { padding: 8px 16px 16px; }
+.ti-cartao__pe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  border-top: 1px solid var(--ti-linha);
+}
+
+.ti-cartao__pe .icone { width: 16px; height: 16px; }
+.ti-cartao__pe:hover { color: var(--ti-texto); background: var(--ti-hover); }
+
+/* O que a tela diz quando não tem o que mostrar, e o aviso do alto (a temporada parada, o "como os outros veem"). */
+.ti-vazio { padding: 22px 16px; font-size: 14px; color: var(--ti-texto-2); text-align: center; }
+
+.ti-nota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--ti-texto);
+  background: var(--ti-cartao);
+  border-radius: var(--ti-raio);
+  box-shadow: var(--ti-sombra);
+}
+
+.ti-nota .icone { width: 18px; height: 18px; color: var(--ti-texto-2); }
+.ti-nota--roxa { background: var(--ti-roxo-suave); box-shadow: inset 0 0 0 1px var(--ti-roxo-borda); }
+.ti-nota--roxa .icone { color: var(--ti-roxo-texto); }
+.ti-nota .ti-link { margin-left: auto; }
+
+/* ================================================================ as pessoas e as marcas */
+.ti-avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--ti-foto-texto);
+  background: var(--ti-foto);
+  border-radius: 50%;
+}
+
+.ti-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ti-avatar--32 { width: 32px; height: 32px; font-size: 12px; }
+.ti-avatar--40 { width: 40px; height: 40px; font-size: 14px; }
+.ti-avatar--48 { font-size: 17px; }
+.ti-avatar--56 { width: 56px; height: 56px; font-size: 20px; }
+.ti-avatar--72 { width: 72px; height: 72px; font-size: 25px; }
+.ti-avatar--152 { width: 152px; height: 152px; font-size: 52px; }
+
+/* As cores das iniciais, por pessoa, para a lista não ficar toda igual (a c1 é a do roxo). */
+.ti-avatar--c2 { color: #0b5d6b; background: #d3eef1; }
+.ti-avatar--c3 { color: #8a4b08; background: #f8e7cf; }
+.ti-avatar--c4 { color: #8c1d4f; background: #f8dce8; }
+.ti-avatar--c5 { color: #2b5a12; background: #e1f0d4; }
+:root[data-tema="escuro"] .ti-avatar--c2 { color: #8fdbe6; background: #173a40; }
+:root[data-tema="escuro"] .ti-avatar--c3 { color: #f2c48d; background: #43311a; }
+:root[data-tema="escuro"] .ti-avatar--c4 { color: #f3a8c9; background: #45212f; }
+:root[data-tema="escuro"] .ti-avatar--c5 { color: #b4e092; background: #263a19; }
+
+/* O #DisponívelProTrampo: o anel verde em volta da foto, como o #OpenToWork. */
+.ti-com-anel { position: relative; display: inline-grid; flex: none; place-items: center; border-radius: 50%; }
+.ti-com-anel::after {
+  position: absolute;
+  inset: -3px;
+  content: "";
+  border: 3px solid var(--ti-verde);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ti-anel-texto { position: absolute; inset: -8px; pointer-events: none; }
+.ti-anel-texto circle { fill: none; stroke: var(--ti-verde); stroke-width: 5px; }
+.ti-anel-texto .ti-anel-faixa { fill: none; stroke: var(--ti-verde); stroke-width: 16px; stroke-linecap: round; }
+.ti-anel-texto text {
+  font-family: var(--ti-fonte);
+  font-size: 10.4px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  fill: #fff;
+}
+
+.ti-marca {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  font-weight: 800;
+  color: #fff;
+  border-radius: 8px;
+}
+
+.ti-marca img { display: block; width: 72%; height: 72%; object-fit: contain; }
+.ti-marca .icone { width: 52%; height: 52%; stroke-width: 1.9; }
+.ti-marca--32 { width: 32px; height: 32px; font-size: 12px; border-radius: 6px; }
+.ti-marca--40 { width: 40px; height: 40px; font-size: 14px; border-radius: 7px; }
+.ti-marca--48 { font-size: 16px; }
+.ti-marca--56 { width: 56px; height: 56px; font-size: 19px; border-radius: 9px; }
+
+/* A empresa: a logo ou a sigla, na cor do setor. */
+.ti-marca--logo,
+.ti-marca--sigla { background: var(--ti-setor-outro); }
+.ti-marca--logo img { width: 64%; height: 64%; }
+/* A sigla com serifa nos setores de tradição (a construção, o banco e a advocacia), como a Siqueira do desenho. */
+.ti-marca--sigla:is([data-setor="construcao"], [data-setor="banco"], [data-setor="advocacia"]) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ti-marca[data-setor="comercio"] { background: var(--ti-setor-comercio); }
+.ti-marca[data-setor="construcao"] { background: var(--ti-setor-construcao); }
+.ti-marca[data-setor="agronegocio"] { background: var(--ti-setor-agronegocio); }
+.ti-marca[data-setor="industria"] { background: var(--ti-setor-industria); }
+.ti-marca[data-setor="banco"] { background: var(--ti-setor-banco); }
+.ti-marca[data-setor="midia"] { background: var(--ti-setor-midia); }
+.ti-marca[data-setor="advocacia"] { background: var(--ti-setor-advocacia); }
+.ti-marca--gabinete { color: #3c2a8f; background: #e4ddfb; }
+.ti-marca--jornal { color: #7a2e0e; background: #f6e2d7; }
+.ti-marca--partido { font-variant-numeric: tabular-nums; background: var(--cor-do-partido, #6a55c2); }
+.ti-marca--trampoin { background: var(--ti-roxo); }
+:root[data-tema="escuro"] .ti-marca--trampoin { background: #5d2cd8; }
+:root[data-tema="escuro"] .ti-marca--gabinete { color: #cfc2ff; background: #2f2756; }
+:root[data-tema="escuro"] .ti-marca--jornal { color: #f4c3a8; background: #432a1e; }
+
+/* O quadrado sem logo do que a pessoa escreveu (as iniciais) e o da formação e dos cursos (o ícone). */
+.ti-marca--icone,
+.ti-marca--escrita { color: var(--ti-texto-2); background: var(--ti-cartao-2); box-shadow: inset 0 0 0 1px var(--ti-linha); }
+.ti-marca--icone .icone { width: 50%; height: 50%; stroke-width: 1.7; }
+.ti-marca--escrita { font-weight: 700; letter-spacing: 0.02em; }
+
+.ti-nome { font-weight: 600; color: var(--ti-texto); }
+a.ti-nome:hover { color: var(--ti-roxo-texto); text-decoration: underline; }
+.ti-linha-2 { font-size: 12px; color: var(--ti-texto-2); }
+.ti-linha-3 { font-size: 12px; color: var(--ti-texto-3); }
+
+.ti-disponivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-verde);
+  background: var(--ti-verde-suave);
+  border-radius: 999px;
+}
+
+.ti-disponivel .icone { width: 14px; height: 14px; stroke-width: 2.2; }
+
+/* ================================================================ os botões, as pílulas e os filtros */
+.ti-botao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ti-roxo-texto);
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--ti-roxo-texto);
+  border-radius: 999px;
+}
+
+.ti-botao:hover { background: var(--ti-roxo-suave); box-shadow: inset 0 0 0 1px var(--ti-roxo-texto); }
+.ti-botao:disabled { cursor: not-allowed; opacity: 0.55; }
+.ti-botao .icone { width: 16px; height: 16px; stroke-width: 2.2; }
+.ti-botao--principal { color: var(--ti-sobre-roxo); background: var(--ti-roxo); border-color: var(--ti-roxo); }
+.ti-botao--principal:hover { background: var(--ti-roxo-forte); border-color: var(--ti-roxo-forte); box-shadow: none; }
+.ti-botao--neutro { color: var(--ti-texto-2); border-color: var(--ti-texto-2); }
+.ti-botao--neutro:hover { color: var(--ti-texto); background: var(--ti-hover); box-shadow: inset 0 0 0 1px var(--ti-texto-2); }
+.ti-botao--fantasma { color: var(--ti-texto-2); border-color: transparent; }
+.ti-botao--fantasma:hover { color: var(--ti-texto); background: var(--ti-hover); box-shadow: none; }
+.ti-botao--grande { min-height: 40px; padding: 8px 22px; font-size: 16px; }
+.ti-botao--icone { width: 32px; padding: 0; }
+.ti-botao--icone .icone { width: 20px; height: 20px; stroke-width: 1.8; }
+.ti-botao[aria-pressed="true"] .icone { fill: currentColor; }
+
+.ti-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ti-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 13px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  white-space: nowrap;
+  background: none;
+  border: 1px solid var(--ti-texto-3);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ti-filtro:hover { color: var(--ti-texto); background: var(--ti-hover); }
+.ti-filtro .icone { width: 16px; height: 16px; }
+/* O filtro ativo é roxo, como o resto do app (pedido do usuário na aprovação, 18/10/2026). */
+.ti-filtro[aria-current] { color: var(--ti-sobre-roxo); background: var(--ti-roxo); border-color: var(--ti-roxo); }
+
+.ti-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  white-space: nowrap;
+}
+
+.ti-etiqueta .icone { width: 15px; height: 15px; stroke-width: 2.2; }
+.ti-etiqueta--verde { color: var(--ti-verde); }
+.ti-etiqueta--roxa { color: var(--ti-roxo-texto); }
+.ti-etiqueta--grande { min-height: 40px; font-size: 16px; }
+.ti-etiqueta--grande .icone { width: 20px; height: 20px; }
+
+.ti-pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+  white-space: nowrap;
+  background: var(--ti-cartao-2);
+  border: 1px solid var(--ti-linha);
+  border-radius: 999px;
+}
+
+.ti-pilula--verde { color: var(--ti-verde); background: var(--ti-verde-suave); border-color: transparent; }
+.ti-pilula--roxa { color: var(--ti-roxo-texto); background: var(--ti-roxo-suave); border-color: transparent; }
+
+.ti-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ti-roxo-texto); }
+.ti-link .icone { width: 16px; height: 16px; }
+.ti-link:hover { text-decoration: underline; }
+
+/* ================================================================ o cartão do perfil, à esquerda */
+.ti-eu__capa { height: 58px; background: var(--ti-capa); }
+.ti-eu__corpo { padding: 0 16px 14px; }
+.ti-eu__foto { display: inline-grid; margin-top: -38px; padding: 3px; background: var(--ti-cartao); border-radius: 50%; }
+.ti-eu__nome { display: block; margin-top: 8px; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.ti-eu__titulo { margin-top: 2px; font-size: 12.5px; color: var(--ti-texto); }
+.ti-eu__lugar { margin-top: 4px; font-size: 12px; color: var(--ti-texto-2); }
+.ti-eu__onde { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 600; }
+
+.ti-numeros { display: grid; padding: 8px 0; border-top: 1px solid var(--ti-linha); }
+
+.ti-numeros a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+}
+
+.ti-numeros a:hover { background: var(--ti-hover); }
+.ti-numeros b { font-weight: 600; color: var(--ti-roxo-texto); }
+
+.ti-atalhos { display: grid; padding: 8px 0; }
+
+.ti-atalhos a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ti-atalhos a:hover { background: var(--ti-hover); }
+.ti-atalhos .icone { width: 18px; height: 18px; color: var(--ti-texto-2); }
+.ti-atalhos b { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ti-texto-2); }
+
+/* ================================================================ a coluna da direita */
+.ti-pessoas { display: grid; margin: 0; padding: 4px 0; list-style: none; }
+.ti-pessoa { display: flex; align-items: flex-start; gap: 10px; padding: 8px 16px; }
+.ti-pessoa__texto { display: grid; flex: 1; gap: 1px; min-width: 0; line-height: 1.35; }
+.ti-pessoa__texto .ti-nome { font-size: 14px; }
+
+.ti-rodape {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  color: var(--ti-texto-2);
+}
+
+.ti-rodape img { width: auto; height: 15px; }
+.ti-rodape__linha { display: inline-flex; align-items: center; gap: 6px; }
+.ti-logo--clara { display: none; }
+:root[data-tema="escuro"] .ti-logo--escura { display: none; }
+:root[data-tema="escuro"] .ti-logo--clara { display: inline; }
+
+/* ================================================================ a aba flutuante das mensagens (computador) */
+.ti-flutuante {
+  position: fixed;
+  right: max(28px, calc((100vw - 248px - 1128px) / 2 + 28px));
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: var(--ti-fonte);
+  font-size: 14px;
+  line-height: 1.43;
+  color: var(--ti-texto);
+}
+
+.ti-flutuante__janela {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: 300px;
+  overflow: hidden;
+  background: var(--ti-cartao);
+  border-radius: 10px 10px 0 0;
+  box-shadow: var(--ti-sombra-flutuante);
+}
+
+.ti-flutuante__janela--conversa { width: 336px; }
+
+.ti-flutuante__alto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 6px 0 10px;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-flutuante__fechada .ti-flutuante__alto { border-bottom: 0; }
+.ti-flutuante__alto > b,
+.ti-flutuante__titulo { flex: 1; font-size: 14px; font-weight: 600; }
+.ti-flutuante__titulo b { font-weight: 600; }
+.ti-flutuante__alto .ti-pilha { line-height: 1.25; }
+.ti-flutuante__alto .ti-pilha b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ti-flutuante__alto .ti-pilha small { overflow: hidden; font-size: 12px; color: var(--ti-texto-2); text-overflow: ellipsis; white-space: nowrap; }
+.ti-flutuante__alto .ti-botao--icone { width: 32px; min-height: 32px; color: var(--ti-texto-2); border: 0; }
+.ti-flutuante__alto .ti-botao--icone:hover { background: var(--ti-hover); box-shadow: none; }
+.ti-flutuante__alto .ti-botao--icone .icone { width: 18px; height: 18px; }
+.ti-girar .icone { transform: rotate(180deg); }
+
+.ti-online { position: relative; display: inline-grid; flex: none; }
+.ti-online::after {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  content: "";
+  background: var(--ti-verde);
+  border: 2px solid var(--ti-cartao);
+  border-radius: 50%;
+}
+
+.ti-online[data-fora]::after { content: none; }
+
+.ti-flutuante__lista { display: grid; max-height: 420px; overflow: auto; }
+.ti-flutuante__lista[hidden],
+.ti-flutuante__janela--recolhida .ti-flutuante__corpo { display: none; }
+.ti-flutuante__corpo { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 470px; }
+.ti-flutuante__conversa { display: grid; align-content: start; gap: 10px; padding: 10px 12px; overflow: auto; }
+.ti-flutuante .ti-escrever__campo,
+.ti-flutuante .ti-escrever .campo__entrada { min-height: 42px; }
+.ti-flutuante .ti-msg__texto { font-size: 13.5px; }
+
+/* ================================================================ as conversas (a lista, a conversa e o campo) */
+.ti-conversa-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-conversa-item:hover { background: var(--ti-hover); }
+.ti-conversa-item[aria-current] { background: var(--ti-roxo-suave); box-shadow: inset 3px 0 0 var(--ti-roxo-texto); }
+.ti-conversa-item__texto { display: grid; flex: 1; gap: 1px; min-width: 0; line-height: 1.32; }
+.ti-conversa-item__linha { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ti-conversa-item__linha b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ti-conversa-item__linha small { flex: none; font-size: 12px; color: var(--ti-texto-2); }
+.ti-conversa-item__vaga { overflow: hidden; font-size: 12px; font-weight: 600; color: var(--ti-roxo-texto); text-overflow: ellipsis; white-space: nowrap; }
+.ti-conversa-item__previa { overflow: hidden; font-size: 13px; color: var(--ti-texto-2); text-overflow: ellipsis; white-space: nowrap; }
+.ti-conversa-item--nova .ti-conversa-item__previa { font-weight: 600; color: var(--ti-texto); }
+.ti-conversa-item__ponto { flex: none; width: 10px; height: 10px; background: var(--ti-roxo); border-radius: 50%; }
+
+/* A vaga no alto da conversa: o que juntou os dois. */
+.ti-vaga-da-conversa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--ti-cartao-2);
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-vaga-da-conversa__texto { display: grid; flex: 1; min-width: 0; line-height: 1.32; }
+.ti-vaga-da-conversa__texto b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ti-vaga-da-conversa__texto small { overflow: hidden; font-size: 12px; color: var(--ti-texto-2); text-overflow: ellipsis; white-space: nowrap; }
+.ti-vaga-da-conversa form { display: contents; }
+a.ti-vaga-da-conversa > .icone { flex: none; width: 20px; height: 20px; color: var(--ti-texto-2); }
+
+.ti-dia { justify-self: center; padding: 2px 10px; font-size: 12px; font-weight: 600; color: var(--ti-texto-2); }
+
+.ti-msg { display: flex; align-items: flex-start; gap: 8px; }
+.ti-msg__corpo { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ti-msg__quem { display: flex; align-items: baseline; gap: 6px; }
+.ti-msg__quem b { font-size: 14px; font-weight: 600; }
+.ti-msg__quem small { font-size: 12px; color: var(--ti-texto-2); }
+.ti-msg__texto { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; }
+.ti-msg__texto--aviso { font-style: italic; color: var(--ti-texto-2); }
+.ti-msg + .ti-msg--seguida { margin-top: -6px; }
+.ti-msg--seguida .ti-avatar { visibility: hidden; height: 0; }
+
+.ti-escrever {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--ti-linha);
+}
+
+/* O campo do sistema (componentes/_campos.html), com a cara do campo do desenho: o rótulo só para o leitor de tela. */
+.ti-escrever .campo { gap: 0; }
+.ti-escrever .campo__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ti-escrever .campo__controle { padding: 0; background: transparent; border: 0; box-shadow: none; }
+
+.ti-escrever .campo__entrada {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  max-height: 40vh;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.43;
+  color: var(--ti-texto);
+  resize: none;
+  background: var(--ti-campo);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: 0;
+  box-shadow: none;
+}
+
+.ti-escrever .campo__entrada::placeholder { color: var(--ti-texto-2); }
+.ti-escrever .campo__entrada:focus { border-color: var(--ti-roxo-texto); box-shadow: none; }
+.ti-escrever .campo__erro { padding-top: 4px; font-size: 13px; }
+.ti-escrever__pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ti-escrever__pe small { font-size: 12px; color: var(--ti-texto-2); }
+
+/* A conversa que fica para ler: o porquê no lugar do campo. */
+.ti-escrever--aviso { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--ti-texto-2); }
+.ti-escrever--aviso .icone { flex: none; width: 18px; height: 18px; }
+
+/* As opções (o ⋯ das mensagens, da conversa e do aviso): a lista do pop-up do sistema. */
+.ti-opcoes { display: grid; padding: 4px var(--espaco-5) 8px; }
+.ti-opcoes form { display: contents; }
+
+.ti-opcoes__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 4px;
+  font: inherit;
+  font-family: var(--ti-fonte);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ti-texto);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-opcoes > :last-child,
+.ti-opcoes > :last-child .ti-opcoes__item { border-bottom: 0; }
+.ti-opcoes__item:hover,
+.ti-opcoes__item[aria-current] { color: var(--ti-roxo-texto); }
+.ti-opcoes__item .icone { flex: none; width: 20px; height: 20px; color: var(--ti-texto-2); }
+.ti-opcoes__item span { flex: 1; }
+.ti-opcoes__item[hidden] { display: none; }
+
+/* A última opção à vista não leva a linha de baixo, também quando as de depois estão escondidas (o mais do post). */
+.ti-opcoes > :not([hidden]):not(:has(~ :not([hidden]))),
+.ti-opcoes > :not([hidden]):not(:has(~ :not([hidden]))) .ti-opcoes__item { border-bottom: 0; }
+.ti-opcoes__item small { font-size: 12px; font-weight: 400; color: var(--ti-texto-2); }
+.ti-opcoes__item--perigo,
+.ti-opcoes__item--perigo .icone { color: var(--cor-erro); }
+
+/* ================================================================ as vagas */
+.ti-procura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.ti-procura__campos { display: flex; flex: 1 1 520px; gap: 8px; min-width: 0; margin: 0; }
+
+.ti-procura__campo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  color: var(--ti-texto-2);
+  background: var(--ti-campo);
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.ti-procura__campo--cidade { flex: 0 1 230px; }
+.ti-procura__campo .icone { width: 18px; height: 18px; }
+.ti-procura__campo input { flex: 1; min-width: 0; padding: 0; font: inherit; color: var(--ti-texto); background: none; border: 0; outline: 0; }
+.ti-procura__campo input::placeholder { color: var(--ti-texto-2); }
+.ti-procura__campo:focus-within { border-color: var(--ti-roxo-texto); }
+.ti-procura .ti-filtros { flex-basis: 100%; }
+.ti-procura__botao { min-height: 40px; padding: 8px 20px; }
+
+.ti-vagas {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: start;
+}
+
+.ti-vagas__lista { border-right: 1px solid var(--ti-linha); }
+.ti-vagas__alto { padding: 14px 16px 12px; border-bottom: 1px solid var(--ti-linha); }
+.ti-vagas__alto h2 { font-size: 16px; font-weight: 600; }
+.ti-vagas__alto p { font-size: 12px; color: var(--ti-texto-2); }
+.ti-vagas ul { margin: 0; padding: 0; list-style: none; }
+
+.ti-vaga {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-vaga:hover { background: var(--ti-hover); }
+.ti-vaga[aria-current] { background: var(--ti-roxo-suave); box-shadow: inset 3px 0 0 var(--ti-roxo-texto); }
+.ti-vaga__texto { display: grid; flex: 1; gap: 1px; min-width: 0; line-height: 1.36; }
+.ti-vaga__cargo { font-size: 16px; font-weight: 600; color: var(--ti-roxo-texto); }
+a.ti-vaga:hover .ti-vaga__cargo { text-decoration: underline; }
+.ti-vaga__quem { font-size: 14px; }
+.ti-vaga__lugar { font-size: 14px; color: var(--ti-texto-2); }
+.ti-vaga__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
+.ti-vaga__meta .ti-linha-2 { font-size: 12px; }
+
+/* Sem a vaga escolhida, a primeira da lista fica aberta ao lado: no computador, ela aparece marcada. */
+@container trampoin (min-width: 721px) {
+  .ti-vaga--primeira { background: var(--ti-roxo-suave); box-shadow: inset 3px 0 0 var(--ti-roxo-texto); }
+}
+
+.ti-vaga-aberta { padding: 20px 22px 24px; }
+.ti-vaga-aberta__quem { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.ti-vaga-aberta__cargo { margin-top: 10px; font-size: 24px; font-weight: 600; line-height: 1.25; }
+.ti-vaga-aberta__meta { margin-top: 6px; font-size: 14px; color: var(--ti-texto-2); }
+
+.ti-fatos { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ti-fatos li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.ti-fatos .icone { width: 22px; height: 22px; color: var(--ti-texto-2); }
+.ti-fatos b { font-weight: 600; }
+
+.ti-vaga-aberta__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.ti-vaga-aberta__acoes form { display: contents; }
+
+.ti-vaga-aberta__porque {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--ti-texto-2);
+}
+
+.ti-vaga-aberta__porque .icone { width: 18px; height: 18px; }
+
+.ti-bloco { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--ti-linha); }
+.ti-bloco p { margin-top: 8px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+
+.ti-anunciante { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--ti-linha); border-radius: 8px; }
+.ti-empresa { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+
+/* A volta da vaga e da ficha para a lista: só no celular, onde a lista e a vaga ficam em páginas separadas. */
+.ti-voltar { display: none; align-items: center; gap: 2px; margin: -4px 0 12px -4px; font-size: 14px; }
+.ti-voltar .icone { width: 18px; height: 18px; }
+
+/* ================================================================ suas vagas: publicar e os candidatos */
+.ti-titulo-da-pagina { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
+.ti-titulo-da-pagina h1 { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.ti-titulo-da-pagina p { font-size: 14px; color: var(--ti-texto-2); }
+.ti-titulo-da-pagina__marca { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ti-titulo-da-pagina .ti-pilha { gap: 2px; }
+
+.ti-minhas { display: grid; margin: 0; padding: 0 0 6px; list-style: none; }
+
+.ti-minha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.ti-minha:hover { background: var(--ti-hover); }
+.ti-minha b { font-size: 14px; font-weight: 600; }
+.ti-minha small { font-size: 12px; color: var(--ti-texto-2); }
+
+.ti-formulario { display: grid; gap: 18px; padding: 8px 20px 20px; }
+.ti-formulario__duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.ti-formulario__acoes { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid var(--ti-linha); }
+.ti-formulario .campo__rotulo { font-family: var(--ti-fonte); }
+.ti-formulario__marcar { display: grid; gap: 8px; }
+.ti-formulario [hidden] { display: none !important; } /* o que a escolha de quem contrata esconde */
+.ti-formulario__lugar { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ti-texto-2); }
+.ti-formulario__lugar .icone { width: 16px; height: 16px; }
+
+.ti-previa { padding: 0 0 12px; }
+.ti-previa__rotulo { display: flex; align-items: center; gap: 6px; padding: 12px 16px; font-size: 12px; font-weight: 600; color: var(--ti-texto-2); }
+.ti-previa__rotulo .icone { width: 16px; height: 16px; }
+.ti-previa .ti-vaga { margin: 0 12px; padding: 14px; background: var(--ti-cartao-2); border: 1px solid var(--ti-linha); border-radius: 8px; }
+.ti-previa .ti-vaga:hover { background: var(--ti-cartao-2); }
+
+.ti-numeros-da-vaga { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ti-linha); }
+.ti-numeros-da-vaga div { display: grid; gap: 2px; padding: 12px 16px; border-right: 1px solid var(--ti-linha); }
+.ti-numeros-da-vaga div:last-child { border-right: 0; }
+.ti-numeros-da-vaga small { font-size: 12px; color: var(--ti-texto-2); }
+.ti-numeros-da-vaga b { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.ti-numeros-da-vaga em { font-size: 12px; font-style: normal; color: var(--ti-verde); }
+
+.ti-candidatos { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; }
+.ti-candidatos__lista { border-right: 1px solid var(--ti-linha); }
+.ti-itens-lista { margin: 0; padding: 0; list-style: none; }
+
+.ti-candidato {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-candidato:hover { background: var(--ti-hover); }
+.ti-candidato[aria-current] { background: var(--ti-roxo-suave); box-shadow: inset 3px 0 0 var(--ti-roxo-texto); }
+.ti-candidato__texto { display: grid; flex: 1; gap: 2px; min-width: 0; line-height: 1.34; }
+.ti-candidato__texto .ti-linha-2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-candidato__linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ti-candidato__linha b { font-size: 14px; font-weight: 600; }
+.ti-candidato__pe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+@container trampoin (min-width: 721px) {
+  .ti-candidato--primeiro { background: var(--ti-roxo-suave); box-shadow: inset 3px 0 0 var(--ti-roxo-texto); }
+}
+
+.ti-ficha { padding: 18px 20px 20px; }
+.ti-ficha__alto { display: flex; align-items: flex-start; gap: 14px; }
+.ti-ficha__alto .ti-pilha { gap: 2px; }
+.ti-ficha__nome { font-size: 20px; font-weight: 600; }
+.ti-ficha__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.ti-ficha__acoes form { display: contents; }
+
+.ti-carta {
+  margin-top: 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  background: var(--ti-roxo-suave);
+  border-left: 3px solid var(--ti-roxo-texto);
+  border-radius: 0 8px 8px 0;
+}
+
+.ti-carta small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--ti-roxo-texto); white-space: normal; }
+
+.ti-destaques { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ti-destaques li { display: flex; align-items: flex-start; gap: 10px; }
+.ti-destaques .ti-pilha small { font-size: 12px; color: var(--ti-texto-2); }
+.ti-destaques .ti-pilha b { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+
+/* ================================================================ o perfil */
+.ti-perfil__capa { position: relative; height: 196px; background: var(--ti-capa); }
+
+/* As capas do perfil (proposta): a roxa e a rosa do desenho aprovado e quatro no mesmo jeito. */
+.ti-capa--roxo {
+  background:
+    radial-gradient(circle at 12% 135%, rgb(255 255 255 / 0.2) 0 30%, transparent 31%),
+    radial-gradient(circle at 84% -40%, rgb(255 255 255 / 0.16) 0 36%, transparent 37%),
+    radial-gradient(circle at 64% 160%, rgb(20 216 160 / 0.28) 0 26%, transparent 27%),
+    var(--ti-capa);
+}
+
+.ti-capa--rosa {
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 14px, transparent 14px 28px),
+    linear-gradient(118deg, #b4235a 0%, #d9467a 45%, #f08c6a 100%);
+}
+
+.ti-capa--verde {
+  background:
+    radial-gradient(circle at 88% 130%, rgb(255 255 255 / 0.18) 0 34%, transparent 35%),
+    radial-gradient(circle at 20% -50%, rgb(255 255 255 / 0.14) 0 40%, transparent 41%),
+    linear-gradient(118deg, #0f5f4a 0%, #1f8a5f 48%, #6cc28f 100%);
+}
+
+.ti-capa--azul {
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 12px, transparent 12px 24px),
+    linear-gradient(118deg, #123b7a 0%, #1f63b8 50%, #59a5e8 100%);
+}
+
+.ti-capa--laranja {
+  background:
+    radial-gradient(circle at 15% 140%, rgb(255 255 255 / 0.22) 0 32%, transparent 33%),
+    radial-gradient(circle at 78% -45%, rgb(255 255 255 / 0.16) 0 38%, transparent 39%),
+    linear-gradient(118deg, #b4410f 0%, #e0711f 50%, #f5b14a 100%);
+}
+
+.ti-capa--grafite {
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 10px, transparent 10px 20px),
+    linear-gradient(118deg, #22242b 0%, #3a3d48 52%, #6a6e7d 100%);
+}
+
+.ti-perfil__trocar-capa { position: absolute; top: 14px; right: 14px; color: var(--ti-roxo-texto); background: var(--ti-cartao); border: 0; }
+.ti-perfil__corpo { position: relative; padding: 0 24px 22px; }
+.ti-perfil__foto { position: relative; display: inline-block; margin-top: -112px; padding: 4px; background: var(--ti-cartao); border-radius: 50%; }
+.ti-perfil__editar { position: absolute; top: 14px; right: 18px; }
+.ti-perfil__linha { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 10px; }
+.ti-perfil__nome { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 600; line-height: 1.25; }
+.ti-perfil__titulo { margin-top: 3px; font-size: 16px; }
+.ti-perfil__lugar { margin-top: 6px; font-size: 14px; color: var(--ti-texto-2); }
+.ti-perfil__onde { display: grid; gap: 10px; min-width: 220px; margin: 0; padding: 0; list-style: none; }
+.ti-perfil__onde li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.ti-perfil__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.ti-aviso-disponivel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--ti-verde-suave);
+  border-radius: 8px;
+}
+
+.ti-aviso-disponivel b { font-size: 14px; font-weight: 600; }
+.ti-aviso-disponivel small { font-size: 13px; color: var(--ti-texto); }
+.ti-aviso-disponivel .ti-botao--icone { width: 28px; min-height: 28px; color: var(--ti-texto-2); border: 0; }
+.ti-aviso-disponivel--desligado { background: var(--ti-cartao-2); box-shadow: inset 0 0 0 1px var(--ti-linha); }
+
+/* A candidatura da pessoa a uma vaga de quem olha, no perfil dela: leva aos candidatos. */
+.ti-candidato-a-sua-vaga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: var(--ti-roxo-suave);
+  border-radius: var(--ti-raio);
+  box-shadow: inset 0 0 0 1px var(--ti-roxo-borda);
+}
+
+.ti-candidato-a-sua-vaga .ti-pilha { min-width: 200px; }
+.ti-candidato-a-sua-vaga b { font-size: 14px; font-weight: 600; }
+.ti-candidato-a-sua-vaga small { font-size: 12px; color: var(--ti-texto-2); }
+
+.ti-secao { padding: 20px 24px 8px; }
+.ti-secao__alto { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ti-secao__alto h2 { font-size: 20px; font-weight: 600; }
+.ti-secao__botoes { display: flex; flex: none; gap: 2px; }
+.ti-secao__alto small { display: block; font-size: 14px; font-weight: 600; color: var(--ti-roxo-texto); }
+.ti-secao__texto { margin-top: 10px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.ti-secao__pe { margin-top: 14px; }
+
+.ti-secao__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ti-texto-2);
+}
+
+.ti-secao__link:hover { color: var(--ti-roxo-texto); }
+.ti-secao__link .icone { width: 18px; height: 18px; }
+
+.ti-itens { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
+.ti-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ti-linha); }
+.ti-item:last-child { border-bottom: 0; }
+.ti-item__texto { display: grid; flex: 1; gap: 1px; min-width: 0; line-height: 1.4; }
+.ti-item__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; }
+.ti-item__texto .ti-linha-2,
+.ti-item__texto .ti-linha-3 { font-size: 14px; }
+.ti-item__descricao { margin-top: 6px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.ti-item__editar { align-self: flex-start; }
+
+.ti-confirmado {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px 1px 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-verde);
+  background: var(--ti-verde-suave);
+  border-radius: 999px;
+}
+
+.ti-confirmado .icone { width: 14px; height: 14px; stroke-width: 2.1; }
+
+.ti-competencias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.ti-competencia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--ti-linha);
+  border-radius: 999px;
+}
+
+.ti-competencia--profissao { color: var(--ti-roxo-texto); background: var(--ti-roxo-suave); border-color: transparent; }
+
+.ti-subtitulo { margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--ti-texto-2); }
+
+/* A Análise (a T3): o que só o dono vê, em três colunas. */
+.ti-analise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.ti-analise > * { display: flex; align-items: flex-start; gap: 10px; padding: 4px 4px 4px 0; }
+.ti-analise .icone { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--ti-texto-2); }
+.ti-analise b { font-size: 16px; font-weight: 600; }
+.ti-analise small { font-size: 12px; color: var(--ti-texto-2); }
+a.ti-analise__item:hover b,
+.ti-analise > a:hover b { color: var(--ti-roxo-texto); }
+
+.ti-privado { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ti-texto-2); }
+.ti-privado .icone { width: 14px; height: 14px; }
+
+/* ================================================================ as notificações */
+.ti-avisos { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.ti-aviso {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 14px 26px;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-aviso:last-child { border-bottom: 0; }
+.ti-aviso:hover { background: var(--ti-hover); }
+.ti-aviso--novo { background: var(--ti-roxo-suave); }
+.ti-aviso--novo::before { position: absolute; top: 31px; left: 10px; width: 8px; height: 8px; content: ""; background: var(--ti-roxo-texto); border-radius: 50%; }
+.ti-aviso__texto { display: grid; flex: 1; gap: 6px; min-width: 0; font-size: 14px; line-height: 1.45; }
+.ti-aviso__texto b { font-weight: 600; }
+.ti-aviso__texto .ti-botao { justify-self: start; }
+.ti-aviso__texto p a:hover { text-decoration: underline; }
+.ti-aviso__lado { display: grid; flex: none; justify-items: end; gap: 6px; }
+.ti-aviso__lado small { font-size: 12px; color: var(--ti-texto-2); }
+
+.ti-visitas { display: flex; flex: none; align-items: center; margin-top: 2px; }
+.ti-visitas .ti-avatar { margin-right: -8px; box-shadow: 0 0 0 2px var(--ti-cartao); }
+
+.ti-numero-grande { font-size: 32px; font-weight: 600; line-height: 1.1; }
+
+/* O gráfico de quem viu o perfil: uma barra por dia, a de hoje no roxo, a altura em décimos da maior. */
+.ti-grafico { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 10px; padding: 0 2px; }
+.ti-grafico span { flex: 1; min-height: 4px; background: var(--ti-roxo-borda); border-radius: 3px 3px 0 0; }
+.ti-grafico span:last-child { background: var(--ti-roxo); }
+.ti-grafico__barra--0 { height: 0; }
+.ti-grafico__barra--1 { height: 10%; }
+.ti-grafico__barra--2 { height: 20%; }
+.ti-grafico__barra--3 { height: 30%; }
+.ti-grafico__barra--4 { height: 40%; }
+.ti-grafico__barra--5 { height: 50%; }
+.ti-grafico__barra--6 { height: 60%; }
+.ti-grafico__barra--7 { height: 70%; }
+.ti-grafico__barra--8 { height: 80%; }
+.ti-grafico__barra--9 { height: 90%; }
+.ti-grafico__barra--10 { height: 100%; }
+.ti-grafico-legenda { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--ti-texto-2); }
+
+/* ================================================================ os pop-ups (os do sistema, na letra do app) */
+.ti-dialogo { font-family: var(--ti-fonte); }
+.ti-dialogo .dialogo__titulo { font-family: var(--ti-fonte); font-size: 20px; font-weight: 600; }
+.ti-dialogo__vaga { display: flex; align-items: center; gap: 10px; }
+.ti-dialogo__vaga small { font-size: 13px; color: var(--ti-texto-2); }
+
+.ti-dialogo__eu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--ti-cartao-2);
+  border: 1px solid var(--ti-linha);
+  border-radius: 8px;
+}
+
+.ti-dialogo__eu b { font-size: 15px; font-weight: 600; }
+.ti-dialogo__eu small { font-size: 13px; color: var(--ti-texto-2); }
+.ti-dialogo__condicoes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ti-dialogo__condicoes li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ti-dialogo__condicoes .icone { width: 18px; height: 18px; color: var(--ti-texto-2); }
+.ti-dialogo__nota { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ti-texto-2); }
+.ti-dialogo__nota .icone { width: 15px; height: 15px; }
+.ti-dialogo .dialogo__corpo { display: grid; gap: 16px; padding-top: 18px; }
+.ti-dialogo .botao--primario { --botao-fundo: var(--ti-roxo); --botao-fundo-realce: var(--ti-roxo-forte); --botao-texto: var(--ti-sobre-roxo); }
+.ti-dialogo .ti-remover { margin-right: auto; }
+
+/* O campo do sistema, com o foco no roxo do Trampo in (no lugar do verde do jogo). */
+:is(.ti-dialogo, .ti-formulario) { --anel-foco: 0 0 0 3px rgb(93 44 216 / 0.22); --cor-marca: var(--ti-roxo-texto); --cor-marca-suave: var(--ti-roxo-suave); }
+:root[data-tema="escuro"] :is(.ti-dialogo, .ti-formulario) { --anel-foco: 0 0 0 3px rgb(166 137 255 / 0.28); }
+:is(.ti-dialogo, .ti-formulario) .campo__entrada:focus { border-color: var(--ti-roxo-texto); }
+
+/* O "Adicionar seção": cada parte do perfil, que abre o pop-up dela. */
+.ti-adicionar { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.ti-adicionar button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 4px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ti-texto);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ti-linha);
+}
+
+.ti-adicionar li:last-child button { border-bottom: 0; }
+.ti-adicionar button:hover { color: var(--ti-roxo-texto); }
+.ti-adicionar .icone { width: 20px; height: 20px; color: var(--ti-texto-2); }
+
+/* A escolha da capa: a faixa de cada uma no cartão da opção. */
+.ti-capas .opcoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ti-capas__faixa { display: block; height: 44px; border-radius: 6px; }
+
+/* ================================================================ o celular: a barra de baixo e o alto curto */
+.ti-baixo { display: none; }
+.ti-so-celular { display: none; }
+
+/* As colunas encolhem com a moldura: sem a da direita, depois uma coluna só. */
+@container trampoin (max-width: 1010px) {
+  .ti-inicio { grid-template-columns: 210px minmax(0, 1fr); }
+  .ti-inicio > .ti-coluna--direita { display: none; }
+  .ti-duas { grid-template-columns: minmax(0, 1fr); }
+  .ti-duas > .ti-coluna--direita { display: none; }
+}
+
+@container trampoin (max-width: 720px) {
+  .ti-inicio { grid-template-columns: minmax(0, 1fr); }
+  .ti-inicio > .ti-coluna--esquerda { display: none; }
+  .ti-analise { grid-template-columns: minmax(0, 1fr); }
+  .ti-vagas,
+  .ti-candidatos { grid-template-columns: minmax(0, 1fr); }
+  .ti-vagas__lista,
+  .ti-candidatos__lista { border-right: 0; }
+  /* A lista e a vaga (e a lista e a ficha) ficam em páginas separadas: sem a escolha, a lista; com ela, a vaga. */
+  .ti-vagas:not(.ti-vagas--com-a-vaga) > .ti-vaga-aberta,
+  .ti-candidatos:not(.ti-candidatos--com-a-ficha) > .ti-ficha,
+  .ti-vagas--com-a-vaga > .ti-vagas__lista,
+  .ti-candidatos--com-a-ficha > .ti-candidatos__lista,
+  .ti-coluna--com-a-vaga > .ti-procura { display: none; }
+  .ti-voltar { display: inline-flex; }
+  .ti-vagas .ti-fatos { margin-top: 16px; }
+  .ti-numeros-da-vaga { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ti-numeros-da-vaga div:nth-child(2) { border-right: 0; }
+  .ti-numeros-da-vaga div:nth-child(-n + 2) { border-bottom: 1px solid var(--ti-linha); }
+  .ti-formulario__duas { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1100px) {
+  .ti-nav__item { min-width: 64px; padding: 0 6px; }
+  .ti-nav__rotulo { display: none; }
+  .ti-nav__item { align-content: center; }
+}
+
+@media (max-width: 900px) {
+  body[data-trampoin] .abas-do-jogo,
+  body[data-trampoin] .rodape-curto { display: none; }
+
+  body[data-trampoin] .tela { gap: 0; padding: 0; }
+
+  .app-trampoin {
+    min-height: calc(100dvh - var(--altura-sistema, 56px));
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ti-alto { top: var(--altura-sistema, 56px); }
+  .ti-alto__barra { gap: 10px; height: 54px; padding: 0 12px; }
+  .ti-alto__marca img { height: 23px; }
+  .ti-busca { flex: 1 1 auto; height: 34px; }
+  .ti-nav { display: none; }
+  .ti-so-celular { display: inline-flex; }
+  .ti-alto__mensagens { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; color: #fff; }
+  .ti-alto__mensagens .icone { width: 24px; height: 24px; }
+  .ti-alto__mensagens .ti-bolinha { top: 0; right: -2px; }
+  .ti-busca { position: static; }
+  .ti-busca__achados { top: calc(100% + 4px); right: 12px; left: 12px; width: auto; }
+
+  .ti-pagina { padding: 8px 0 16px; }
+  .ti-coluna { gap: 8px; }
+  .ti-cartao,
+  .ti-nota { border-radius: 0; }
+  .ti-inicio,
+  .ti-duas { gap: 8px; }
+
+  .ti-flutuante { display: none; }
+
+  .ti-baixo {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    font-family: var(--ti-fonte);
+    background: var(--ti-cartao);
+    border-top: 1px solid var(--ti-linha);
+  }
+
+  .ti-baixo a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 2px 4px;
+    font-size: 11px;
+    color: var(--ti-texto-2);
+    text-decoration: none;
+  }
+
+  .ti-baixo a[aria-current] { color: var(--ti-texto); }
+  .ti-baixo a[aria-current]::before { position: absolute; top: -5px; right: 22%; left: 22%; height: 3px; content: ""; background: var(--ti-roxo-texto); border-radius: 0 0 3px 3px; }
+  .ti-baixo .icone { width: 24px; height: 24px; stroke-width: 1.8; }
+  .ti-baixo a[aria-current] .icone { stroke-width: 2.2; }
+  .ti-baixo .ti-avatar { width: 24px; height: 24px; font-size: 9px; }
+  .ti-baixo .ti-bolinha { top: 0; right: calc(50% - 22px); border-color: var(--ti-cartao); }
+
+  .ti-perfil__capa { height: 110px; }
+  .ti-perfil__corpo { padding: 0 16px 18px; }
+  .ti-perfil__foto { margin-top: -62px; }
+  .ti-perfil__foto .ti-avatar--152 { width: 104px; height: 104px; font-size: 36px; }
+  .ti-perfil__nome { font-size: 22px; }
+  .ti-perfil__onde { min-width: 0; }
+  .ti-secao { padding: 16px 16px 6px; }
+  .ti-vaga-aberta { padding: 16px; }
+  .ti-ficha { padding: 16px; }
+  .ti-titulo-da-pagina { padding: 14px 16px; }
+  .ti-procura { padding: 12px 16px; }
+  .ti-procura__campos { flex-wrap: wrap; flex-basis: 100%; }
+  .ti-procura__campo--cidade { flex: 1 1 100%; }
+  .ti-procura .ti-filtros { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+  .ti-formulario { padding: 8px 16px 16px; }
+}
+
+@media (max-width: 600px) {
+  .ti-procura__botao { flex: 1 1 100%; }
+  .ti-capas .opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Menos movimento: nada anda (o sistema já zera as animações; aqui, o que o Trampo in anima ao passar o mouse). */
+@media (prefers-reduced-motion: reduce) {
+  .app-trampoin *,
+  .ti-flutuante * { transition: none !important; }
+}
+
+/* ================================================================ a página das mensagens */
+/* Como as mensagens do Blue: a página não rola; a lista e a conversa ocupam a altura da janela, e cada uma rola por
+   dentro. No celular, a lista e a conversa ficam em páginas separadas, e a página rola, com o campo grudado. */
+.ti-mensagens {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.78fr) minmax(0, 1.42fr);
+  height: max(540px, calc(100dvh - var(--altura-sistema, 60px) - 154px));
+}
+
+.ti-mensagens__lista { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; border-right: 1px solid var(--ti-linha); }
+.ti-mensagens__alto { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 6px 16px; }
+.ti-mensagens__busca { display: grid; gap: 10px; padding: 4px 16px 12px; border-bottom: 1px solid var(--ti-linha); }
+.ti-mensagens__busca .ti-procura__campo { height: 36px; }
+.ti-mensagens__busca .ti-filtro { min-height: 28px; padding: 3px 11px; font-size: 13px; }
+.ti-mensagens__busca .ti-filtro .icone { width: 14px; height: 14px; }
+.ti-mensagens__conversas { overflow: auto; }
+.ti-mensagens__conversa { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.ti-mensagens__conversa--vazia { display: grid; place-items: center; }
+.ti-mensagens__conversa--vazia .ti-vazio { display: grid; justify-items: center; gap: 8px; }
+.ti-mensagens__conversa--vazia .icone { width: 32px; height: 32px; }
+.ti-mensagens__quem { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--ti-linha); }
+.ti-mensagens__quem .ti-linha-2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-mensagens__voltar { display: none; }
+.ti-mensagens__corpo { display: grid; align-content: start; gap: 14px; padding: 14px 20px 18px; overflow: auto; }
+.ti-mensagens__antes { justify-self: center; font-size: 13px; }
+.ti-mensagens .ti-vaga-da-conversa .ti-botao { min-height: 30px; }
+.ti-mensagens .ti-escrever .campo__entrada { min-height: 82px; }
+
+@container trampoin (max-width: 720px) {
+  .ti-mensagens { grid-template-columns: minmax(0, 1fr); }
+  .ti-mensagens:not(.ti-mensagens--com-a-conversa) .ti-mensagens__conversa,
+  .ti-mensagens--com-a-conversa .ti-mensagens__lista { display: none; }
+  .ti-mensagens:not(.ti-mensagens--com-a-conversa) .ti-conversa-item[aria-current]:not(:hover) { background: none; box-shadow: none; }
+  .ti-mensagens__lista { border-right: 0; }
+  .ti-mensagens__voltar { display: inline-flex; }
+}
+
+@media (max-width: 900px) {
+  .ti-mensagens { height: auto; min-height: calc(100dvh - var(--altura-sistema, 56px) - 54px - 62px - 16px); }
+  .ti-mensagens__corpo { overflow: visible; padding: 14px 16px; }
+  .ti-mensagens__conversa { grid-template-rows: auto auto 1fr auto; }
+  .ti-mensagens__quem { position: sticky; top: calc(var(--altura-sistema, 56px) + 54px); z-index: 2; padding-left: 4px; background: var(--ti-cartao); }
+  .ti-mensagens__lugar { display: none; }
+  .ti-mensagens .ti-escrever { position: sticky; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); background: var(--ti-cartao); }
+  .ti-mensagens .ti-escrever .campo__entrada { min-height: 64px; }
+  .ti-vaga-da-conversa .ti-botao--fantasma { display: none; }
+}

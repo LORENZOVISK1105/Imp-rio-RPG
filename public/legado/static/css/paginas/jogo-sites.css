@@ -1,0 +1,205 @@
+/* Os sites do mercado (o desenho aprovado em 19/10/2026: prints-empresas/sites/): a Morada, o site de cada
+   construtora (a E1b), o Rodagem (veículos, a E3) e o Mercado Solto (compras, a E4). Cada site é um app dentro da
+   casca do jogo, como o Trampo in e os apps dos bancos: a barra dele no alto, a página na cor dele e a letra dele. O
+   que é de todos fica aqui: as letras, a moldura, as pessoas, as marcas das lojas e das construtoras, as estrelas, o
+   termômetro da reputação, as etiquetas e o pop-up da opinião de quem comprou.
+
+   As cores de cada site ficam no arquivo dele (jogo-morada.css, jogo-construtora.css, jogo-rodagem.css,
+   jogo-solto.css), em variáveis --st-* no <body data-site="..."> (claro) e no :root[data-tema="escuro"] (escuro), para
+   valerem também nos pop-ups. Dentro do app, as variáveis do sistema (--cor-marca, --cor-acao, --cor-superficie...)
+   tomam as do site: a caixa de marcar, a seleção e o controle deslizante do jogo ficam com a cara do site, sem nenhum
+   controle do navegador. */
+
+/* ================================================================ as letras (OFL, servidas pelo site)
+   A Manrope (a Morada e as construtoras), a Barlow e a Condensed (o Rodagem e a sigla da marca das lojas) e a Nunito
+   Sans (o Mercado Solto). */
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../../fontes/manrope/manrope-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../fontes/barlow/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("../../fontes/barlow/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fontes/barlow/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fontes/barlow/barlow-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito Sans"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("../../fontes/nunito-sans/nunito-sans-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../fontes/barlow-condensed/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../fontes/barlow-condensed/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("../../fontes/barlow-condensed/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+
+/* ================================================================ a moldura do app, dentro da casca */
+.st-app {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100dvh - var(--altura-sistema, 60px) - 48px);
+  overflow: clip;
+  color: var(--st-texto);
+  font-family: var(--st-fonte);
+  font-size: 14px;
+  line-height: 1.45;
+  background: var(--st-fundo);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 22px 54px rgb(0 0 0 / 0.2);
+  /* o sistema dentro do site: os componentes do jogo tomam as cores dele */
+  --cor-superficie: var(--st-cartao);
+  --cor-superficie-suave: var(--st-cartao-2);
+  --cor-realce: var(--st-realce);
+  --cor-borda: var(--st-linha);
+  --cor-borda-forte: var(--st-linha-forte);
+  --cor-texto: var(--st-texto);
+  --cor-texto-secundario: var(--st-texto-2);
+  --cor-texto-suave: var(--st-texto-3);
+  --cor-marca: var(--st-destaque);
+  --cor-marca-suave: var(--st-destaque-suave);
+  --cor-sobre-marca: var(--st-sobre-destaque);
+  --cor-acao: var(--st-acao);
+  --cor-acao-forte: var(--st-acao-forte);
+  --cor-sobre-acao: var(--st-sobre-acao);
+  --fonte-texto: var(--st-fonte);
+  --anel-foco: 0 0 0 3px var(--st-foco);
+}
+
+:where(.st-app) :where(p, h1, h2, h3, h4, figure, dl, dd, ul, ol) { margin: 0; }
+:where(.st-app) :where(ul, ol) { padding: 0; list-style: none; }
+:where(.st-app) :is(h1, h2, h3, h4) { font-family: var(--st-fonte-titulo, var(--st-fonte)); letter-spacing: 0; color: var(--st-texto); }
+:where(.st-app) a { color: inherit; text-decoration: none; }
+:where(.st-app) button { font: inherit; color: inherit; cursor: pointer; }
+.st-app .icone { stroke-width: 1.8; }
+.st-app :focus-visible { outline: none; box-shadow: var(--anel-foco); border-radius: 6px; }
+.st-numero { font-variant-numeric: tabular-nums; }
+
+/* ================================================================ as imagens */
+.st-imagem { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ================================================================ as pessoas */
+.st-pessoa {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--tam);
+  height: var(--tam);
+  overflow: hidden;
+  font-size: calc(var(--tam) * 0.38);
+  font-weight: 700;
+  color: #fff;
+  background: #6b6f8a;
+  border-radius: 50%;
+}
+.st-pessoa img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-pessoa--20 { --tam: 20px; }
+.st-pessoa--24 { --tam: 24px; }
+.st-pessoa--32 { --tam: 32px; }
+.st-pessoa--40 { --tam: 40px; }
+.st-pessoa--48 { --tam: 48px; }
+.st-pessoa--56 { --tam: 56px; }
+.st-pessoa--c1 { background: #5b5fc7; }
+.st-pessoa--c2 { background: #1f8f7a; }
+.st-pessoa--c3 { background: #b9772a; }
+
+/* ================================================================ as marcas das lojas */
+.st-marca {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--tam);
+  height: var(--tam);
+  font-size: calc(var(--tam) * 0.36);
+  line-height: 1;
+  color: var(--m-texto, #fff);
+  background: var(--m-fundo, #444);
+  border-radius: calc(var(--tam) * 0.24);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.st-marca--redondo { border-radius: 50%; }
+.st-marca b { font-family: "Barlow Condensed", var(--st-fonte); font-weight: 800; letter-spacing: 0.02em; }
+.st-marca .icone { width: 58%; height: 58%; stroke-width: 2; }
+/* A logo que a construtora ou a loja enviou, no lugar da sigla. */
+.st-marca--logo { overflow: hidden; background: var(--st-cartao); box-shadow: inset 0 0 0 1px var(--st-linha); }
+.st-marca--logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-marca--16 { --tam: 16px; }
+.st-marca--20 { --tam: 20px; }
+.st-marca--24 { --tam: 24px; }
+.st-marca--28 { --tam: 28px; }
+.st-marca--32 { --tam: 32px; }
+.st-marca--36 { --tam: 36px; }
+.st-marca--40 { --tam: 40px; }
+.st-marca--44 { --tam: 44px; }
+.st-marca--64 { --tam: 64px; }
+.st-marca--48 { --tam: 48px; }
+.st-marca--56 { --tam: 56px; }
+.st-marca--72 { --tam: 72px; }
+.st-marca--96 { --tam: 96px; }
+.st-m-preto-amarelo { --m-fundo: #15181c; --m-texto: #ffc21a; }
+.st-m-azul { --m-fundo: linear-gradient(140deg, #1c6fd1, #0e4ea0); }
+.st-m-verde { --m-fundo: linear-gradient(140deg, #2f8f55, #1d6a3c); }
+.st-m-vinho { --m-fundo: linear-gradient(140deg, #8e2140, #5e1029); }
+.st-m-vermelho { --m-fundo: linear-gradient(140deg, #e04a3a, #b02a20); }
+.st-m-marinho { --m-fundo: linear-gradient(140deg, #23376b, #142247); --m-texto: #ffb347; }
+.st-m-preto { --m-fundo: #111; --m-texto: #f2e6d4; }
+.st-m-roxo { --m-fundo: linear-gradient(140deg, #5a2a73, #34174a); --m-texto: #f0d18a; }
+.st-m-areia { --m-fundo: #e9dcc6; --m-texto: #6a4a2a; }
+.st-m-laranja { --m-fundo: linear-gradient(140deg, #f08a3c, #d15b1c); }
+.st-m-terracota { --m-fundo: linear-gradient(140deg, #c8673f, #9a4526); }
+.st-m-petroleo { --m-fundo: linear-gradient(140deg, #155e6e, #0c3d48); --m-texto: #f0cf8c; }
+.st-m-teal { --m-fundo: linear-gradient(140deg, #1d7d74, #135650); }
+.st-m-grafite { --m-fundo: linear-gradient(140deg, #3d434c, #22262c); --m-texto: #f5c88a; }
+.st-m-preto-amarelo b { font-style: italic; }
+
+/* ================================================================ as estrelas */
+.st-estrelas { display: inline-flex; gap: 1px; align-items: center; font-size: 14px; vertical-align: -2px; }
+.st-estrela { position: relative; display: inline-block; width: 1em; height: 1em; }
+.st-estrela svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--st-estrela-vazia); }
+.st-estrela .st-estrela__cheia { fill: var(--st-estrela); }
+.st-estrela--vazia .st-estrela__cheia { display: none; }
+.st-estrela--meia .st-estrela__cheia { clip-path: inset(0 50% 0 0); }
+
+/* ================================================================ o termômetro da reputação */
+.st-termometro { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; align-items: end; width: 100%; }
+.st-termometro__faixa { display: block; height: 6px; border-radius: 3px; opacity: 0.32; }
+.st-termometro__faixa--1 { background: #f0573b; }
+.st-termometro__faixa--2 { background: #ff8f3a; }
+.st-termometro__faixa--3 { background: #ffd23f; }
+.st-termometro__faixa--4 { background: #9ad15c; }
+.st-termometro__faixa--5 { background: #2fb36a; }
+.st-termometro__faixa--acesa { height: 10px; opacity: 1; box-shadow: 0 1px 4px rgb(0 0 0 / 0.18); }
+
+/* ================================================================ o pop-up dos sites e a opinião de quem comprou */
+/* O pop-up toma a cor e a letra do site (as variáveis --st-* do <body data-site>): o do presente, no Mercado Solto, e o
+   da opinião, nos três sites (templates/jogo/_sites.html, `dialogo_de_opinar`). */
+.st-dialogo { --cor-marca: var(--st-destaque); --cor-acao: var(--st-acao); --cor-acao-forte: var(--st-acao-forte); --cor-sobre-acao: var(--st-sobre-acao); font-family: var(--st-fonte); }
+.st-dialogo .dialogo__corpo { display: grid; gap: 16px; }
+.st-dialogo .dialogo__titulo { font-family: var(--st-fonte-titulo, var(--st-fonte)); font-weight: 800; }
+.st-dialogo__produto { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; background: var(--cor-superficie-suave); border-radius: 10px; }
+.st-dialogo__produto img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.st-dialogo__produto img:not([src]) { visibility: hidden; }
+.st-dialogo__produto span { display: grid; gap: 2px; font-size: 14px; line-height: 1.3; }
+.st-dialogo__produto small { font-size: 13px; color: var(--cor-texto-suave); }
+.st-dialogo__produto b { font-size: 17px; }
+.st-dialogo .campo[data-campo="estrelas"] { gap: 16px; }
+.st-estrelas-grandes { display: flex; justify-content: center; gap: 6px; padding: 6px 0 2px; }
+.st-estrela-grande { display: grid; place-items: center; width: 52px; height: 52px; color: var(--cor-borda-forte); cursor: pointer; border-radius: 50%; }
+.st-estrela-grande[data-acesa] { color: #f2a900; }
+.st-estrela-grande:has(input:focus-visible) { box-shadow: var(--anel-foco); }
+.st-estrelas-grandes svg { width: 44px; height: 44px; fill: currentColor; }
+.st-estrelas-rotulo { font-size: 15px; font-weight: 700; text-align: center; }
+.st-escolhas { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-escolha { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--cor-texto-secundario); cursor: pointer; background: var(--cor-superficie); border: 1px solid var(--cor-borda-forte); border-radius: 18px; }
+.st-escolha[hidden] { display: none; }
+.st-escolha:has(input:checked) { color: var(--st-destaque); background: var(--st-destaque-suave); border-color: var(--st-destaque); }
+.st-escolha:has(input:focus-visible) { box-shadow: var(--anel-foco); }
+.st-escolha .icone { display: none; width: 15px; height: 15px; }
+.st-escolha:has(input:checked) .icone { display: block; }
+.st-dialogo__nota { display: flex; gap: 8px; font-size: 13px; color: var(--cor-texto-suave); }
+.st-dialogo__nota .icone { flex: none; width: 16px; height: 16px; }
+
+/* ================================================================ as larguras pelo data-largura (static/js/sites.js) */
+[data-largura] { width: 0; }
+
+/* ================================================================ o celular: o app ocupa a tela */
+@media (max-width: 900px) {
+  body[data-site] .tela { gap: 0; padding: 0; }
+  body[data-site] .rodape-curto { display: none; }
+  .st-app { min-height: calc(100dvh - var(--altura-sistema, 56px)); padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); border-radius: 0; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-app *, .st-app *::before, .st-app *::after { transition: none !important; animation: none !important; }
+}

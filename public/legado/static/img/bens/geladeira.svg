@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<defs>
+<linearGradient id="gdBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#dde3e9"/></linearGradient>
+<radialGradient id="gdSh"><stop offset="0" stop-color="#26303b" stop-opacity=".38"/><stop offset="1" stop-color="#26303b" stop-opacity="0"/></radialGradient>
+<linearGradient id="gdIn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7aeb6"/><stop offset=".22" stop-color="#e3e7eb"/><stop offset=".48" stop-color="#c3c9d0"/><stop offset=".74" stop-color="#eef1f4"/><stop offset="1" stop-color="#a1a8b0"/></linearGradient>
+<linearGradient id="gdPu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7f8790"/><stop offset=".5" stop-color="#e9edf1"/><stop offset="1" stop-color="#7b838c"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#gdBg)"/>
+<rect y="262" width="400" height="38" fill="#d2d8df"/>
+<rect y="262" width="400" height="1.4" fill="#bcc4cd"/>
+<ellipse cx="200" cy="264" rx="96" ry="7" fill="url(#gdSh)"/>
+<rect x="128" y="26" width="144" height="234" rx="8" fill="url(#gdIn)"/>
+<rect x="128" y="26" width="144" height="234" rx="8" fill="none" stroke="#6f7780" stroke-opacity=".4"/>
+<rect x="199" y="26" width="2.2" height="150" fill="#5d646c"/>
+<rect x="128" y="176" width="144" height="2.4" fill="#5d646c"/>
+<rect x="190" y="66" width="5" height="88" rx="2.5" fill="url(#gdPu)"/>
+<rect x="205" y="66" width="5" height="88" rx="2.5" fill="url(#gdPu)"/>
+<rect x="164" y="190" width="72" height="5" rx="2.5" fill="url(#gdPu)"/>
+<rect x="146" y="56" width="28" height="36" rx="4" fill="#1d2126"/>
+<path d="M152 66h7M152 72h12M152 78h9" stroke="#6fd0ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="167" cy="84" r="2" fill="#6fd0ff"/>
+<path d="M140 32v220M216 32v138M258 32v138" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+<rect x="132" y="256" width="10" height="6" rx="1" fill="#4c535b"/><rect x="258" y="256" width="10" height="6" rx="1" fill="#4c535b"/>
+</svg>

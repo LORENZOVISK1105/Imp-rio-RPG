@@ -1,0 +1,805 @@
+/* As mensagens do Blue (templates/jogo/blue_mensagens.html, blue_conversa.html, blue_mensagem_nova.html e
+   _mensagens_do_blue.html): a lista das conversas, a conversa, com os balões e o campo grudado embaixo, e a busca de
+   quem chamar. No computador, como no X, a página parada e só os balões rolando (ver "o computador"). Com a pele do Blue (css/paginas/jogo-blue.css, que vem antes e define as cores --bl-*): os cartões de
+   cantos redondos, o azul da rede no balão de quem joga e o cinza do campo no do outro, nos dois temas. O número do
+   LegApp numa mensagem vira a pílula verde do LegApp. */
+
+.corpo-jogo[data-blue] {
+  --bl-dm-balao-meu: var(--bl-botao);
+  --bl-dm-texto-meu: var(--bl-sobre-botao);
+  --bl-dm-balao-outro: var(--bl-campo);
+  --bl-dm-legapp: #128c4a;
+  --bl-dm-legapp-fundo: rgb(37 211 102 / 0.14);
+}
+
+:root[data-tema="escuro"] .corpo-jogo[data-blue] {
+  --bl-dm-balao-outro: #273644;
+  --bl-dm-legapp: #3fdc84;
+  --bl-dm-legapp-fundo: rgb(37 211 102 / 0.16);
+}
+
+/* ================================================================ o alto */
+.blue-dm-topo__acao {
+  flex: none;
+  margin-left: auto;
+  border-color: transparent;
+}
+
+a.blue-dm-topo__acao {
+  color: var(--bl-texto);
+}
+
+.blue-dm-topo .blue-topo__linha {
+  gap: 12px;
+}
+
+.blue-dm-topo__retrato {
+  display: inline-grid;
+  flex: none;
+}
+
+.blue-dm-topo__nome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.blue-dm-topo__nome a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blue-dm-topo__nome a:hover {
+  text-decoration: underline;
+}
+
+/* ================================================================ a lista das conversas */
+.blue-dm-lista {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-dm-conversa + .blue-dm-conversa {
+  border-top: 1px solid var(--bl-borda);
+}
+
+.blue-dm-conversa__link {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm-conversa__link:hover {
+  background: var(--bl-hover);
+}
+
+.blue-dm-conversa__retrato {
+  display: inline-grid;
+}
+
+.blue-dm-conversa__retrato .retrato {
+  --lado-do-retrato: 44px;
+}
+
+.blue-dm-conversa__corpo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.blue-dm-conversa__alto {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.blue-dm-conversa__alto .blue-nome {
+  flex: 1 1 auto;
+}
+
+.blue-dm-conversa__quando {
+  flex: none;
+  font-size: 13px;
+  color: var(--bl-texto-2);
+}
+
+.blue-dm-conversa__previa {
+  overflow: hidden;
+  color: var(--bl-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue-dm-conversa--nova .blue-dm-conversa__previa {
+  font-weight: 600;
+  color: var(--bl-texto);
+}
+
+.blue-dm-conversa__pilula {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  color: #ffffff;
+  background: var(--bl-azul);
+  border-radius: 9999px;
+}
+
+/* Na conversa, a caixa das outras conversas fica à vista enquanto a conversa rola. */
+.blue-dm-lado {
+  position: sticky;
+  top: calc(var(--altura-sistema) + var(--altura-faixa) + 8px);
+}
+
+/* Na coluna da direita: mais justa, sem o cartão em volta (a caixa já é o cartão). */
+.blue-dm-lista--lado {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.blue-dm-conversa--compacta .blue-dm-conversa__link {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  padding: 10px 16px;
+}
+
+.blue-dm-conversa--compacta .blue-dm-conversa__retrato .retrato {
+  --lado-do-retrato: 36px;
+}
+
+.blue-dm-conversa--compacta .blue-dm-conversa__previa {
+  font-size: 14px;
+}
+
+/* ================================================================ a conversa */
+.blue-dm {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--altura-sistema) - var(--altura-faixa) - 120px);
+}
+
+/* A caixa dos balões: no computador, a única parte que rola (ver "o computador"); no celular, rola a página. */
+.blue-dm__rolagem {
+  display: flex;
+  flex-direction: column;
+}
+
+.blue-dm__antes {
+  margin: 4px auto 12px;
+}
+
+.blue-dm__antes .icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* A ficha do outro no começo da conversa, como no X. */
+.blue-dm-ficha {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding: 24px 16px 20px;
+  text-align: center;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+  box-shadow: var(--bl-sombra-cartao);
+}
+
+.blue-dm-ficha__retrato {
+  display: inline-grid;
+  margin-bottom: 8px;
+}
+
+.blue-dm-ficha__retrato .retrato {
+  --lado-do-retrato: 72px;
+}
+
+.blue-dm-ficha p {
+  margin: 0;
+}
+
+.blue-dm-ficha__nome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.blue-dm-ficha__nome a:hover {
+  text-decoration: underline;
+}
+
+.blue-dm-ficha__arroba,
+.blue-dm-ficha__detalhe {
+  color: var(--bl-texto-2);
+}
+
+.blue-dm-ficha__detalhe {
+  font-size: 14px;
+}
+
+.blue-dm-ficha__perfil {
+  margin-top: 12px;
+}
+
+/* Os balões. */
+.blue-dm__mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+}
+
+.blue-dm__dia {
+  align-self: center;
+  margin: 14px 0 8px;
+  padding: 2px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bl-texto-2);
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: 9999px;
+}
+
+.blue-dm__mensagem {
+  display: grid;
+  justify-items: start;
+  max-width: min(78%, 440px);
+}
+
+.blue-dm__mensagem--minha {
+  align-self: flex-end;
+  justify-items: end;
+}
+
+.blue-dm__mensagem--fim {
+  margin-bottom: 10px;
+}
+
+.blue-dm__balao {
+  margin: 0;
+  padding: 9px 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--bl-texto);
+  background: var(--bl-dm-balao-outro);
+  border-radius: 20px;
+}
+
+.blue-dm__mensagem--outra.blue-dm__mensagem--fim .blue-dm__balao {
+  border-bottom-left-radius: 6px;
+}
+
+.blue-dm__mensagem--minha .blue-dm__balao {
+  color: var(--bl-dm-texto-meu);
+  background: var(--bl-dm-balao-meu);
+}
+
+.blue-dm__mensagem--minha.blue-dm__mensagem--fim .blue-dm__balao {
+  border-bottom-right-radius: 6px;
+}
+
+.blue-dm__mensagem--fora .blue-dm__balao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-style: italic;
+  color: var(--bl-texto-2);
+  background: transparent;
+  border: 1px dashed var(--bl-borda-forte);
+}
+
+.blue-dm__mensagem--fora .blue-dm__balao .icone {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.blue-dm__hora {
+  display: none;
+  margin-top: 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--bl-texto-2);
+}
+
+.blue-dm__mensagem--fim .blue-dm__hora {
+  display: block;
+}
+
+.blue-dm__visto {
+  align-self: flex-end;
+  margin: -6px 6px 10px 0;
+  font-size: 12px;
+  color: var(--bl-texto-2);
+}
+
+.blue-dm__visto[hidden] {
+  display: none;
+}
+
+/* As menções no balão: no meu, sublinhadas na cor do texto; no do outro, no azul do Blue. */
+.blue-dm__balao .mencao {
+  font-weight: 600;
+  color: var(--bl-azul-texto);
+}
+
+.blue-dm__mensagem--minha .blue-dm__balao .mencao {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.blue-dm__balao .mencao:hover {
+  text-decoration: underline;
+}
+
+/* O endereço no balão: como a menção, sublinhado, no azul do Blue no do outro e na cor do texto no meu. */
+.blue-dm__balao a.link-no-texto {
+  color: var(--bl-azul-texto);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.blue-dm__mensagem--minha .blue-dm__balao a.link-no-texto {
+  color: inherit;
+}
+
+/* O número do LegApp: a pílula verde, que abre a conversa no LegApp. */
+.blue-dm__numero {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -1px 0;
+  padding: 1px 9px 1px 6px;
+  font: inherit;
+  font-weight: 700;
+  vertical-align: baseline;
+  white-space: nowrap;
+  color: var(--bl-dm-legapp);
+  background: var(--bl-dm-legapp-fundo);
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida), transform var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm__numero:hover {
+  background: color-mix(in srgb, var(--bl-dm-legapp) 22%, transparent);
+}
+
+.blue-dm__numero:active {
+  transform: scale(0.96);
+}
+
+.blue-dm__numero .icone {
+  width: 16px;
+  height: 16px;
+}
+
+.blue-dm__mensagem--minha .blue-dm__numero {
+  color: var(--bl-dm-texto-meu);
+  background: rgb(255 255 255 / 0.2);
+}
+
+.blue-dm__mensagem--minha .blue-dm__numero:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.blue .blue-dm__numero:focus-visible {
+  outline-offset: 1px;
+}
+
+/* A mensagem que acabou de chegar entra subindo. */
+.blue-dm__mensagem--chegou {
+  animation: blue-dm-chega 360ms var(--curva-saida) both;
+}
+
+@keyframes blue-dm-chega {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* ================================================================ o campo */
+.blue-dm-campo {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: auto 0 0;
+  padding: 10px 0 12px;
+  background: linear-gradient(to bottom, transparent, var(--bl-fundo) 14px);
+}
+
+.blue-dm-campo__caixa {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 4px 6px 4px 16px;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: 24px;
+  box-shadow: var(--bl-sombra-cartao);
+  transition: border-color var(--duracao-1) var(--curva-saida), box-shadow var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm-campo__caixa:focus-within {
+  border-color: color-mix(in srgb, var(--bl-azul) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--bl-azul-fundo);
+}
+
+.blue-dm-campo__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.blue-dm-campo__texto .campo {
+  gap: 0;
+}
+
+.blue-dm-campo__texto .campo__rotulo,
+.blue-dm-campo__texto .campo__ajuda {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.blue-dm-campo__texto .campo__controle {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.blue-dm-campo__texto textarea.campo__entrada {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  max-height: 40vh;
+  padding: 10px 0;
+  overflow-y: auto;
+  font-family: var(--bl-fonte);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bl-texto);
+  resize: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.blue-dm-campo__texto textarea.campo__entrada::placeholder {
+  color: var(--bl-texto-2);
+}
+
+.blue-dm-campo__texto .campo__erro {
+  padding-bottom: 6px;
+  font-size: 13px;
+}
+
+.blue-dm-campo__botao {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  color: var(--bl-azul);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida), color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm-campo__botao:hover {
+  background: var(--bl-azul-fundo);
+}
+
+.blue-dm-campo__botao .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-dm-campo__botao--legapp {
+  color: var(--bl-dm-legapp);
+}
+
+.blue-dm-campo__botao--legapp:hover {
+  background: var(--bl-dm-legapp-fundo);
+}
+
+.blue-dm-campo__botao--enviar[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.blue-dm-campo__botao--enviar[aria-disabled="true"]:hover {
+  background: transparent;
+}
+
+.blue-dm-campo__botao[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* Sem o campo: por que não dá para mandar (a temporada parada, o bloqueio), e o desbloquear. */
+.blue-dm-campo--aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 16px;
+  background: var(--bl-superficie);
+  border: 1px solid var(--bl-borda-cartao);
+  border-radius: var(--bl-raio);
+}
+
+.blue-dm-campo__aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--bl-texto-2);
+}
+
+.blue-dm-campo__aviso .icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.blue-dm-campo--aviso form {
+  margin: 0;
+}
+
+/* ================================================================ as opções da conversa */
+.blue-dm-opcoes__lista {
+  display: grid;
+  padding: 0 0 8px;
+}
+
+.blue-dm-opcoes__lista form {
+  margin: 0;
+}
+
+.blue-dm-opcoes__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 20px;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--cor-texto);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm-opcoes__item:hover {
+  background: var(--cor-realce);
+}
+
+.blue-dm-opcoes__item .icone {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.blue-dm-opcoes__item--perigo {
+  color: var(--cor-erro);
+}
+
+/* ================================================================ a conversa nova */
+.blue-dm-nova__busca {
+  margin: 12px 12px 4px;
+}
+
+.blue-dm-nova__titulo {
+  margin: 0;
+  padding: 12px 16px 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--bl-texto-2);
+}
+
+.blue-dm-nova__pessoas {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+
+.blue-dm-nova__pessoa {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm-nova__pessoa:hover {
+  background: var(--bl-hover);
+}
+
+.blue-dm-nova__retrato {
+  display: inline-grid;
+}
+
+.blue-dm-nova__texto {
+  display: grid;
+  min-width: 0;
+}
+
+.blue-dm-nova__detalhe {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--bl-texto-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue-dm-nova__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--bl-azul);
+  border-radius: 50%;
+  transition: background-color var(--duracao-1) var(--curva-saida);
+}
+
+.blue-dm-nova__pessoa:hover .blue-dm-nova__icone {
+  background: var(--bl-azul-fundo);
+}
+
+.blue-dm-nova__icone .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.blue-dm-nova .blue-vazio {
+  border: 0;
+}
+
+/* ================================================================ o computador
+   Como no X, as telas das mensagens não rolam a página: a grade ocupa a altura da janela embaixo da barra do sistema,
+   sem o rodapé legal, e a coluna do meio e a da direita rolam por dentro, se precisar. Na conversa, só os balões
+   rolam, e o alto e o campo ficam parados: abrir a conversa leva a caixa dos balões à mensagem mais nova, e não a
+   página até o rodapé (js/paginas/jogo-blue-mensagens.js). No celular, a página rola (ver "a tela estreita"). */
+@media (min-width: 901px) {
+  .corpo-jogo[data-blue-mensagens] .rodape-curto {
+    display: none;
+  }
+
+  /* O 1 px: a linha embaixo da barra do sistema (como no LegApp). */
+  .corpo-jogo[data-blue-mensagens] .blue__grade {
+    height: calc(100vh - var(--altura-sistema) - var(--altura-faixa) - 1px);
+    height: calc(100dvh - var(--altura-sistema) - var(--altura-faixa) - 1px);
+  }
+
+  .corpo-jogo[data-blue-mensagens] .blue__coluna,
+  .corpo-jogo[data-blue-mensagens] .blue__lado {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .corpo-jogo[data-blue-mensagens] .blue__coluna {
+    padding-bottom: 16px;
+  }
+
+  /* Dentro da coluna que rola, o alto gruda no topo dela, e não embaixo da barra do sistema. */
+  .corpo-jogo[data-blue-mensagens] .blue-topo,
+  .corpo-jogo[data-blue-mensagens] .blue__lado-busca,
+  .corpo-jogo[data-blue-mensagens] .blue-dm-lado {
+    top: 0;
+  }
+
+  /* A conversa: o alto, a caixa dos balões, que rola, e o campo, embaixo. */
+  .corpo-jogo[data-blue-conversa] .blue__coluna {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .corpo-jogo[data-blue-conversa] .blue-dm {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .corpo-jogo[data-blue-conversa] .blue-dm__rolagem {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-right: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .corpo-jogo[data-blue-conversa] .blue-dm-campo {
+    position: static;
+  }
+}
+
+/* ================================================================ a tela estreita */
+@media (max-width: 900px) {
+  /* A barra de abas do jogo fica embaixo: o campo gruda logo acima dela. Como no LegApp, a conversa vai até ela, sem o
+     rodapé legal no meio (ele fica na lista das conversas). */
+  .blue-dm-campo {
+    bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .corpo-jogo[data-blue-conversa] .rodape-curto {
+    display: none;
+  }
+
+  /* A conversa ocupa a tela até a barra de abas, mesmo curta: o campo fica sempre embaixo, como no app do X. A coluna
+     desconta a sobra do .blue embaixo (a altura da barra), e a conversa estica até o fim dela. */
+  .corpo-jogo[data-blue-conversa] .blue__coluna {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--altura-sistema) - var(--altura-faixa) - 72px - env(safe-area-inset-bottom));
+    padding-bottom: 0;
+  }
+
+  .corpo-jogo[data-blue-conversa] .blue-dm {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .blue-dm__mensagem {
+    max-width: 86%;
+  }
+
+  .blue-dm-conversa__link {
+    padding: 12px 14px;
+  }
+}
+
+/* ================================================================ menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .blue-dm__mensagem--chegou {
+    animation: none;
+  }
+}

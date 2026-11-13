@@ -1,0 +1,635 @@
+/* Campos de formulário: texto, área de texto, caixa de marcar, opções em cartão e chave.
+   Os templates usam as macros de templates/componentes/_campos.html, que já montam
+   rótulo, ajuda e erro. Nenhum controle fica com a aparência padrão do navegador. */
+
+.formulario {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.formulario__linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espaco-5);
+}
+
+.formulario__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.formulario__nota {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* ================================================================ campo (rótulo + controle + ajuda + erro) */
+.campo {
+  display: grid;
+  /* A coluna não passa da largura do campo: a opção longa escolhida numa seleção corta com reticências, em vez de
+     esticar a página no celular. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start; /* campos lado a lado ficam alinhados pelo topo */
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.campo__rotulo {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.campo__obrigatorio {
+  color: var(--cor-marca);
+}
+
+.campo__opcional {
+  margin-left: auto;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-2xs);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+  text-transform: uppercase;
+}
+
+.campo__ajuda {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* Quanto do limite o texto já usa ("4.160/5.200"), perto do fim (js/componentes/formulario.js). */
+.campo__contador {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  text-align: right;
+}
+
+.campo__contador[data-cheio] {
+  color: var(--cor-alerta);
+}
+
+.campo__erro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  font-weight: 560;
+  color: var(--cor-erro);
+  animation: surgir-de-cima var(--duracao-3) var(--curva-saida);
+}
+
+.campo__erro[hidden] {
+  display: none;
+}
+
+.campo__erro .icone {
+  width: 15px;
+  height: 15px;
+}
+
+/* O aviso que não impede de seguir ("Parecido com outro nome"): como o erro, na cor de alerta. */
+.campo__aviso {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-xs);
+  font-weight: 560;
+  color: var(--cor-alerta);
+  animation: surgir-de-cima var(--duracao-3) var(--curva-saida);
+}
+
+.campo__aviso[hidden] {
+  display: none;
+}
+
+.campo__aviso .icone {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+/* ================================================================ caixa de texto */
+.campo__controle {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo__entrada {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: var(--texto-md);
+  line-height: 1.4;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  outline: none;
+  appearance: none;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.03);
+  transition:
+    border-color var(--duracao-2) var(--curva-padrao),
+    box-shadow var(--duracao-2) var(--curva-padrao),
+    background-color var(--duracao-2) var(--curva-padrao);
+}
+
+.campo__entrada::placeholder {
+  color: var(--cor-texto-suave);
+  opacity: 0.8;
+}
+
+.campo__entrada:hover {
+  border-color: var(--cor-texto-suave);
+}
+
+.campo__entrada:focus {
+  border-color: var(--cor-marca);
+  box-shadow: var(--anel-foco);
+}
+
+.campo__entrada:disabled {
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie-suave);
+  cursor: not-allowed;
+}
+
+/* Preenchimento automático do navegador sem o fundo amarelo padrão. */
+.campo__entrada:-webkit-autofill {
+  -webkit-text-fill-color: var(--cor-texto);
+  box-shadow: 0 0 0 100px var(--cor-superficie) inset;
+  caret-color: var(--cor-texto);
+}
+
+textarea.campo__entrada {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Prefixo ou sufixo dentro do campo: "R$", "@". */
+.campo__prefixo {
+  position: absolute;
+  left: 14px;
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+  pointer-events: none;
+}
+
+.campo__prefixo + .campo__entrada {
+  padding-left: 42px;
+}
+
+/* Campo com erro. */
+.campo--com-erro .campo__entrada,
+.campo__entrada[aria-invalid="true"] {
+  border-color: var(--cor-erro);
+}
+
+.campo--com-erro .campo__entrada:focus,
+.campo__entrada[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px var(--cor-erro-suave);
+}
+
+/* Campo que o JS confirmou como válido: um visto discreto à direita. */
+.campo--valido .campo__controle::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  background: var(--cor-sucesso);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: surgir-de-baixo var(--duracao-3) var(--curva-saida);
+}
+
+/* Lista nativa, antes de o JS trocar pela seleção do sistema (e se o JS falhar). */
+select.campo__entrada {
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23646c68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+  cursor: pointer;
+}
+
+/* ================================================================ caixa de marcar */
+/* Várias escolhas (caixas_de_marcar): uma caixa embaixo da outra. */
+.caixas {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.caixa {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.caixa__entrada {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.caixa__marca {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--cor-sobre-marca);
+  background: var(--cor-superficie);
+  border: 1.5px solid var(--cor-borda-forte);
+  border-radius: 5px;
+  transition:
+    background-color var(--duracao-2) var(--curva-padrao),
+    border-color var(--duracao-2) var(--curva-padrao),
+    box-shadow var(--duracao-2) var(--curva-padrao),
+    transform var(--duracao-2) var(--curva-mola);
+}
+
+.caixa__marca .icone {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset var(--duracao-3) var(--curva-saida) 60ms;
+}
+
+.caixa:hover .caixa__marca {
+  border-color: var(--cor-marca);
+}
+
+.caixa__entrada:focus-visible + .caixa__marca {
+  box-shadow: var(--anel-foco);
+  border-color: var(--cor-marca);
+}
+
+.caixa__entrada:checked + .caixa__marca {
+  background: var(--cor-marca);
+  border-color: var(--cor-marca);
+  transform: scale(1.06);
+}
+
+.caixa__entrada:checked + .caixa__marca .icone {
+  stroke-dashoffset: 0;
+}
+
+.caixa__entrada:active + .caixa__marca {
+  transform: scale(0.9);
+}
+
+.caixa--com-erro .caixa__marca {
+  border-color: var(--cor-erro);
+}
+
+.caixa__texto a {
+  font-weight: 560;
+}
+
+/* ================================================================ opções em cartão (rádio) */
+/* O grupo é um <fieldset> com <legend>: sem a moldura padrão do navegador. */
+fieldset.campo {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+fieldset.campo > .campo__rotulo {
+  width: 100%;
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+}
+
+fieldset.campo > .campo__erro {
+  margin-top: var(--espaco-2);
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--espaco-2);
+}
+
+.opcao {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.opcao__entrada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcao__corpo {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 14px 13px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-2);
+  transition:
+    border-color var(--duracao-2) var(--curva-padrao),
+    background-color var(--duracao-2) var(--curva-padrao),
+    box-shadow var(--duracao-2) var(--curva-padrao),
+    transform var(--duracao-2) var(--curva-mola);
+}
+
+.opcao__topo {
+  display: flex;
+  flex-wrap: wrap; /* a etiqueta da opção bloqueada desce para baixo do ícone quando não cabe ao lado dele */
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px var(--espaco-2);
+}
+
+/* A etiqueta da opção bloqueada ("Lotado", "Sem casamento"): mais justa que a padrão, para caber no cartão estreito. */
+.opcao__topo .etiqueta {
+  max-width: 100%;
+  padding: 0 7px;
+  gap: 5px;
+  letter-spacing: 0.04em;
+}
+
+.opcao__icone {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--cor-texto-secundario);
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-2);
+  transition: color var(--duracao-2), background-color var(--duracao-2);
+}
+
+.opcao__icone .icone {
+  width: 17px;
+  height: 17px;
+}
+
+/* Bolinha de seleção, à direita. */
+.opcao__indicador {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  transition:
+    border-color var(--duracao-2),
+    border-width var(--duracao-2) var(--curva-mola);
+}
+
+.opcao__titulo {
+  margin-top: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 640;
+  color: var(--cor-texto);
+}
+
+.opcao__descricao {
+  font-size: var(--texto-xs);
+  line-height: 1.4;
+  color: var(--cor-texto-suave);
+}
+
+/* A opção que aparece mas não se escolhe (o estado lotado na criação do personagem). */
+.opcao--bloqueada {
+  cursor: not-allowed;
+}
+
+.opcao--bloqueada .opcao__corpo {
+  opacity: 0.6;
+}
+
+.opcao:not(.opcao--bloqueada):hover .opcao__corpo {
+  border-color: var(--cor-texto-suave);
+}
+
+.opcao__entrada:focus-visible + .opcao__corpo {
+  border-color: var(--cor-marca);
+  box-shadow: var(--anel-foco);
+}
+
+.opcao__entrada:checked + .opcao__corpo {
+  background: var(--cor-marca-suave);
+  border-color: var(--cor-marca);
+  box-shadow: inset 0 0 0 1px var(--cor-marca);
+}
+
+.opcao__entrada:checked + .opcao__corpo .opcao__indicador {
+  border: 5.5px solid var(--cor-marca);
+}
+
+.opcao__entrada:checked + .opcao__corpo .opcao__icone {
+  color: var(--cor-sobre-marca);
+  background: var(--cor-marca);
+}
+
+/* Várias escolhas (multiplo): o quadrado com o visto, como a caixa de marcar, no lugar da bolinha. */
+.opcao__indicador--caixa {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--cor-sobre-marca);
+}
+
+.opcao__indicador--caixa .icone {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+  opacity: 0;
+  transition: opacity var(--duracao-2);
+}
+
+.opcao__entrada:checked + .opcao__corpo .opcao__indicador--caixa {
+  border-width: 1.5px;
+  background: var(--cor-marca);
+}
+
+.opcao__entrada:checked + .opcao__corpo .opcao__indicador--caixa .icone {
+  opacity: 1;
+}
+
+.opcao__entrada:active + .opcao__corpo {
+  transform: scale(0.98);
+}
+
+/* ================================================================ chave (liga e desliga) */
+.chave {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.chave__entrada {
+  position: absolute;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chave__trilho {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  background: var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--duracao-3) var(--curva-padrao);
+}
+
+.chave__botao {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition:
+    transform var(--duracao-3) var(--curva-mola),
+    width var(--duracao-2) var(--curva-padrao);
+}
+
+.chave:active .chave__botao {
+  width: 22px;
+}
+
+.chave__entrada:checked + .chave__trilho {
+  background: var(--cor-marca);
+}
+
+.chave__entrada:checked + .chave__trilho .chave__botao {
+  transform: translateX(16px);
+}
+
+.chave:active .chave__entrada:checked + .chave__trilho .chave__botao {
+  transform: translateX(12px);
+}
+
+.chave__entrada:focus-visible + .chave__trilho {
+  box-shadow: var(--anel-foco);
+}
+
+/* A chave que age na hora (um botão que envia o formulário, como os interruptores do painel): o estado vem do
+   aria-checked, e não de uma caixa marcada. */
+.chave--botao {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.chave--botao[aria-checked="true"] .chave__trilho {
+  background: var(--cor-marca);
+}
+
+.chave--botao[aria-checked="true"] .chave__trilho .chave__botao {
+  transform: translateX(16px);
+}
+
+.chave--botao:focus-visible {
+  outline: none;
+}
+
+.chave--botao:focus-visible .chave__trilho {
+  box-shadow: var(--anel-foco);
+}
+
+.chave--botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ================================================================ armadilha para robôs
+   Campo que pessoas não veem nem preenchem. Se vier preenchido, foi um robô. */
+.campo-armadilha {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ================================================================ exemplos: o "assim" e o "assim não"
+   Uma linha por parte (o nome, a foto, a biografia), com o certo em verde e o errado em vermelho. No computador, as
+   três colunas lado a lado; no celular, o certo e o errado embaixo do nome da parte. Usado nas regras da criação do
+   personagem e no aviso da reprovação (30/10/2026). */
+.exemplos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-2) 0 0;
+}
+
+.exemplos__linha {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--espaco-1) var(--espaco-3);
+  align-items: start;
+}
+
+.exemplos dt {
+  font-weight: 600;
+}
+
+.exemplos dd {
+  display: flex;
+  gap: var(--espaco-1);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.exemplos dd > .icone {
+  flex: none;
+  margin-top: 2px;
+}
+
+.exemplos__sim > .icone {
+  color: var(--cor-sucesso);
+}
+
+.exemplos__nao > .icone {
+  color: var(--cor-erro);
+}
+
+@media (max-width: 600px) {
+  .exemplos__linha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

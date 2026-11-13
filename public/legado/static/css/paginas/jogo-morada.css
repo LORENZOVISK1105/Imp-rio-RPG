@@ -1,0 +1,217 @@
+/* A Morada (a E1b; o desenho aprovado em 19/10/2026: prints-empresas/sites/morada*.png, com o código em
+   prints-empresas/sites/fonte/static/css/morada.css): o portal de imóveis do jogo, o mesmo da DLC Vida Pessoal (o
+   laranja, a grade dos imóveis ilustrados e o pé com quem anuncia), agora com a barra própria de site, como o Rodagem
+   e o Mercado Solto, e só com construtoras e particulares: o filtro "Quem anuncia", a faixa das construtoras da cidade
+   (cada uma leva ao site dela) e, com a E5, o lançamento patrocinado no alto. A letra é a do jogo (a Sora nos títulos
+   e a Inter no texto). No fim, o que o jogo acrescenta ao desenho para os filtros funcionarem. */
+
+/* ================================================================ as cores (claro) */
+.corpo-jogo[data-site="morada"] {
+  --st-fonte: var(--fonte-texto, "Inter", system-ui, sans-serif);
+  --st-fonte-titulo: var(--fonte-titulo, "Sora", system-ui, sans-serif);
+  --st-fundo: #f6f4f1;
+  --st-cartao: #ffffff;
+  --st-cartao-2: #f7f3ee;
+  --st-realce: #f1ece5;
+  --st-linha: #e8e1d8;
+  --st-linha-forte: #d2c8bb;
+  --st-texto: #1d1f22;
+  --st-texto-2: #4c5157;
+  --st-texto-3: #6c7177;
+  --st-destaque: #b8461b;
+  --st-destaque-suave: #fbe9e1;
+  --st-sobre-destaque: #ffffff;
+  --st-acao: #d9572a;
+  --st-acao-forte: #b8461b;
+  --st-sobre-acao: #ffffff;
+  --st-foco: rgb(217 87 42 / 0.35);
+  --st-estrela: #e0712f;
+  --st-estrela-vazia: #e5ddd3;
+  --mo-laranja: #d9572a;
+  --mo-laranja-texto: #b8461b;
+  --mo-laranja-suave: #fbe9e1;
+  --mo-degrade: linear-gradient(140deg, #e8743f, #b8461b);
+  --mo-sombra: 0 1px 2px rgb(40 30 20 / 0.06), 0 6px 18px rgb(40 30 20 / 0.06);
+}
+
+/* ================================================================ as cores (escuro) */
+:root[data-tema="escuro"] .corpo-jogo[data-site="morada"] {
+  --st-fundo: #141517;
+  --st-cartao: #1c1e21;
+  --st-cartao-2: #222428;
+  --st-realce: #2a2c30;
+  --st-linha: #2c2f33;
+  --st-linha-forte: #43474d;
+  --st-texto: #ecebe6;
+  --st-texto-2: #b9bab6;
+  --st-texto-3: #8f9196;
+  --st-destaque: #ff9466;
+  --st-destaque-suave: rgb(255 148 102 / 0.12);
+  --st-sobre-destaque: #1b1d20;
+  --st-acao: #ff9466;
+  --st-acao-forte: #ffab86;
+  --st-sobre-acao: #1b1d20;
+  --st-estrela: #ff9466;
+  --st-estrela-vazia: #3a3c40;
+  --mo-laranja: #ff9466;
+  --mo-laranja-texto: #ff9466;
+  --mo-laranja-suave: rgb(255 148 102 / 0.12);
+  --mo-sombra: 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+/* ================================================================ a barra */
+.mo-alto { position: sticky; top: var(--altura-sistema, 60px); z-index: 5; background: var(--st-cartao); border-bottom: 1px solid var(--st-linha); }
+.mo-alto__barra { display: flex; align-items: center; gap: 24px; height: 68px; padding: 0 26px; }
+.mo-logo { display: inline-flex; flex: none; align-items: center; gap: 10px; color: var(--st-texto); }
+.mo-logo__simbolo { display: grid; place-items: center; width: 40px; height: 40px; color: #fff; background: var(--mo-degrade); border-radius: 12px; box-shadow: 0 4px 12px rgb(184 70 27 / 0.3); }
+.mo-logo__simbolo .icone { width: 22px; height: 22px; stroke-width: 2; }
+.mo-logo__nome { font-family: var(--st-fonte-titulo); font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
+.mo-busca { display: flex; flex: 1 1 340px; align-items: center; gap: 10px; max-width: 420px; height: 42px; padding: 0 16px; color: var(--st-texto-3); background: var(--st-cartao-2); border: 1px solid var(--st-linha); border-radius: 999px; }
+.mo-busca .icone { width: 18px; height: 18px; }
+.mo-busca input { flex: 1; min-width: 0; padding: 0; font: 400 15px var(--st-fonte); color: var(--st-texto); background: none; border: 0; outline: none; }
+.mo-busca input::placeholder { color: var(--st-texto-3); }
+.mo-busca:focus-within { border-color: var(--mo-laranja); }
+.mo-nav { display: flex; gap: 6px; margin-left: auto; }
+.mo-nav a { display: inline-flex; align-items: center; height: 38px; white-space: nowrap; padding: 0 14px; font-size: 15px; font-weight: 600; color: var(--st-texto-2); border-radius: 999px; }
+.mo-nav a:hover { color: var(--st-texto); background: var(--st-cartao-2); }
+.mo-nav a[aria-current="page"] { color: var(--mo-laranja-texto); background: var(--mo-laranja-suave); }
+.mo-botao { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; font-size: 15px; font-weight: 700; white-space: nowrap; color: var(--st-texto); background: var(--st-cartao); border: 1px solid var(--st-linha-forte); border-radius: 999px; }
+.mo-botao:hover { background: var(--st-cartao-2); }
+.mo-botao .icone { width: 18px; height: 18px; }
+.mo-botao--cheio { color: #fff; background: var(--mo-degrade); border: 0; }
+.mo-botao--branco { color: #1d1f22; background: #fff; border-color: #fff; }
+
+/* ================================================================ os filtros */
+.mo-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 26px; background: var(--st-cartao); border-bottom: 1px solid var(--st-linha); }
+.mo-pilulas { display: flex; flex-wrap: wrap; gap: 6px; }
+.mo-pilula { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; font-size: 14px; font-weight: 600; color: var(--st-texto-2); background: var(--st-cartao); border: 1px solid var(--st-linha-forte); border-radius: 999px; }
+.mo-pilula:hover { border-color: var(--st-texto-3); }
+.mo-pilula[aria-current="page"],
+.mo-pilula[aria-pressed="true"] { color: #fff; background: var(--mo-laranja); border-color: var(--mo-laranja); }
+:root[data-tema="escuro"] .mo-pilula[aria-current="page"],
+:root[data-tema="escuro"] .mo-pilula[aria-pressed="true"] { color: #1b1d20; }
+.mo-pilula .icone { width: 16px; height: 16px; }
+.mo-divisor { width: 1px; height: 26px; background: var(--st-linha-forte); }
+.mo-quem { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--st-texto-3); }
+.mo-segmentado { display: inline-flex; padding: 3px; background: var(--st-cartao-2); border: 1px solid var(--st-linha); border-radius: 999px; }
+.mo-segmentado button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; font-size: 14px; font-weight: 600; color: var(--st-texto-2); background: none; border: 0; border-radius: 999px; }
+.mo-segmentado button[aria-pressed="true"] { color: var(--st-texto); background: var(--st-cartao); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+.mo-segmentado .icone { width: 16px; height: 16px; }
+.mo-segmentado small { font-size: 12px; color: var(--st-texto-3); }
+
+/* ================================================================ a página */
+.mo-pagina { display: grid; gap: 26px; padding: 24px 26px 34px; }
+
+/* O lançamento patrocinado. */
+.mo-destaque { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 420px; overflow: hidden; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #1d7d74 0%, #135650 46%, #0b2f2c 100%); border-radius: 20px; box-shadow: var(--mo-sombra); }
+.mo-destaque__texto { display: grid; align-content: center; justify-items: start; gap: 12px; padding: 32px 36px; }
+.mo-destaque__marca { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: rgb(255 255 255 / 0.9); }
+.mo-destaque__marca .st-marca { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25); }
+.mo-destaque h2 { font-family: var(--st-fonte-titulo); font-size: 36px; font-weight: 800; line-height: 1.05; color: #fff; letter-spacing: -0.02em; }
+.mo-destaque p { font-size: 16px; color: rgb(255 255 255 / 0.82); }
+.mo-destaque__preco { font-family: var(--st-fonte-titulo); font-size: 26px; font-weight: 800; }
+.mo-destaque__preco small { font-family: var(--st-fonte); font-size: 14px; font-weight: 500; color: rgb(255 255 255 / 0.7); }
+.mo-destaque__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.mo-destaque__imagem { position: relative; overflow: hidden; }
+.mo-destaque__imagem img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mo-destaque__selo { position: absolute; top: 14px; right: 14px; z-index: 1; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #fff; background: rgb(0 0 0 / 0.4); border-radius: 999px; backdrop-filter: blur(4px); }
+
+/* As construtoras da cidade. */
+.mo-secao { display: grid; gap: 14px; }
+.mo-secao__alto { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mo-secao__alto h2 { font-family: var(--st-fonte-titulo); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.mo-secao__alto p { font-size: 14px; color: var(--st-texto-3); }
+.mo-construtoras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mo-construtora { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 16px; background: var(--st-cartao); border: 1px solid var(--st-linha); border-radius: 16px; box-shadow: var(--mo-sombra); }
+.mo-construtora:hover { border-color: var(--st-linha-forte); }
+.mo-construtora > span:nth-child(2) { display: grid; min-width: 0; line-height: 1.3; }
+.mo-construtora b { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.mo-construtora small { font-size: 13px; color: var(--st-texto-3); }
+.mo-construtora .icone { width: 18px; height: 18px; color: var(--st-texto-3); }
+.mo-construtora__nota { display: inline-flex; align-items: center; gap: 4px; }
+.mo-construtora__nota .st-estrelas { font-size: 12px; }
+
+/* A grade dos imóveis. */
+.mo-resultados__alto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.mo-resultados__alto h2 { font-family: var(--st-fonte-titulo); font-size: 22px; font-weight: 800; }
+.mo-resultados__alto h2 small { font-family: var(--st-fonte); font-size: 15px; font-weight: 500; color: var(--st-texto-3); }
+.mo-resultados__alto .selecao { min-width: 190px; }
+.mo-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mo-cartao { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; background: var(--st-cartao); border: 1px solid var(--st-linha); border-radius: 18px; box-shadow: var(--mo-sombra); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.mo-cartao:hover { box-shadow: 0 14px 30px rgb(40 30 20 / 0.14); transform: translateY(-2px); }
+.mo-cartao__link { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-width: 0; }
+.mo-cartao__foto { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.mo-cartao__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mo-selo { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: rgb(29 31 34 / 0.78); border-radius: 999px; backdrop-filter: blur(4px); }
+.mo-selo--lancamento { background: var(--mo-degrade); }
+.mo-selo--particular { color: #0f3d2c; background: #bfe9d5; }
+.mo-selo--barato { color: #0f3d2c; background: #7fe0b4; }
+.mo-cartao__corpo { display: grid; align-content: start; gap: 4px; padding: 14px 16px 0; }
+.mo-cartao__titulo { overflow: hidden; font-family: var(--st-fonte-titulo); font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.mo-cartao__detalhe { font-size: 13px; color: var(--st-texto-3); }
+.mo-cartao__preco { margin-top: 6px; font-family: var(--st-fonte-titulo); font-size: 22px; font-weight: 800; color: var(--mo-laranja-texto); font-variant-numeric: tabular-nums; }
+.mo-cartao__preco small { font-family: var(--st-fonte); font-size: 13px; font-weight: 500; color: var(--st-texto-3); }
+.mo-cartao__pe { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px 16px; margin-top: 12px; font-size: 13px; font-weight: 600; border-top: 1px solid var(--st-linha); }
+.mo-cartao__pe span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-cartao__pe small { font-weight: 500; color: var(--st-texto-3); }
+.mo-cartao__site { margin-left: auto; color: var(--st-texto-3); }
+.mo-cartao__site .icone { width: 16px; height: 16px; }
+.mo-cartao__salvar { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: #2a2c30; background: rgb(255 255 255 / 0.92); border: 0; border-radius: 50%; box-shadow: 0 2px 6px rgb(0 0 0 / 0.16); }
+.mo-cartao__salvar .icone { width: 18px; height: 18px; }
+.mo-cartao__salvar[aria-pressed="true"] { color: #e0393c; }
+.mo-cartao__salvar[aria-pressed="true"] .icone { fill: currentColor; }
+
+/* ================================================================ o que o jogo acrescenta ao desenho (a E1b) */
+/* A busca é um formulário, com a mesma caixa do desenho, sem o botão de limpar do navegador. */
+.mo-busca input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* Quem anuncia: os filtros são links, com a cara dos botões do desenho. */
+.mo-segmentado a { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; font-size: 14px; font-weight: 600; color: var(--st-texto-2); border-radius: 999px; }
+.mo-segmentado a:hover { color: var(--st-texto); }
+.mo-segmentado a[aria-current="true"] { color: var(--st-texto); background: var(--st-cartao); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+.mo-segmentado a .icone { width: 16px; height: 16px; }
+.mo-segmentado a small { font-size: 12px; color: var(--st-texto-3); }
+
+/* O Alugar, o Comprar e os Lançamentos, nas pílulas, quando a barra esconde a navegação (no tablet e no celular). */
+.mo-pilulas--negocio,
+.mo-divisor--negocio { display: none; }
+
+/* A ordem: o formulário só leva a seleção. */
+.mo-ordem { display: contents; }
+
+/* A nota do estado lotado e da sede do partido, e a grade vazia. */
+.mo-nota { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 14px; color: var(--st-texto-2); background: var(--st-cartao); border: 1px solid var(--st-linha); border-radius: 14px; }
+.mo-nota .icone { width: 18px; height: 18px; flex: none; color: var(--mo-laranja-texto); }
+.mo-vazio { display: grid; justify-items: start; gap: 12px; padding: 28px; background: var(--st-cartao); border: 1px dashed var(--st-linha-forte); border-radius: 18px; }
+.mo-vazio p { font-size: 15px; color: var(--st-texto-2); }
+
+/* ================================================================ o tablet e o celular */
+@media (max-width: 1240px) {
+  .mo-nav { display: none; }
+  .mo-pilulas--negocio { display: flex; }
+  .mo-divisor--negocio { display: block; }
+  .mo-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mo-construtoras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .mo-alto__barra { gap: 10px; height: 58px; padding: 0 12px; }
+  .mo-logo__simbolo { width: 34px; height: 34px; border-radius: 10px; }
+  .mo-logo__nome { display: none; }
+  .mo-busca { flex: 1 1 auto; height: 38px; padding: 0 12px; }
+  .mo-alto .mo-botao { width: 38px; height: 38px; padding: 0; }
+  .mo-alto .mo-botao span { display: none; }
+  .mo-filtros { flex-wrap: nowrap; gap: 8px; padding: 10px 12px; overflow-x: auto; scrollbar-width: none; }
+  .mo-pilulas { flex-wrap: nowrap; }
+  .mo-pilula { flex: none; }
+  .mo-quem > span { display: none; }
+  .mo-pagina { gap: 18px; padding: 14px 12px 24px; }
+  .mo-destaque { grid-template-columns: minmax(0, 1fr); }
+  .mo-destaque__imagem { order: -1; height: 170px; }
+  .mo-destaque__texto { gap: 10px; padding: 18px 18px 22px; }
+  .mo-destaque h2 { font-size: 26px; }
+  .mo-construtoras { display: flex; gap: 10px; margin: 0 -12px; padding: 0 12px 4px; overflow-x: auto; scrollbar-width: none; }
+  .mo-construtora { flex: none; width: 250px; }
+  .mo-grade { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mo-resultados__alto .selecao { display: none; }
+}
