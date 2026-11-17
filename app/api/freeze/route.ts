@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { finalOpinion, planDoc } from '@/lib/freeze';
 import type { Opinion, Races } from '@/lib/types';
+import { tickCfg } from '@/lib/tick';
 import { DB, ELECTION } from '@/lib/server/auth';
 
 export const runtime = 'nodejs';
@@ -21,7 +22,7 @@ export async function POST() {
   const [campanha, polls, approvals] = await Promise.all([get<unknown>(`${E}/campanha`), get<unknown>(`${E}/polls`), get<unknown>(`${E}/approvals`)]);
   const [ecoCfg, ecoShocks, ecoNews] = await Promise.all([get<unknown>(`${E}/eco/config`), get<unknown>(`${E}/eco/shocks`), get<unknown>(`${E}/eco/news`)]);
   const [gab, mandatos, governo] = await Promise.all([get<unknown>(`${E}/gabinete`), get<unknown>(`${E}/mandatos`), get<unknown>(`${E}/governo`)]);
-  const doc = planDoc({ races: R, ballots, opinion: finalOpinion({ facts, campanha, polls, approvals, races: R, at: meta.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { gabinete: gab, mandatos, governo } }), playersTotal: users, salt: Date.now() });
+  const doc = planDoc({ races: R, ballots, opinion: finalOpinion({ facts, campanha, polls, approvals, races: R, at: meta.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { gabinete: gab, mandatos, governo }, tick: tickCfg(await get<unknown>(`${E}/tick`)) }), playersTotal: users, salt: Date.now() });
   const r = await fetch(`${E}/plan.json?${q}`, { method: 'PUT', headers: { 'if-match': etag ?? 'null_etag', 'content-type': 'application/json' }, body: JSON.stringify(doc) });
   return NextResponse.json({ ok: r.ok });
 }

@@ -316,13 +316,26 @@
               ".write": "auth != null && ((newData.child('uid').val() === auth.uid && !data.exists()) || root.child('admins/'+auth.uid).val() === true)"
             }
           },
-          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()"
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true && !newData.exists()",
+          "fila": {
+            "$uid": {
+              ".read": "auth != null && (auth.uid === $uid || root.child('admins/'+auth.uid).val() === true)",
+              "$id": {
+                ".write": "auth != null && ((root.child('admins/'+auth.uid).val() === true) || (auth.uid === $uid && (!newData.exists() || (!data.exists() && newData.child('at').isNumber() && newData.child('at').val() > now - 600000 && newData.child('at').val() <= now + 60000))))",
+                ".validate": "newData.hasChildren(['at','json']) && newData.child('json').isString() && newData.child('json').val().length < 1500"
+              }
+            }
+          }
         },
         "mandatos": {
           ".read": "auth != null",
           "$uid": {
             ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
           }
+        },
+        "tick": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
         }
       }
     }

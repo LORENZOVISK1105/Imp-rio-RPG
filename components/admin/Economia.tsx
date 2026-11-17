@@ -1,5 +1,7 @@
 'use client';
 import { useGoverno$ } from '@/lib/rpgStore';
+import { useTick } from '@/lib/tickStore';
+import { ultimoTick } from '@/lib/tick';
 import { onValue, ref } from 'firebase/database';
 import { useEffect, useMemo, useState } from 'react';
 import { ecoApagarChoque, ecoAtivar, ecoReset, ecoRun, ecoSalvarChoque, normalize } from '@/lib/ecoActions';
@@ -21,7 +23,7 @@ export function EconomiaAdmin() {
   useEffect(() => onValue(ref(db, `${base}/config`), (s) => setCfg((s.val() as EcoCfg | null) ?? null), () => setCfg(null)), []);
   useEffect(() => onValue(ref(db, `${base}/shocks`), (s) => setShocks(Object.values((s.val() ?? {}) as Record<string, Shock>).sort((a, b) => a.month - b.month)), () => undefined), []);
   useEffect(() => onValue(ref(db, `${base}/p`), (s) => setPlayers((s.val() ?? {}) as Record<string, unknown>), () => undefined), []);
-  const { govShocks } = useGoverno$(now), allShocks = useMemo(() => [...shocks, ...govShocks], [shocks, govShocks]);
+  const tkCfg = useTick(), { govShocks } = useGoverno$(now), allShocks = useMemo(() => [...shocks, ...govShocks], [shocks, govShocks]);
   const ctx = useMemo(() => (cfg ? { cfg, now: now || Date.now(), w: worldAt(cfg, allShocks, now || Date.now()), uid: 'admin' } : null), [cfg, allShocks, now]);
   const rows = useMemo(() => Object.entries(players).map(([uid, raw]) => { const p: P = normalize(raw, newPlayer('?', ctx ?? ({ cfg: cfg!, now: 0, w: null as never, uid }))); const pub = rank.find((r) => r.uid === uid); const real = ctx ? patrimonio(p, ctx) : 0; return { uid, p, real, pub: pub?.pat ?? 0, flag: !!pub && Math.abs(pub.pat - real) > Math.max(5000, Math.abs(real) * 0.1) }; }).sort((a, b) => b.real - a.real), [players, ctx, rank, cfg]);
   if (cfg === undefined) return <p className="mono">Carregando…</p>;
@@ -33,7 +35,7 @@ export function EconomiaAdmin() {
         <Campo rotulo="Bolsa atualiza a cada (segundos)"><input type="number" min={5} className="campo__entrada" value={f.tick} onChange={(e) => setF({ ...f, tick: Number(e.target.value) || 30 })} /></Campo>
         <Campo rotulo="Dinheiro inicial de cada jogador (R$)"><input type="number" min={0} className="campo__entrada" value={f.cash} onChange={(e) => setF({ ...f, cash: Number(e.target.value) || 0 })} /></Campo>
       </div>
-      <button type="button" className="botao botao--primario" onClick={() => void ecoAtivar(ELECTION_ID, { monthMs: f.horas * 3_600_000, tickMs: f.tick * 1000, startCash: f.cash }).then(() => setMsg({ t: 'sucesso', s: 'Economia ativada.' }))}>Ativar economia</button>
+      <button type="button" className="botao botao--primario" onClick={() => void ecoAtivar(ELECTION_ID, { monthMs: f.horas * 3_600_000, tickMs: f.tick * 1000, startCash: f.cash, startAt: ultimoTick(Date.now(), tkCfg.hora) /* o mês do jogo vira junto com o tick das 8h */ }).then(() => setMsg({ t: 'sucesso', s: 'Economia ativada.' }))}>Ativar economia</button>
       {msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
     </Cartao>
   );

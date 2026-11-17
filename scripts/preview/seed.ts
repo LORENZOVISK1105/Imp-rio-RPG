@@ -4,10 +4,13 @@ import { cargosFrom } from '../../lib/eco/cargos';
 import { planDoc } from '../../lib/freeze';
 import { generateDeputies, generatePresidents, generateRaces } from '../../lib/generate';
 import { candMap, planFrom, type Meta } from '../../lib/store';
-import { defaultCfg } from '../../lib/eco/world';
+import { defaultCfg, worldAt } from '../../lib/eco/world';
 import type { Races } from '../../lib/types';
 import { novaAssinatura, type AcaoLog, type Audiencia, type Decisao, type Projeto, type Proposta } from '../../lib/rpg';
-import { __setAt } from './firebase-database';
+import { newPlayer, run } from '../../lib/eco/engine';
+import { rodarTick, type Db } from '../../lib/motor';
+import { ultimoTick } from '../../lib/tick';
+import { __getAt, __notify, __setAt } from './firebase-database';
 
 const E = 'elections/eleicao-impressa', H = 3_600_000;
 const PEOPLE: Record<string, [string, string]> = { me: ['Lorenzo Toebe', 'SP'], pres: ['Helena Prado', 'SP'], gov1: ['Ricardo Mota', 'SP'], sen1: ['Camila Nogueira', 'SP'], sen2: ['Paulo Barros', 'SP'], dep1: ['Beatriz Amaral', 'SP'], cid1: ['Caio Veloso', 'RJ'] };
@@ -45,4 +48,16 @@ export function seed() {
   const ac: AcaoLog = { id: 'ac1', at: now - 3 * H, acao: 'cadeia', escolha: 'conciliador', res: 'bom', manchete: 'Presidente fala à nação e é bem recebido', by: 'pres' };
   put('canais', { json: JSON.stringify([{ id: 'c1', kind: 'discord', name: '#anúncios-rp', url: 'https://discord.com/api/webhooks/123456789/abcDEF-ghi' }]) });
   put('acoes/ac1', { uid: 'pres', at: ac.at, json: JSON.stringify(ac) });
+  // —— TICK de exemplo: ligado, com a economia alinhada às 8h e um jogador com conta; `window.__tick(agora)` roda o MOTOR REAL contra este banco em memória
+  const cfgEco = defaultCfg(ultimoTick(now - 72 * H), { seed: 'preview', monthMs: 24 * H });
+  __setAt(`${E}/eco/config`, cfgEco); __setAt(`${E}/tick`, { on: true, hora: 8, ultimo: ultimoTick(now) - 24 * H });
+  const cx = (uid: string, at: number) => ({ cfg: cfgEco, now: at, w: worldAt(cfgEco, [], at), uid });
+  ['pres', 'sen1', 'me'].forEach((uid) => { let p = newPlayer(PEOPLE[uid][0], cx(uid, now - 3 * H)); p = run(p, { t: 'abrirConta', banco: 'bb' }, cx(uid, now - 3 * H)).p; p = run(p, { t: 'depositar', valor: 20000 }, cx(uid, now - 3 * H)).p; __setAt(`${E}/eco/p/${uid}`, p); });
+  const dbm: Db = {
+    async get(path) { const v = __getAt(path) ?? null; return { v: v === null ? null : JSON.parse(JSON.stringify(v)), etag: v === null ? 'null_etag' : JSON.stringify(v).length + ':' + JSON.stringify(v).slice(0, 80) }; },
+    async put(path, v, im) { const cur = __getAt(path) ?? null, tag = cur === null ? 'null_etag' : JSON.stringify(cur).length + ':' + JSON.stringify(cur).slice(0, 80); if (im && im !== tag) return false; __setAt(path, JSON.parse(JSON.stringify(v))); __notify(path); return true; },
+    async patch(up) { Object.entries(up).forEach(([k, v]) => { __setAt(k, v === null ? null : JSON.parse(JSON.stringify(v))); __notify(k); }); },
+  };
+  (window as unknown as { __get: (p: string) => unknown }).__get = (p) => JSON.parse(JSON.stringify(__getAt(p) ?? null));
+  (window as unknown as { __tick: (agora?: number) => Promise<unknown> }).__tick = (agora = Date.now()) => rodarTick(dbm, 'eleicao-impressa', agora);
 }

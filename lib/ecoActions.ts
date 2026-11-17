@@ -22,7 +22,7 @@ async function afterCommit(eid: string, uid: string, r: Result, ctx: Ctx) {
   up[`${base(eid)}/rank/${uid}`] = { name: r.p.name, pat: patrimonio(r.p, ctx), at: ctx.now, cargo: r.p.cargo?.kind ?? null, preso: r.p.presoAte > ctx.now };
   await update(ref(db), up);
 }
-export interface Outcome { ok: boolean; error?: string; out?: Record<string, unknown>; p?: P }
+export interface Outcome { ok: boolean; error?: string; out?: Record<string, unknown>; p?: P; /** tick ligado: a ação entrou na fila e só vale no próximo tick (`at`) */ pendente?: boolean; at?: number }
 /** UMA ação do jogador, numa TRANSAÇÃO (o saldo nunca é lido e gravado “fora de hora”): liquida os meses, executa e grava. */
 export async function ecoRun(eid: string, uid: string, name: string, a: Act, ctx: Ctx): Promise<Outcome> {
   let last: Result | null = null;

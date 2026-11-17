@@ -13,6 +13,7 @@ import type { Ato } from './gabinete';
 import type { Ind, Shock } from './eco/types';
 import type { UF } from './states';
 import type { Candidate, Opinion } from './types';
+import { vigoraEm, type TickCfg } from './tick';
 
 export type CargoRpg = 'presidente' | 'governador' | 'senador' | 'deputado';
 export const CARGO_LABEL: Record<CargoRpg, string> = { presidente: 'Presidente da República', governador: 'Governador', senador: 'Senador', deputado: 'Deputado Federal' };
@@ -62,7 +63,7 @@ export const MAX_MEDIDAS = 3;
 /* ───────────── efeitos ───────────── */
 export type EfeitoTipo = 'lei' | 'decreto' | 'mp' | 'emergencia' | 'indulto' | 'acao' | 'audiencia' | 'oficio' | 'estadual';
 /** um efeito JÁ CALCULADO (números fixos): é isto que o motor soma. `at` = quando entrou em vigor. */
-export interface Efeito { id: string; at: number; tipo: EfeitoTipo; titulo: string; autor?: string; ufs?: UF[]; seg: SegMap; geral: number; eco: EcoPush[]; /** multiplicador (resultado de ação: ótimo 1,5 … ruim −1) */ escala: number }
+export interface Efeito { id: string; at: number; tipo: EfeitoTipo; titulo: string; autor?: string; ufs?: UF[]; seg: SegMap; geral: number; eco: EcoPush[]; /** multiplicador (resultado de ação: ótimo 1,5 … ruim −1) */ escala: number; /** quando foi feito (com o tick ligado, `at` é quando passa a valer: o próximo tick) */ feito?: number }
 export function efeitoDeMedidas(ids: string[], o: { id: string; at: number; tipo: EfeitoTipo; titulo: string; autor?: string; ufs?: UF[]; escala?: number }): Efeito {
   const seg: Record<string, number> = {}; let geral = 0; const eco: EcoPush[] = [];
   for (const id of [...new Set(ids)].slice(0, MAX_MEDIDAS)) {
@@ -242,13 +243,15 @@ export function efeitoDeAudiencia(a: Audiencia, props: Proposta[], vers: Veredit
 
 /* ───────────── reunir tudo numa lista de efeitos ───────────── */
 export interface FonteEfeitos { atos: Ato[]; projetos: Projeto[]; decisoes: Record<string, Decisao>; derrubadas: Record<string, number>; legisladores: number; acoes: AcaoLog[]; audiencias: Audiencia[]; propostas: Proposta[]; vereditos: Veredito[] }
-export function reunirEfeitos(f: FonteEfeitos, now: number): { efeitos: Efeito[]; sancionadas: Record<string, number> } {
+export function reunirEfeitos(f: FonteEfeitos, now: number, tk?: Pick<TickCfg, 'on' | 'hora'> | null): { efeitos: Efeito[]; sancionadas: Record<string, number> } {
   const out: Efeito[] = [], sancionadas: Record<string, number> = {};
   for (const a of f.atos) { if (a.projetoId || !a.medidas?.length || !ATO_COM_EFEITO.includes(a.kind)) continue; out.push(efeitoDeMedidas(a.medidas, { id: `ato-${a.id}`, at: a.at, tipo: a.escopo === 'estadual' ? 'estadual' : (a.kind as EfeitoTipo), titulo: a.title, autor: a.by.uid, ufs: a.escopo === 'estadual' ? a.ufs : undefined })); }
   for (const p of f.projetos) { const d = f.decisoes[p.id], st = statusDe(p, d, now, { votosDerrubada: f.derrubadas[p.id] ?? 0, legisladores: f.legisladores }), e = efeitoDeProjeto(p, d, st); if (e) { out.push(e); if (p.tipo === 'pl') sancionadas[p.autor.uid] = (sancionadas[p.autor.uid] ?? 0) + 1; } }
   for (const l of f.acoes) { const e = efeitoDeAcao(l); if (e) out.push(e); }
   for (const a of f.audiencias) { const e = efeitoDeAudiencia(a, f.propostas.filter((p) => p.aud === a.id), f.vereditos, now); if (e) out.push(e); }
-  return { efeitos: out.sort((a, b) => a.at - b.at), sancionadas };
+  // TICK: a lei é publicada na hora (Diário, Discord, WhatsApp), mas os EFEITOS (aprovação, economia, voto) só valem a partir do próximo tick
+  const vig = tk?.on ? out.map((e) => ({ ...e, at: vigoraEm(e.at, tk), feito: e.at })) : out;
+  return { efeitos: vig.sort((a, b) => a.at - b.at), sancionadas };
 }
 /** onde está o candidato de um uid (para o motor ligar leis e governo ao voto) */
 export const candidateOfUid = (cands: (Candidate | undefined)[]) => { const m = new Map<string, string>(); cands.forEach((c) => { if (c?.uid && !m.has(c.uid)) m.set(c.uid, c.id); }); return (u: string) => m.get(u); };

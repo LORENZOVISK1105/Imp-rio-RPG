@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { pushAction } from '@/lib/actions';
 import { CUSTO_VERBA } from '@/lib/eco/catalog';
+import { fmtTick, proximoTick } from '@/lib/tick';
 import { ACTION, TEMAS, resolve, type LogEntry, type Metrics, type Outcome } from '@/lib/campaign';
 import { ELECTION_ID } from '@/lib/firebase';
 import { chime, dropSound, errorSound, penSound } from '@/lib/sounds';
@@ -15,7 +16,7 @@ const Delta = ({ v, label, good }: { v: number; label: string; good: boolean }) 
 
 /** O fluxo de uma ação: escolher os detalhes → “rolar” a ação (suspense) → resultado com os efeitos. Grava no banco quando a ação é executada. */
 export interface EcoBridge { camp: number; pay: (v: number, memo: string) => Promise<{ ok: boolean; error?: string }>; receive: (v: number, memo: string) => Promise<{ ok: boolean; error?: string }> }
-export function ActionModal({ kind, uid, actor, self, nth, rivals, all, nameOf, myUf, eco, onClose }: { eco?: EcoBridge | null; kind: ActionKind; uid: string; actor?: string; self?: Metrics; nth: number; rivals: Candidate[]; all: Candidate[]; nameOf: (id: string) => string; myUf?: UF | ''; onClose: () => void }) {
+export function ActionModal({ tk, kind, uid, actor, self, nth, rivals, all, nameOf, myUf, eco, onClose }: { tk?: { on: boolean; hora: number } | null; eco?: EcoBridge | null; kind: ActionKind; uid: string; actor?: string; self?: Metrics; nth: number; rivals: Candidate[]; all: Candidate[]; nameOf: (id: string) => string; myUf?: UF | ''; onClose: () => void }) {
   const d = ACTION[kind], [uf, setUf] = useState<UF | ''>(myUf ?? ''), [alvo, setAlvo] = useState(''), [tema, setTema] = useState<string>(TEMAS[0]), [stage, setStage] = useState<'cfg' | 'roll' | 'out'>('cfg'), [out, setOut] = useState<Outcome | null>(null), [err, setErr] = useState(''), [tick, setTick] = useState(0);
   const targets = d.alvo === 'rival' ? rivals : all.filter((c) => c.id !== actor), me = useMemo(() => actor ?? '', [actor]);
   useEffect(() => { if (stage !== 'roll') return; const t = setInterval(() => { setTick((n) => n + 1); penSound(); }, 260); return () => clearInterval(t); }, [stage]);
@@ -53,7 +54,15 @@ export function ActionModal({ kind, uid, actor, self, nth, rivals, all, nameOf, 
             <div style={{ fontSize: 64, animation: 'cp-spin 1.2s linear infinite' }}>🎲</div>
             <b className="mono" style={{ fontSize: 14, opacity: 0.85 }}>{['A plateia está chegando…', 'Os repórteres se aproximam…', 'Ajustando o microfone…', 'As redes estão de olho…', 'Contando os presentes…'][tick % 5]}</b>
           </div>)}
-        {stage === 'out' && out && (
+        {stage === 'out' && out && tk?.on && (
+          <div style={{ display: 'grid', gap: 10, marginTop: 14, animation: 'cp-rise .4s both' }}>
+            <div style={{ borderRadius: 12, padding: 14, background: 'rgba(250,204,21,.12)', border: '1px solid #facc15' }}>
+              <b style={{ fontSize: 20 }}>⏳ Ação registrada</b>
+              <p style={{ marginTop: 4 }}>O resultado desta ação entra no site no próximo tick: <b>{fmtTick(proximoTick(Date.now(), tk.hora))}</b>. Até lá a sua aprovação e a dos rivais continuam como estão.</p>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button className="botao botao--primario" onClick={onClose}>Continuar</button></div>
+          </div>)}
+        {stage === 'out' && out && !tk?.on && (
           <div style={{ display: 'grid', gap: 10, marginTop: 14, animation: 'cp-rise .4s both' }}>
             <div style={{ borderRadius: 12, padding: 14, background: bad ? 'rgba(239,68,68,.14)' : 'rgba(16,185,129,.14)', border: `1px solid ${bad ? '#ef4444' : '#10b981'}` }}>
               <b style={{ fontSize: 20 }}>{out.flags.includes('viral') ? '🚀 ' : bad ? '⚠️ ' : '✅ '}{out.title}</b>

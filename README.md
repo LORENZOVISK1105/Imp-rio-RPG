@@ -79,3 +79,21 @@ Ative em **Admin → Economia** (escolha a duração do “mês” do jogo — 2
 - **Fase errada** em Campanha/Candidatura (“Apuração em andamento” mesmo com a eleição encerrada).
 - **Celular**: Resultados e outras 3 telas alargavam a página; grades com colunas mínimas de 200–360 px estouravam em telas de 320 px; abas do Admin ficavam cortadas.
 - Preview em memória: faltavam `query`, `push` e afins.
+
+---
+
+## Tick diário (8h de Brasília) — o que muda e como ligar
+
+**Regra:** com o tick **ligado**, tudo o que o jogador faz durante o dia só entra no site no próximo tick (8h). Ficam em tempo real: **votar, apurar e os anúncios** (Diário, Discord, WhatsApp). O tick vem **desligado**; o admin liga em **Admin → Tick diário** depois de conferir o servidor.
+
+| Área | Durante o dia | No tick das 8h |
+|---|---|---|
+| **Economia** (trabalho, saque, Pix, bolsa*, bens, empresa, submundo…) | valida na hora (saldo/regras) e entra numa **fila** (`eco/fila`); dá para cancelar | o servidor aplica a fila na ordem, liquida os meses, entrega os Pix e atualiza o ranking |
+| **Campanha** | registra, gasta energia/verba e mostra “⏳ aguardando o tick” | métricas dos candidatos e votos simulados passam a contar o efeito |
+| **Gabinete** (leis, decretos, ações, audiências) | publica e anuncia na hora (Diário/Discord/WhatsApp) | aprovação, choques da economia e opinião dos eleitores passam a valer |
+
+\* a bolsa pode continuar na hora: Admin → Tick → “Compra e venda na bolsa continuam na hora”.
+
+**Como funciona por dentro:** `lib/tick.ts` (relógio), `lib/motor.ts` (o motor do servidor: aplica cada ação **como se fosse no instante em que foi feita**, mas só grava no tick; recusa o que falha; é seguro contra repetição), `app/api/motor/route.ts` (o endereço que o Vercel Cron chama; também roda se um visitante abrir o site depois das 8h e o tick estiver atrasado), `vercel.json` (cron às 11:00 UTC = 8h de Brasília). Os efeitos de campanha/Gabinete são calculados a partir do horário em que passam a valer (`vigoraEm`), então todo navegador e o servidor chegam aos mesmos números sem precisar “rodar” nada para eles.
+
+**Testes:** `npm run test:tick` (relógio, fila, ordem, recusa, Pix, queda no meio sem duplicar, trava, desligar com fila cheia).

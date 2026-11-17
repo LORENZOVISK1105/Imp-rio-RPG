@@ -7,6 +7,7 @@ import type { Ato } from './gabinete';
 import type { Ind, Shock } from './eco/types';
 import { worldAt } from './eco/world';
 import type { EcoCfg } from './eco/types';
+import { useTick } from './tickStore';
 import { unitOf, aprovacao, aprovSerie, reunirEfeitos, shocksFrom, type AcaoLog, type Audiencia, type Decisao, type Mandato, type Projeto, type Proposta, type Veredito, type Efeito } from './rpg';
 
 /**
@@ -44,9 +45,9 @@ export const useRpg = create<RpgStore>((set) => ({
 
 /** tudo que o governo fez que pesa agora: efeitos, choques da economia e aprovação */
 export function useGoverno$(now: number) {
-  const s = useRpg(); useEffect(() => s.connect(ELECTION_ID), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const s = useRpg(), tk = useTick(); useEffect(() => s.connect(ELECTION_ID), []); // eslint-disable-line react-hooks/exhaustive-deps
   const legisladores = s.mandatos.filter((m) => m.office === 'senador' || m.office === 'deputado').length;
-  const r = useMemo(() => reunirEfeitos({ atos: s.atos, projetos: s.projetos, decisoes: s.decisoes, derrubadas: s.derrubadas, legisladores, acoes: s.acoes, audiencias: s.audiencias, propostas: s.propostas, vereditos: s.vereditos }, Math.floor(now / 1000) * 1000), [s.atos, s.projetos, s.decisoes, s.derrubadas, legisladores, s.acoes, s.audiencias, s.propostas, s.vereditos, now]);
+  const r = useMemo(() => reunirEfeitos({ atos: s.atos, projetos: s.projetos, decisoes: s.decisoes, derrubadas: s.derrubadas, legisladores, acoes: s.acoes, audiencias: s.audiencias, propostas: s.propostas, vereditos: s.vereditos }, Math.floor(now / 1000) * 1000, tk), [tk.on, tk.hora, s.atos, s.projetos, s.decisoes, s.derrubadas, legisladores, s.acoes, s.audiencias, s.propostas, s.vereditos, now]);
   const govShocks = useMemo(() => shocksFrom(r.efeitos, s.ecoCfg), [r.efeitos, s.ecoCfg]);
   const ind: Ind | undefined = useMemo(() => (s.ecoCfg ? worldAt(s.ecoCfg, [...s.adminShocks, ...govShocks], now || Date.now()).ind : undefined), [s.ecoCfg, s.adminShocks, govShocks, now]);
   const unit = unitOf(s.ecoCfg), aprov = useMemo(() => aprovacao(r.efeitos, now || Date.now(), { unit, ind }), [r.efeitos, now, unit, ind]);

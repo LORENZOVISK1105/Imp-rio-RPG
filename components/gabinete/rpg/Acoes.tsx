@@ -6,6 +6,8 @@ import { ACOES, RESULTADO, cooldownLeft, resolverAcao, fmtPrazo, type AcaoDef, t
 import { STATES, UFS, type UF } from '@/lib/states';
 import type { Ind } from '@/lib/eco/types';
 import { tocar } from '@/lib/rpgSound';
+import { fmtTick, tickDe } from '@/lib/tick';
+import { useTick } from '@/lib/tickStore';
 import { enviarAosCanais } from './envio';
 import type { Sala } from './tipos';
 import { Cena, confete, useAgora } from './ui';
@@ -39,7 +41,7 @@ function Cenario({ def, sala, aprov, ind, onClose }: { def: AcaoDef; sala: Sala;
     } catch { setErro('Não foi possível registrar a jogada. Confira seu acesso ao Gabinete.'); setFase('escolher'); }
   };
   const divulgar = async (id: string) => { if (!log) return; const c = sala.canais.find((x) => x.id === id); if (!c) return; const ato: Ato = { id: log.id, kind: 'anuncio', at: log.at, year: new Date(log.at).getFullYear(), title: log.manchete, ementa: `${def.emoji} ${def.nome}`, body: RESULTADO[log.res].rotulo + '.', articles: [], by: { uid: sala.uid, name: sala.nome, cargo: sala.cargo } }; const f = await enviarAosCanais([c], ato); setEnvio(f.length ? `⚠️ ${f[0]}` : `Divulgado em ${c.name}.`); };
-  const r = log ? RESULTADO[log.res] : null;
+  const tk = useTick(), r = log ? RESULTADO[log.res] : null;
   return (
     <Cena onClose={onClose} titulo={def.nome}>
       <div className="rpg-cartao" style={{ background: 'rgba(0,0,0,.4)' }}>
@@ -55,7 +57,7 @@ function Cenario({ def, sala, aprov, ind, onClose }: { def: AcaoDef; sala: Sala;
         {fase === 'rolando' && <div className="rpg-tela" aria-live="polite"><div><div className="rpg-tela__emoji">{def.cena === 'tv' ? '📡' : def.cena === 'mapa' ? '🛰️' : def.cena === 'fita' ? '✂️' : '🗂️'}</div><p style={{ margin: '10px 0 0', fontWeight: 700 }}>{corte ? 'A fita foi cortada!' : def.cena === 'tv' ? '🔴 AO VIVO — as câmeras estão ligadas…' : 'Aguarde o desfecho…'}</p></div></div>}
         {fase === 'fim' && log && r && (<>
           <div className="rpg-tela"><div><div className="rpg-tela__emoji">{def.emoji}</div><p className="rpg-manchete">{log.manchete}</p><span className="rpg-resultado" style={{ color: r.cor }}>{r.emoji} {r.rotulo}</span></div></div>
-          <p className="rpg-muted" style={{ marginTop: 10 }}>{log.res === 'ruim' ? 'A aprovação cai e a economia sente o tranco.' : log.res === 'neutro' ? 'Quase nada muda.' : 'A aprovação sobe e os efeitos já entram no motor.'} A manchete saiu no Diário Oficial.</p>
+          <p className="rpg-muted" style={{ marginTop: 10 }}>{tk.on ? `Os efeitos desta jogada entram no motor no tick de ${fmtTick(tickDe(log.at, tk.hora))}.` : log.res === 'ruim' ? 'A aprovação cai e a economia sente o tranco.' : log.res === 'neutro' ? 'Quase nada muda.' : 'A aprovação sobe e os efeitos já entram no motor.'} A manchete saiu no Diário Oficial.</p>
           {envio && <p role="status" className="rpg-muted">{envio}</p>}
           <div className="rpg-linhabtn" style={{ marginTop: 8 }}>{sala.canais.map((c) => <button key={c.id} className="rpg-btn" onClick={() => void divulgar(c.id)}>{c.kind === 'discord' ? '💬' : '🟢'} Divulgar em {c.name}</button>)}<button className="rpg-btn rpg-btn--ouro" onClick={onClose}>Voltar à mesa</button></div>
         </>)}

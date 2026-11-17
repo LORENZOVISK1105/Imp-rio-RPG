@@ -2,7 +2,8 @@
 import { get, ref } from 'firebase/database';
 import { useMemo, useState } from 'react';
 import { deleteSurvey, publishApproval, publishPoll, saveSurvey } from '@/lib/actions';
-import { campaignOpinion, mergeOpinion } from '@/lib/campaign';
+import { campaignOpinion, logEfetivo, mergeOpinion } from '@/lib/campaign';
+import { useTick } from '@/lib/tickStore';
 import { fromLocalInput, toLocalInput } from '@/lib/calendarFmt';
 import { useAnswers, useCampanha, useParticipacao, useSurveys, usePolls } from '@/lib/data';
 import { db, ELECTION_ID } from '@/lib/firebase';
@@ -20,7 +21,7 @@ import { Aviso, Campo, Cartao, Vazio } from '@/components/ui2/kit';
 const H = 3_600_000, newSid = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 /** PESQUISAS — o admin abre o questionário, acompanha a participação e, quando fecha, gera o resultado (real, com ou sem o eleitorado fictício) e publica. */
 export function AdminPesquisas() {
-  const { user } = useAuth(), { races, meta, now } = useApuracao(), surveys = useSurveys(ELECTION_ID), part = useParticipacao(ELECTION_ID, user?.uid), polls = usePolls(ELECTION_ID), log = useCampanha(ELECTION_ID);
+  const tkc = useTick(), { user } = useAuth(), { races, meta, now } = useApuracao(), surveys = useSurveys(ELECTION_ID), part = useParticipacao(ELECTION_ID, user?.uid), polls = usePolls(ELECTION_ID), log = useCampanha(ELECTION_ID);
   const [f, setF] = useState<{ kind: SurveyKind; title: string; instituteId: string; contractor: string; office: Office; uf: UF | ''; round: 1 | 2; opens: number; closes: number; target: number }>({ kind: 'intencao', title: 'Intenção de voto para presidente', instituteId: INSTITUTES[0].id, contractor: 'Jornal Nacional', office: 'presidente', uf: '', round: 1, opens: now, closes: now + 24 * H, target: 100 });
   const [sel, setSel] = useState<string | null>(null), [npc, setNpc] = useState(true), [npcN, setNpcN] = useState(1500), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null), [busy, setBusy] = useState(false);
   const answers = useAnswers(ELECTION_ID, sel), cur = surveys.find((s) => s.id === sel);
@@ -32,7 +33,7 @@ export function AdminPesquisas() {
     if (!answers.length && !(s.kind === 'intencao' && npc)) throw new Error('Ainda não há respostas.');
     if (s.kind === 'aprovacao') { await publishApproval(ELECTION_ID, approvalFrom(s, answers, Date.now())); return; }
     const fo = (await get(ref(db, `elections/${ELECTION_ID}/opinion/json`))).val() as string | null; let op: Opinion | undefined; try { op = fo ? (JSON.parse(fo) as Opinion) : undefined; } catch { /* sem fatos */ }
-    const opinion = mergeOpinion(op, campaignOpinion(log, races, Date.now()));
+    const opinion = mergeOpinion(op, campaignOpinion(logEfetivo(log, Date.now(), tkc), races, Date.now()));
     const { poll } = buildPoll({ instituteId: s.instituteId, office: s.office, uf: s.uf, n: npcN, contractor: s.contractor }, { races, opinion, round: s.round, now: Date.now(), previous: polls.filter((p) => p.office === s.office && p.uf === s.uf), contractor: s.contractor, transfer: meta ? parseTransfer(meta) : undefined }, { useNpc: npc, real: answers.length ? realFrom(answers) : null, npcN });
     await publishPoll(ELECTION_ID, poll);
   }, 'Resultado publicado na aba Pesquisas.');

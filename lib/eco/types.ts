@@ -22,6 +22,8 @@ export interface P {
   loans: Loan[]; cdb: Cdb[]; bens: Bem[]; acoes: Record<string, { qtd: number; pm: number }>; empresa: Empresa | null;
   segredos: Segredo[]; presoAte: number; moradia: Moradia; cargo: Cargo | null; fundo: boolean;
   atraso: number; score: number; xp: number; trab: Record<string, number>; saque: { dia: number; total: number };
+  /** TICK: último tick processado neste jogador e os ids (fila e Pix) já aplicados nele — é o que impede aplicar a mesma ação duas vezes se o servidor cair no meio */
+  tk?: number; tkIds?: string[];
 }
 export interface Ctx { cfg: EcoCfg; now: number; w: WorldView; uid: string }
 export interface WorldView { month: number; tick: number; ind: Ind; ind_at: (m: number) => Ind; imob_at: (m: number) => number; price: (id: string, tick?: number) => number; history: (id: string, n: number, step?: number) => number[] }

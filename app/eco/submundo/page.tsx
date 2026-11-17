@@ -19,6 +19,7 @@ function Corpo({ e }: { e: ReturnType<typeof useEco> }) {
         const fazer = async (id: string) => {
           setRoll(id); await new Promise((r) => setTimeout(r, 1800)); const r = await e.go({ t: 'crime', kind: id }); setRoll(null);
           if (!r.ok) return push({ icon: '⛔', text: r.error ?? 'Não deu', tone: 'bad' });
+          if (r.pendente) return push({ icon: '⏳', text: 'Jogada registrada', sub: 'O resultado (e o risco) saem no próximo tick, às 8h.', tone: 'info' });
           if (r.out?.ok) show('stamp', 'Deu certo', { sub: `+${brl(Number(r.out.valor), 0)} em dinheiro sujo` }); else show('siren', 'PRESO EM FLAGRANTE', { tone: 'bad', sub: `Multa de ${brl(Number(r.out?.multa ?? 0), 0)} e ${Math.round(40)} min de cadeia` });
         };
         return (

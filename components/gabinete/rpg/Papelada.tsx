@@ -4,6 +4,8 @@ import { publishAto } from '@/lib/actions';
 import { KIND, MAX, newId, nextNumber, numeral, validateAto, whatsappText, waLink, type Ato, type AtoKind } from '@/lib/gabinete';
 import { ATO_COM_EFEITO, type Assin } from '@/lib/rpg';
 import { tocar } from '@/lib/rpgSound';
+import { fmtTick, tickDe } from '@/lib/tick';
+import { useTick } from '@/lib/tickStore';
 import { PapelAto } from './Documento';
 import { enviarAosCanais } from './envio';
 import type { Sala } from './tipos';
@@ -34,7 +36,7 @@ export function Papelada({ sala, atos, inicial, onClose }: { sala: Sala; atos: A
   const [a, setA] = useState<Ato>(() => ({ ...blank(inicial?.kind ?? 'decreto', sala.now), ...(inicial?.title ? { title: inicial.title } : {}), ...(inicial?.body ? { body: inicial.body } : {}), ...(inicial?.ementa ? { ementa: inicial.ementa } : {}), ...(inicial?.articles ? { articles: inicial.articles } : {}) }));
   const [passo, setPasso] = useState<'pasta' | 'papel' | 'assinar' | 'pronto'>(inicial?.kind ? 'papel' : 'pasta'), [medidas, setMedidas] = useState<string[]>(inicial?.medidas ?? []);
   const [pessoa, setPessoa] = useState(''), [cargoP, setCargoP] = useState(''), [diario, setDiario] = useState(true), [sel, setSel] = useState<string[]>([]), [erro, setErro] = useState(''), [falhas, setFalhas] = useState<string[]>([]), [pub, setPub] = useState<Ato | null>(null), [enviado, setEnviado] = useState('');
-  const foto = useRef<HTMLDivElement>(null), k = KIND[a.kind];
+  const tk = useTick(), foto = useRef<HTMLDivElement>(null), k = KIND[a.kind];
   const set = <K extends keyof Ato>(key: K, v: Ato[K]) => setA((x) => ({ ...x, [key]: v }));
   const comEfeito = ATO_COM_EFEITO.includes(a.kind);
   const pessoaObj = useMemo(() => (a.kind === 'nomeacao' && pessoa ? { uid: pessoa, name: sala.dir.find((d) => d.uid === pessoa)?.name ?? '', cargo: cargoP, photo: `/api/foto/${pessoa}` } : undefined), [a.kind, pessoa, cargoP, sala.dir]);
@@ -95,7 +97,7 @@ export function Papelada({ sala, atos, inicial, onClose }: { sala: Sala; atos: A
           <PapelAto ato={pub} carimbo={<Carimbo cor="verde">Publicado</Carimbo>} />
           <div className="rpg-cartao" style={{ background: 'rgba(0,0,0,.35)' }}>
             <b>✅ {numeral(pub)} em vigor.</b> {diario ? 'Já está no Diário Oficial.' : ''} {enviado}
-            {comEfeito && pub.medidas?.length ? <p className="rpg-muted">Os efeitos já estão sendo aplicados: veja o Painel do governo e a economia nos próximos meses do jogo.</p> : null}
+            {comEfeito && pub.medidas?.length ? <p className="rpg-muted">{tk.on ? <>O ato já está publicado e anunciado, mas os <b>efeitos</b> (aprovação, economia e votos) entram em vigor no tick de <b>{fmtTick(tickDe(pub.at, tk.hora))}</b>.</> : 'Os efeitos já estão sendo aplicados: veja o Painel do governo e a economia nos próximos meses do jogo.'}</p> : null}
             {falhas.map((f) => <p key={f} role="alert" style={{ color: '#fca5a5', margin: '4px 0' }}>⚠️ {f}</p>)}
             <div className="rpg-linhabtn" style={{ marginTop: 8 }}>
               {sala.canais.map((c) => <button key={c.id} className="rpg-btn" onClick={() => void reenviar(c.id)}>{c.kind === 'discord' ? '💬' : '🟢'} Reenviar a {c.name}</button>)}

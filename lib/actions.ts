@@ -10,6 +10,7 @@ import type { UF } from './states';
 import type { CandOffice } from './seats';
 import type { Candidate, Endorse, Opinion, Races, Snapshot } from './types';
 import type { Ato } from './gabinete';
+import { tickCfg } from './tick';
 import type { AcaoLog, Audiencia, Decisao, Projeto, Proposta, Veredito } from './rpg';
 
 const base = (eid: string) => `elections/${eid}`;
@@ -86,7 +87,7 @@ export async function freezePlan(eid: string) {
   const [campanha, polls, approvals] = await Promise.all(['campanha', 'polls', 'approvals'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
   const [ecoCfg, ecoShocks, ecoNews] = await Promise.all(['eco/config', 'eco/shocks', 'eco/news'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
   const [gab, mandatos, governo] = await Promise.all(['gabinete', 'mandatos', 'governo'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
-  const opinion = finalOpinion({ facts, campanha, polls, approvals, races: R, at: m.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { gabinete: gab, mandatos, governo } });
+  const opinion = finalOpinion({ facts, campanha, polls, approvals, races: R, at: m.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { gabinete: gab, mandatos, governo }, tick: tickCfg((await get(ref(db, `${base(eid)}/tick`))).val()) });
   await set(ref(db, `${base(eid)}/plan`), planDoc({ races: R, ballots, opinion, playersTotal, salt: serverTimestamp() }));
 }
 

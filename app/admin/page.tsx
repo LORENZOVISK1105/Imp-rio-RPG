@@ -19,13 +19,14 @@ import { AnunciosAdmin } from '@/components/admin/Anuncios';
 import { BannersAdmin } from '@/components/admin/Banners';
 import { AdminPesquisas } from '@/components/pesquisas/AdminPesquisas';
 import { EconomiaAdmin } from '@/components/admin/Economia';
+import { TickAdmin } from '@/components/admin/Tick';
 
-type Tab = 'cronograma' | 'candidaturas' | 'anuncios' | 'banners' | 'pesquisas' | 'economia' | 'apuracao' | 'eleitores' | 'fatos' | 'acesso';
+type Tab = 'cronograma' | 'candidaturas' | 'anuncios' | 'banners' | 'pesquisas' | 'economia' | 'tick' | 'apuracao' | 'eleitores' | 'fatos' | 'acesso';
 const H = 3_600_000;
 /** PAINEL ADMIN — monta o cronograma, acompanha o motor, testa a urna e a apuração. O admin NÃO cria candidatos nem escolhe o fim da apuração. */
 export default function Admin() {
   const { user } = useAuth(), [tab, setTab] = useState<Tab>('cronograma');
-  const tabs: [Tab, string][] = [['cronograma', 'Cronograma'], ['candidaturas', 'Candidaturas'], ['anuncios', 'Anúncios'], ['banners', 'Banners ao vivo'], ['pesquisas', 'Pesquisas'], ['economia', 'Economia'], ['apuracao', 'Urna & Apuração'], ['eleitores', 'Eleitores'], ['fatos', 'Fatos'], ['acesso', 'Acesso']];
+  const tabs: [Tab, string][] = [['cronograma', 'Cronograma'], ['candidaturas', 'Candidaturas'], ['anuncios', 'Anúncios'], ['banners', 'Banners ao vivo'], ['pesquisas', 'Pesquisas'], ['economia', 'Economia'], ['tick', 'Tick diário'], ['apuracao', 'Urna & Apuração'], ['eleitores', 'Eleitores'], ['fatos', 'Fatos'], ['acesso', 'Acesso']];
   return (
     <>
       <Cabecalho titulo="Painel Admin" />
@@ -36,6 +37,7 @@ export default function Admin() {
       {tab === 'banners' && <BannersAdmin />}
       {tab === 'pesquisas' && <AdminPesquisas />}
       {tab === 'economia' && <EconomiaAdmin />}
+      {tab === 'tick' && <TickAdmin />}
       {tab === 'apuracao' && <Apuracao />}
       {tab === 'eleitores' && <Eleitores />}
       {tab === 'fatos' && <Fatos />}

@@ -4,6 +4,8 @@ import { decidirProjeto, publishAto } from '@/lib/actions';
 import { newId, nextNumber, type Ato } from '@/lib/gabinete';
 import { CARGO_CURTO, MEDIDA, STATUS_LABEL, fmtPrazo, prazoRestante, statusDe, type Assin, type Decisao, type Projeto } from '@/lib/rpg';
 import { tocar } from '@/lib/rpgSound';
+import { fmtTick, tickDe } from '@/lib/tick';
+import { useTick } from '@/lib/tickStore';
 import { PapelProjeto } from './Documento';
 import { enviarAosCanais } from './envio';
 import type { Sala } from './tipos';
@@ -41,7 +43,7 @@ export function Entrada({ sala, d, onClose }: { sala: Sala; d: DadosEntrada; onC
 const PRAZO_TXT = '72 horas';
 
 function Despacho({ sala, p, d, status, onClose }: { sala: Sala; p: Projeto; d: DadosEntrada; status: ReturnType<typeof statusDe>; onClose: () => void }) {
-  const dec = d.decisoes[p.id], [modo, setModo] = useState<'ler' | 'sancionar' | 'vetar' | 'atender' | 'negar'>('ler'), [razoes, setRazoes] = useState(''), [erro, setErro] = useState(''), [sel, setSel] = useState<string[]>([]), [ok, setOk] = useState<{ ato?: Ato; d: Decisao } | null>(null), [falhas, setFalhas] = useState<string[]>([]);
+  const tk = useTick(), dec = d.decisoes[p.id], [modo, setModo] = useState<'ler' | 'sancionar' | 'vetar' | 'atender' | 'negar'>('ler'), [razoes, setRazoes] = useState(''), [erro, setErro] = useState(''), [sel, setSel] = useState<string[]>([]), [ok, setOk] = useState<{ ato?: Ato; d: Decisao } | null>(null), [falhas, setFalhas] = useState<string[]>([]);
   const foto = useRef<HTMLDivElement>(null), ofi = p.tipo === 'oficio', pend = status === 'aguardando' && !dec;
   const decidir = async (ass: Assin, tipo: Decisao['tipo']) => {
     const at = Date.now(), pres = { uid: sala.uid, name: sala.nome };
@@ -76,7 +78,7 @@ function Despacho({ sala, p, d, status, onClose }: { sala: Sala; p: Projeto; d: 
           {(modo !== 'vetar' || razoes.trim().length >= 5) ? <Canetaco nome={sala.nome} cor={modo === 'sancionar' || modo === 'atender' ? 'verde' : 'verm'} rotulo={modo === 'sancionar' ? 'Sancionar com o canetaço' : modo === 'vetar' ? 'Vetar com o canetaço' : modo === 'atender' ? 'Atender' : 'Negar'} onAssinar={(a) => decidir(a, modo === 'sancionar' ? 'sancionou' : modo === 'vetar' ? 'vetou' : modo === 'atender' ? 'atendeu' : 'negou')} onCancel={() => setModo('ler')} /> : <><p className="rpg-muted">Escreva as razões do veto para liberar a assinatura.</p><button className="rpg-btn" onClick={() => setModo('ler')}>Cancelar</button></>}
         </div>
       )}
-      {ok && <div className="rpg-cartao" style={{ background: 'rgba(0,0,0,.35)' }}><b>{ok.d.tipo === 'sancionou' ? '✅ Lei sancionada e publicada no Diário Oficial.' : ok.d.tipo === 'vetou' ? '🛑 Veto registrado. O Congresso pode derrubá-lo.' : '📨 Resposta enviada ao governador.'}</b>{falhas.map((f) => <p key={f} role="alert" style={{ color: '#fca5a5', margin: '4px 0' }}>⚠️ {f}</p>)}<div className="rpg-linhabtn" style={{ marginTop: 8 }}><button className="rpg-btn rpg-btn--ouro" onClick={onClose}>Fechar</button></div></div>}
+      {ok && <div className="rpg-cartao" style={{ background: 'rgba(0,0,0,.35)' }}><b>{ok.d.tipo === 'sancionou' ? (tk.on ? `✅ Lei sancionada e publicada no Diário Oficial. Os efeitos entram em vigor no tick de ${fmtTick(tickDe(ok.d.at, tk.hora))}.` : '✅ Lei sancionada e publicada no Diário Oficial.') : ok.d.tipo === 'vetou' ? '🛑 Veto registrado. O Congresso pode derrubá-lo.' : '📨 Resposta enviada ao governador.'}</b>{falhas.map((f) => <p key={f} role="alert" style={{ color: '#fca5a5', margin: '4px 0' }}>⚠️ {f}</p>)}<div className="rpg-linhabtn" style={{ marginTop: 8 }}><button className="rpg-btn rpg-btn--ouro" onClick={onClose}>Fechar</button></div></div>}
       {ok?.ato && <div aria-hidden="true" data-sem-foto style={{ position: 'fixed', left: -12000, top: 0, width: 760, pointerEvents: 'none' }}><PapelProjeto ref={foto} p={p} d={ok.d} st={statusDe(p, ok.d, Date.now())} animar={false} /></div>}
     </Cena>
   );

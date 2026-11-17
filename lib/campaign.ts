@@ -9,6 +9,7 @@ import { UFS, STATES, type UF } from './states';
  *   • conhecimento, aprovação e rejeição de cada candidato (o termômetro do site);
  *   • o “momento” de cada candidato (nacional e por estado) que entra na simulação do voto dos 80% de eleitorado fictício.
  */
+import { vigoraEm } from './tick';
 export type ActionKind = 'comicio' | 'corpo' | 'panfleto' | 'post' | 'entrevista' | 'tv' | 'debate' | 'ataque' | 'resposta' | 'plano' | 'jantar' | 'alianca' | 'pesquisa' | 'apoiar' | 'rua' | 'denunciar';
 export interface ActionDef { id: ActionKind; label: string; emoji: string; desc: string; energia: number; verba: number; cooldown: number; uf?: boolean; alvo?: 'rival' | 'cand'; tema?: boolean; para: 'candidato' | 'eleitor'; risco: string }
 export const TEMAS = ['Economia', 'Saúde', 'Segurança', 'Educação', 'Emprego', 'Meio ambiente', 'Corrupção'] as const;
@@ -117,4 +118,10 @@ export function campaignOpinion(log: LogEntry[], races: Races, now: number): Opi
   // por estado: o que foi feito LÁ (efeitos com uf) além do nacional
   UFS.forEach((u) => { const ids = new Set<string>(); log.forEach((l) => l.out.effects.forEach((e) => { if (e.uf === u) ids.add(e.id); })); if (!ids.size) return; const all = [...races.presidente, ...(races.governador[u] ?? []), ...(races.senador[u] ?? [])].map((c) => c.id); const loc = (id: string) => raw(id, u) - raw(id); const mean = all.reduce((a, id) => a + loc(id), 0) / Math.max(1, all.length); all.forEach((id) => { const v = sq(0.6 * (loc(id) - mean)); if (v) (byState[u] ??= {})[id] = v; }); });
   return { momentum, byState };
+}
+
+/** TICK: a ação de campanha é registrada na hora (e gasta energia/verba na hora), mas o EFEITO nas métricas e nos votos só vale a partir do próximo tick. Devolve o log como o motor deve enxergá-lo. */
+export function logEfetivo(log: LogEntry[], now: number, tk?: { on: boolean; hora: number } | null): LogEntry[] {
+  if (!tk?.on) return log;
+  return log.filter((l) => vigoraEm(l.at, tk) <= now).map((l) => ({ ...l, at: vigoraEm(l.at, tk) }));
 }
