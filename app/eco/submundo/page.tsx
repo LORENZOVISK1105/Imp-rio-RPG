@@ -19,7 +19,6 @@ function Corpo({ e }: { e: ReturnType<typeof useEco> }) {
         const fazer = async (id: string) => {
           setRoll(id); await new Promise((r) => setTimeout(r, 1800)); const r = await e.go({ t: 'crime', kind: id }); setRoll(null);
           if (!r.ok) return push({ icon: '⛔', text: r.error ?? 'Não deu', tone: 'bad' });
-          if (r.pendente) return push({ icon: '⏳', text: 'Jogada registrada', sub: 'O resultado (e o risco) saem no próximo tick, às 8h.', tone: 'info' });
           if (r.out?.ok) show('stamp', 'Deu certo', { sub: `+${brl(Number(r.out.valor), 0)} em dinheiro sujo` }); else show('siren', 'PRESO EM FLAGRANTE', { tone: 'bad', sub: `Multa de ${brl(Number(r.out?.multa ?? 0), 0)} e ${Math.round(40)} min de cadeia` });
         };
         return (
@@ -30,7 +29,7 @@ function Corpo({ e }: { e: ReturnType<typeof useEco> }) {
               <div><small className="rotulo" style={{ opacity: 0.7 }}>ESQUEMAS ATIVOS</small><br /><b className="mono" style={{ fontSize: 28 }}>{p.segredos.length}</b></div>
               <small style={{ opacity: 0.75, maxWidth: 420 }}>Cada mês cada esquema pode vazar: a chance cresce com o valor{p.cargo ? ' (e com o seu cargo)' : ''}. Se vazar, o dinheiro é apreendido, há multa, cadeia e a notícia derruba a sua imagem na eleição.</small>
             </section>
-            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%, 230px), 1fr))', marginBottom: 12 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))', marginBottom: 12 }}>
               {CRIMES.map((c) => { const bloq = c.id === 'desvio' && !p.cargo; return (
                 <button key={c.id} type="button" disabled={preso || bloq || e.busy || roll !== null} onClick={() => void fazer(c.id)} className="cartao-jogo eco-card3d" style={{ textAlign: 'left', padding: 14, display: 'grid', gap: 4, opacity: preso || bloq ? 0.5 : 1, position: 'relative', overflow: 'hidden' }}>
                   <span style={{ fontSize: 34, animation: roll === c.id ? 'eco-spin 1s linear infinite' : undefined }}>{c.icone}</span><b>{c.nome}</b><small style={{ opacity: 0.7 }}>{c.nota}</small>

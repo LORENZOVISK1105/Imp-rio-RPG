@@ -137,9 +137,9 @@ export function LegadoResults(b: LegadoBoardProps) {
                 <p className="res__vagas">{b.office === 'senador' ? `${b.seats} ${b.seats === 1 ? 'vaga' : 'vagas'} · ${b.seats} ${b.seats === 1 ? 'voto' : 'votos'} por eleitor` : ''}</p>
               </div>
               <div className="res__totalizadas">
-                <p className="res__totalizadas-texto">Precincts apurados <b className="res__numero"><Num v={b.pct} d={2} suf="%" /></b></p>
+                <p className="res__totalizadas-texto">Urnas apuradas <b className="res__numero"><Num v={b.pct} d={2} suf="%" /></b></p>
                 <div className="res__trilho" aria-hidden="true"><span className="res__trilho-cheio" style={{ '--fracao': Math.min(1, b.pct / 100) } as CSSProperties} /></div>
-                <p className="res__hora">{stamp > 0 ? <>Última atualização <span className="res__numero">{hhmmss(stamp)}</span></> : 'Aguardando o início da apuração'}<span className="res__fim"> · {fim ? `encerrada às ${hhmm(b.endAt)}` : 'sem hora para acabar: a contagem termina no último precinct'}</span></p>
+                <p className="res__hora">{stamp > 0 ? <>Última atualização <span className="res__numero">{hhmmss(stamp)}</span></> : 'Aguardando o início da apuração'}<span className="res__fim"> · {fim ? `encerrada às ${hhmm(b.endAt)}` : 'sem hora para acabar: a contagem termina na última urna'}</span></p>
               </div>
             </div>
 
@@ -233,7 +233,7 @@ export function LegadoResults(b: LegadoBoardProps) {
                 return (
                   <button key={r.key} type="button" className="res__resumo" onClick={() => abrirDisputa(r.o, r.uf)}>
                     <div className="res__resumo-topo"><span className="res__resumo-cargo">{r.cargo}</span><span className="res__resumo-uf">{r.rotulo}</span></div>
-                    <div className="res__resumo-fracao"><span className="res__numero">{pt(r.pct, 2)}% dos precincts</span><div className="res__trilho"><span className="res__trilho-cheio" style={{ '--fracao': Math.min(1, r.pct / 100) } as CSSProperties} /></div></div>
+                    <div className="res__resumo-fracao"><span className="res__numero">{pt(r.pct, 2)}% das urnas</span><div className="res__trilho"><span className="res__trilho-cheio" style={{ '--fracao': Math.min(1, r.pct / 100) } as CSSProperties} /></div></div>
                     <div className="res__resumo-pessoas">
                       {top.map((x) => { const c = b.cmap[x.id]; if (!c) return null; return <div key={x.id} className="res__resumo-pessoa"><Retrato c={c} /><span><b>{c.name}</b><small>{c.party}</small></span><span className="res__resumo-pct res__numero">{pt(x.share * 100, 1)}%</span></div>; })}
                     </div>

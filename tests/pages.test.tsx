@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const snapOf = (v: unknown) => ({ val: () => v, exists: () => v !== null && v !== undefined, forEach: () => undefined });
-vi.mock('firebase/database', () => ({ ref: (_: unknown, p?: string) => p ?? '', onValue: (_p: string, cb: (s: unknown) => void) => { cb(snapOf(null)); return () => undefined; }, get: async () => snapOf(null), set: async () => undefined, update: async () => undefined, remove: async () => undefined, serverTimestamp: () => 1, runTransaction: async () => ({ committed: true }), getDatabase: () => ({}) }));
+vi.mock('firebase/database', () => ({ ref: (_: unknown, p?: string) => p ?? '', onValue: (_p: string, cb: (s: unknown) => void) => { cb(snapOf(null)); return () => undefined; }, get: async () => snapOf(null), set: async () => undefined, update: async () => undefined, remove: async () => undefined, serverTimestamp: () => 1, runTransaction: async () => ({ committed: true }), getDatabase: () => ({}), query: (r: unknown) => r, limitToLast: () => undefined, orderByChild: () => undefined, equalTo: () => undefined }));
 vi.mock('@/lib/firebase', () => ({ db: {}, auth: { currentUser: { getIdToken: async () => 't' } }, ELECTION_ID: 'e1', firebaseConfig: {} }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ user: { uid: 'u1', email: 'a@b.c', displayName: 'Lorenzo Teste', photoURL: null }, role: 'admin', loading: false, needsVerification: false, logout: async () => undefined }) }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ replace: () => undefined, push: () => undefined }) }));
@@ -36,7 +36,7 @@ function populate(stage: 'voting' | 'counting') {
 const reset = () => useApuracao.setState({ meta: null, planData: null, offices: null, races: { presidente: [], governador: {}, senador: {}, senSeats: 2 }, cmap: {}, engine: null, snap: null, phase: 'loading' });
 
 const pages: [string, () => Promise<{ default: React.ComponentType }>][] = [
-  ['Resumo', () => import('@/app/eleicoes/page')], ['Candidatos', () => import('@/app/eleicoes/candidatos/page')], ['Candidatura', () => import('@/app/candidatura/page')], ['Campanha', () => import('@/app/campanha/page')],
+  ['Resumo', () => import('@/app/eleicoes/page')], ['Candidatos', () => import('@/app/eleicoes/candidatos/page')], ['Candidatura', () => import('@/app/candidatura/page')], ['Campanha', () => import('@/app/campanha/page')], ['Governar', () => import('@/app/governar/page')], ['Debate', () => import('@/app/debate/page')],
   ['Calendário', () => import('@/app/temporada/calendario/page')], ['Gabinete', () => import('@/app/gabinete/page')], ['Diário', () => import('@/app/diario/page')], ['Pesquisas', () => import('@/app/eleicoes/pesquisas/page')], ['Perfil', () => import('@/app/perfil/page')], ['Admin', () => import('@/app/admin/page')], ['Urna', () => import('@/app/urna/page')],
 ];
 describe.each([['sem evento', null], ['votação aberta', 'voting'], ['apuração em andamento', 'counting']] as const)('páginas — %s', (_n, stage) => {

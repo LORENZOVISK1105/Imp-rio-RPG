@@ -41,7 +41,8 @@ export interface Poll {
 export interface Interview { n: number; p: Profile; answer: string; rej: string[]; secs: number }
 export interface PollSpec { instituteId: string; office: Office; uf?: UF; n?: number; contractor?: string }
 export interface PollCtx { races: Races; opinion?: Opinion; round: 1 | 2; now: number; previous?: Poll[]; contractor?: string; /** 2º turno: de onde vêm os votos dos eliminados (mesma base do resultado) */ transfer?: Transfer;
-  /** respostas REAIS dos jogadores (Forms): somadas à estimulada com o peso `weight` (0–1 = fatia delas no resultado) */ real?: RealVotes }
+  /** respostas REAIS dos jogadores (Forms): somadas à estimulada com o peso `weight` (0–1 = fatia delas no resultado) */ real?: RealVotes;
+  /** governo ativo (se houver): a pesquisa passa a avaliar o governo e a “rejeição do governo” */ governo?: GovCtx }
 export interface RealVotes { counts: Record<string, number>; bn: number; ns: number; weight: number; formsUrl?: string }
 
 const gauss = (key: string) => gaussian(mulberry32(hashSeed(key)));
@@ -57,6 +58,12 @@ function roundPct(vals: number[], dec: 0 | 1): number[] {
 }
 export const marginOf = (n: number) => 196 * Math.sqrt(0.25 / n);
 
+/** o governo ativo, para a pesquisa avaliar (humor = aprovação esperada de −1 a +1, vinda das ações, da economia e das crises do governante) */
+export interface GovCtx { nome: string; ideology: number; mood: number }
+const govBlock = (nome: string, g: number[], a: number, d: number, ns: number, n: number, dec: 0 | 1): Block => {
+  const pc = (v: number, t: number) => (dec ? Math.round((v / Math.max(1, t)) * 1000) / 10 : Math.round((v / Math.max(1, t)) * 100)), tot = Math.max(1, a + d + ns), col = ['#16a34a', '#84cc16', '#eab308', '#f97316', '#dc2626'], lab = ['Ótimo', 'Bom', 'Regular', 'Ruim', 'Péssimo'];
+  return { key: 'governo', title: `Avaliação do governo ${nome}`, subtitle: 'Resposta única, em %', question: `Como você avalia o governo de ${nome}?`, items: lab.map((l, i) => ({ id: `gov${i}`, label: l, party: '', color: col[i], pct: pc(g[i], n) })), extras: [{ label: 'Aprova', pct: pc(a, tot) }, { label: 'Desaprova (rejeição do governo)', pct: pc(d, tot) }, { label: 'Não sabe', pct: pc(ns, tot) }] };
+};
 export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews: Interview[] } {
   const inst = INSTITUTE[spec.instituteId], cands = racesFor(ctx.races, spec.office, spec.uf);
   if (!inst) throw new Error('Instituto desconhecido.');
@@ -76,7 +83,7 @@ export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews:
 
   // 3) as entrevistas, uma a uma (a mesma pessoa responde a todas as perguntas: estimulada, rejeição, 2º turno…)
   const order = [...T.keys()].sort((x, y) => T[y] - T[x]), pairs: [number, number][] = cands.length === 2 ? [[order[0], order[1]]] : [[order[0], order[1]], [order[0], order[2]], [order[1], order[2]]];
-  const K = cands.length, est = new Array(K + 2).fill(0), esp = new Array(K + 2).fill(0), rej = new Array(K + 3).fill(0), sec = pairs.map(() => new Array(4).fill(0)), cert = [0, 0];
+  const K = cands.length, est = new Array(K + 2).fill(0), rej = new Array(K + 3).fill(0), sec = pairs.map(() => new Array(4).fill(0)), cert = [0, 0], govN = [0, 0, 0, 0, 0]; let govA = 0, govD = 0, govNS = 0;
   const segKeys: SegKey[] = ['sexo', 'faixa', 'escolaridade', 'renda', 'regiao', 'religiao'], seg: Record<string, { n: number; v: number[] }> = {}, interviews: Interview[] = [];
   const cat = (k: SegKey, p: Profile) => (k === 'regiao' ? p.regiao : (p as unknown as Record<string, string>)[k]);
   for (let i = 0; i < n; i++) {
@@ -85,15 +92,22 @@ export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews:
     const pNS = Math.min(0.3, inst.undecided * low * old), pBN = 0.055 * (p.renda.startsWith('Até') ? 1.15 : 0.9), r = rng();
     const ans = r < pNS ? K + 1 : r < pNS + pBN ? K : (() => { let t = rng(), c = 0; for (; c < K - 1; c++) if ((t -= pr[c]) <= 0) break; return c; })();
     est[ans]++;
-    // espontânea (sem mostrar a lista): só cita quem lembra; os mais conhecidos aparecem mais
-    const rem = norm(pr.map((x, c) => Math.pow(x, 1.4) * (0.4 + T[c]))), pAns = 0.55 / low / old * (1.05), eAns = rng() < pAns ? (() => { let t = rng(), c = 0; for (; c < K - 1; c++) if ((t -= rem[c]) <= 0) break; return rng() < 0.12 ? K : c; })() : K + 1;
-    esp[eAns]++;
-    // rejeição (resposta múltipla estimulada)
-    const rj: string[] = [], rr = rng();
-    if (rr < 0.04) { rej[K]++; cands.forEach((c) => rj.push(c.id)); } else if (rr < 0.04 + 0.08) rej[K + 1]++; else if (rr < 0.15) rej[K + 2]++;
-    else { let any = false; cands.forEach((c, ci) => { const recog = Math.min(0.97, 0.4 + 1.3 * Math.sqrt(T[ci])), q = recog * sigmoid(3.2 * (Math.abs(ideo[ci] - l) - 0.62) - 1.2 * (ctx.opinion?.momentum[c.id] ?? 0) + 0.6); if (rng() < q) { rej[ci]++; rj.push(c.id); any = true; } }); if (!any) rej[K + 1]++; }
-    // 2º turno: cada cenário é um confronto direto; ~5% indecisos, ~7% branco/nulo
-    pairs.forEach(([x, y], si) => { const rs = rng(); const o = rs < 0.05 ? 3 : rs < 0.12 ? 2 : rng() < pr[x] / (pr[x] + pr[y]) ? 0 : 1; sec[si][o]++; });
+    // rejeição (resposta múltipla estimulada). Coerente com o voto: ninguém rejeita o candidato em quem votou
+    const rj: string[] = [], rjIdx = new Set<number>(), rr = rng();
+    if (ans >= K && rr < 0.04) { rej[K]++; cands.forEach((c, ci) => { rj.push(c.id); rjIdx.add(ci); }); } else if (rr < 0.04 + 0.08) rej[K + 1]++; else if (rr < 0.15) rej[K + 2]++;
+    else { let any = false; cands.forEach((c, ci) => { if (ci === ans) return; const recog = Math.min(0.97, 0.4 + 1.3 * Math.sqrt(T[ci])), q = recog * sigmoid(3.2 * (Math.abs(ideo[ci] - l) - 0.62) - 1.2 * (ctx.opinion?.momentum[c.id] ?? 0) + 0.6); if (rng() < q) { rej[ci]++; rj.push(c.id); rjIdx.add(ci); any = true; } }); if (!any) rej[K + 1]++; }
+    // 2º turno: derivado do MESMO eleitor (voto, rejeição e probabilidades): quem votou num dos dois fica com ele; quem rejeita um migra para o outro;
+    // quem rejeita os dois anula ou fica indeciso. ~5% indecisos e ~7% branco/nulo nos demais.
+    pairs.forEach(([x, y], si) => {
+      const rs = rng(), rx = rjIdx.has(x), ry = rjIdx.has(y); let o: number;
+      if (ans === x || ans === y) o = rs < 0.04 ? 3 : rs < 0.07 ? 2 : ans === x ? 0 : 1;
+      else if (rx && ry) o = rs < 0.5 ? 2 : rs < 0.8 ? 3 : rng() < pr[x] / (pr[x] + pr[y]) ? 0 : 1;
+      else if (rx !== ry) o = rs < 0.05 ? 3 : rs < 0.1 ? 2 : rs < 0.2 ? (rx ? 0 : 1) : rx ? 1 : 0;
+      else o = rs < 0.05 ? 3 : rs < 0.12 ? 2 : rng() < pr[x] / (pr[x] + pr[y]) ? 0 : 1;
+      sec[si][o]++;
+    });
+    // avaliação do governo (só quando há governo ativo): a mesma pessoa, pelo humor do país + a distância ideológica do governante
+    if (ctx.governo) { const g = ctx.governo, z = 1.25 * g.mood - 1.1 * (Math.abs(g.ideology - l) - 0.55) + (rng() + rng() + rng() - 1.5) * 1.6; govN[z > 1.1 ? 0 : z > 0.35 ? 1 : z > -0.35 ? 2 : z > -1.1 ? 3 : 4]++; if (rng() < 0.04) govNS++; else if (z > 0.05) govA++; else govD++; }
     // certeza do voto de quem escolheu candidato
     if (ans < K) cert[rng() < Math.min(0.92, 0.55 + 0.45 * pr[ans] + (p.idade < 25 ? -0.06 : 0.02)) ? 0 : 1]++;
     segKeys.forEach((k) => { const c = cat(k, p), e = (seg[`${k}|${c}`] ??= { n: 0, v: new Array(K + 2).fill(0) }); e.n++; e.v[ans]++; });
@@ -110,16 +124,15 @@ export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews:
   const mk = (counts: number[], extrasLabels: string[], dec: 0 | 1) => { const tot = counts.reduce((x, y) => x + y, 0), pcts = roundPct(counts.map((v) => (v / tot) * 100), dec); return { pcts, tot }; };
   const E = mk(est, ['', ''], inst.decimals), est_items = cands.map((c, i) => ({ ...item(c, E.pcts[i]), delta: prev && prevPct[c.id] !== undefined ? Math.round((E.pcts[i] - prevPct[c.id]) * 10) / 10 : undefined })).sort((x, y) => y.pct - x.pct);
   const validTot = est.slice(0, K).reduce((x, y) => x + y, 0), validP = roundPct(est.slice(0, K).map((v) => (v / validTot) * 100), inst.decimals), valid = cands.map((c, i) => item(c, validP[i])).sort((x, y) => y.pct - x.pct);
-  const S = mk(esp, [], inst.decimals), esp_items = cands.map((c, i) => item(c, S.pcts[i])).filter((x) => x.pct >= 0.5).sort((x, y) => y.pct - x.pct);
-  const rejPct = rej.slice(0, K).map((v) => Math.round((v / n) * 1000) / 10 * (inst.decimals ? 1 : 1)), rj_items = cands.map((c, i) => ({ ...item(c, inst.decimals ? rejPct[i] : Math.round(rejPct[i])) })).sort((x, y) => y.pct - x.pct);
+    const rejPct = rej.slice(0, K).map((v) => Math.round((v / n) * 1000) / 10 * (inst.decimals ? 1 : 1)), rj_items = cands.map((c, i) => ({ ...item(c, inst.decimals ? rejPct[i] : Math.round(rejPct[i])) })).sort((x, y) => y.pct - x.pct);
   const pc = (v: number) => (inst.decimals ? Math.round((v / n) * 1000) / 10 : Math.round((v / n) * 100));
   const scen: Block[] = pairs.map(([x, y], si) => { const q = mk(sec[si], [], inst.decimals); return { key: `segundo${si}`, title: `Segundo turno: ${cands[x].name} × ${cands[y].name}`, subtitle: 'Resposta estimulada e única, em %', question: `Se o segundo turno fosse entre ${cands[x].name} e ${cands[y].name}, em quem você votaria?`, items: [item(cands[x], q.pcts[0]), item(cands[y], q.pcts[1])], extras: [{ label: 'Branco/nulo/nenhum', pct: q.pcts[2] }, { label: 'Não sabe', pct: q.pcts[3] }] }; });
   const where = national ? 'Brasil' : spec.uf!;
   const blocks: Block[] = [
-    { key: 'estimulada', title: `Intenção de voto para ${OFFICE_LABEL[spec.office]}${seats > 1 ? ' (1º voto)' : ''}`, subtitle: `Estimulada e única, em % · ${where}`, question: `Se a eleição para ${OFFICE_LABEL[spec.office]} fosse hoje e os candidatos fossem estes, em quem você votaria?`, items: est_items, extras: [{ label: 'Branco/nulo/nenhum', pct: E.pcts[K] }, { label: 'Não sabe', pct: E.pcts[K + 1] }], valid },
-    { key: 'espontanea', title: `Intenção de voto para ${OFFICE_LABEL[spec.office]}`, subtitle: `Espontânea e única, em % · ${where}`, question: `Em quem você votaria para ${OFFICE_LABEL[spec.office]}? (sem mostrar a lista de candidatos)`, items: esp_items, extras: [{ label: 'Outros', pct: S.pcts[K] }, { label: 'Não sabe / não respondeu', pct: S.pcts[K + 1] }] },
+    { key: 'estimulada', title: `Intenção de voto para ${OFFICE_LABEL[spec.office]}${seats > 1 ? ' (1º voto)' : ''}`, subtitle: `Voto único, em % · ${where}`, question: `Se a eleição para ${OFFICE_LABEL[spec.office]} fosse hoje, em quem você votaria?`, items: est_items, extras: [{ label: 'Branco/nulo/nenhum', pct: E.pcts[K] }, { label: 'Não sabe', pct: E.pcts[K + 1] }], valid },
     { key: 'rejeicao', title: 'Rejeição', subtitle: `Estimulada e múltipla, em % · ${where}`, question: `Em quais desses candidatos você não votaria de jeito nenhum?`, items: rj_items, extras: [{ label: 'Rejeita todos', pct: pc(rej[K]) }, { label: 'Não rejeita nenhum', pct: pc(rej[K + 1]) }, { label: 'Não sabe', pct: pc(rej[K + 2]) }] },
     ...scen,
+    ...(ctx.governo ? [govBlock(ctx.governo.nome, govN, govA, govD, govNS, n, inst.decimals)] : []),
   ];
   const cols = order.slice(0, 4).map((c) => ({ id: cands[c].id, label: cands[c].name, color: cands[c].color }));
   const tables: SegTable[] = segKeys.map((k) => ({
@@ -137,6 +150,7 @@ export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews:
   if (realN > 0) { poll.n = n + realN; poll.margin = marginOf(poll.n); poll.marginText = `${inst.decimals ? poll.margin.toFixed(1).replace('.', ',') : Math.round(poll.margin)} pontos percentuais, para mais ou para menos`; }
   poll.sources = { forms: realN, npc: n, weight: ctx.real ? Math.round(ctx.real.weight * 100) / 100 : 0, ...(ctx.real?.formsUrl ? { formsUrl: ctx.real.formsUrl } : {}) };
   poll.plus = buildPlus(interviews.map((x) => ({ n: x.n, p: x.p, answer: x.answer })), cands, T, ctx.opinion, inst.id, key);
+  if (ctx.governo && poll.plus) { const tot = Math.max(1, govA + govD + govNS), ap = Math.round((govA / tot) * 100); poll.plus.govApproval = { approve: ap, disapprove: Math.round((govD / tot) * 100) }; }
   return { poll, interviews };
 }
 export const instituteMeta = (id: string) => INSTITUTE[id];

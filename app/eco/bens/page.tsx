@@ -29,7 +29,7 @@ function Meus({ e, tab }: { e: E; tab: Tab }) {
   return (
     <Cartao titulo={tab === 'moradia' ? 'Meus imóveis' : tab === 'garagem' ? 'Minha garagem' : 'Meus objetos'} rotulo={tab === 'moradia' ? `Mora: ${p.moradia.tipo === 'propria' ? 'casa própria' : p.moradia.tipo === 'aluguel' ? `alugado (${brl(p.moradia.aluguel ?? 0, 0)}/mês)` : 'república (barato, sem conforto)'}` : undefined}>
       {meus.length === 0 ? <Vazio icone="i-casa">Nada por aqui ainda.</Vazio> : (
-        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%, 250px), 1fr))' }}>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>
           {meus.map((b) => { const v = valorBem(b, ctx), g = ((v - b.compra) / b.compra) * 100, fin = p.loans.find((l) => l.bem === b.id), mora = p.moradia.bem === b.id; return (
             <div key={b.id} className="eco-row" style={{ border: '1px solid rgba(128,128,128,.3)', borderRadius: 12, padding: 10, display: 'grid', gap: 4 }}>
               <img src={img(b.cat)} alt="" height={90} style={{ objectFit: 'contain', width: '100%' }} /><b>{b.nome}</b>
@@ -50,7 +50,7 @@ function Loja({ e, lista }: { e: E; lista: Modelo[] }) {
   return (
     <>
       <div style={{ margin: '14px 0 8px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><b>À venda</b>{lista[0].local && <select className="campo__selecao" aria-label="Cidade" value={cid} onChange={(ev) => setCid(ev.target.value)} style={{ maxWidth: 220 }}>{CIDADES.map((c) => <option key={c.id} value={c.id}>{c.nome}/{c.uf} (×{c.mult})</option>)}</select>}<small className="mono" style={{ opacity: 0.7 }}>Índice imobiliário {ctx.w.imob_at(ctx.w.month).toFixed(3).replace('.', ',')}</small></div>
-      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%, 230px), 1fr))' }}>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))' }}>
         {lista.map((m) => { const preco = m.preco * (m.local ? CIDADE[cid].mult * ctx.w.imob_at(ctx.w.month) : 1); return (
           <button key={m.id} type="button" className="cartao-jogo eco-card3d" onClick={() => setBuy(m)} style={{ textAlign: 'left', padding: 10, display: 'grid', gap: 4, cursor: 'pointer' }}><img src={img(m.id)} alt="" height={100} style={{ objectFit: 'contain', width: '100%' }} /><b>{m.nome}{m.local ? ` · ${CIDADE[cid].nome}` : ''}</b><small style={{ opacity: 0.7 }}>{m.nota}</small><b className="mono" style={{ fontSize: 18 }}>{brlK(preco)}</b></button>); })}
       </div>

@@ -1,5 +1,4 @@
 'use client';
-import { fmtTick } from '@/lib/tick';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { brl, useEco } from '@/lib/useEco';
@@ -73,21 +72,8 @@ export function EcoPage({ titulo, children, needAccount = false }: { titulo: str
       <style>{ECO_CSS}</style>
       <Cabecalho titulo={titulo} acoes={<span className="mono" style={{ opacity: 0.8 }}>{e.p ? <Num v={e.patrimonio} /> : null}</span>} />
       <nav aria-label="Economia" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 12px' }}>{nav.map(([h, l]) => <Link key={h} href={h} className="botao botao--pequeno">{l}</Link>)}</nav>
-      {e.tickOn && e.p && <FilaBanner e={e} />}
       {e.cfg === undefined ? <p className="mono">Carregando a economia…</p> : !e.cfg ? <Cartao titulo="Economia desativada"><Vazio icone="i-carteira">O administrador ainda não ativou a economia do RP (Painel Admin → Economia).</Vazio></Cartao> : e.loading ? <p className="mono">Carregando…</p> : needAccount && !e.p ? <Aviso tipo="alerta">Você ainda não tem carteira: abra a aba <Link href="/eco"><b>Carteira</b></Link> para começar.</Aviso> : children(e)}
     </>
-  );
-}
-
-/** TICK: o jogador vê que o que ele faz entra às 8h e o que ainda está na fila (pode cancelar) */
-function FilaBanner({ e }: { e: ReturnType<typeof useEco> }) {
-  const n = e.fila.length, rot = (f: (typeof e.fila)[number]) => f.item.rot || ({ trabalhar: '💼 Turno de trabalho', sacar: '💵 Saque', depositar: '🏦 Depósito', pixOut: '💸 Pix', crime: '🕶️ Jogada no submundo', acaoComprar: '📈 Compra de ações', acaoVender: '📉 Venda de ações' } as Record<string, string>)[f.item.a.t] || f.item.a.t;
-  return (
-    <Aviso tipo="info">
-      ⏳ <b>Tick das 8h:</b> o que você faz aqui entra na conta em <b>{fmtTick(e.proximo)}</b>. Os valores abaixo são os do último tick.
-      {n > 0 && <details style={{ marginTop: 6 }}><summary style={{ cursor: 'pointer', fontWeight: 700 }}>{n} ação(ões) na fila</summary>
-        <ul style={{ margin: '6px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 4 }}>{e.fila.map((f) => <li key={f.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><span style={{ flex: '1 1 180px' }}>{rot(f)}{'valor' in f.item.a ? ` · ${brl(Number((f.item.a as { valor: number }).valor))}` : ''} <small className="mono" style={{ opacity: 0.6 }}>{new Date(f.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></span><button type="button" className="botao botao--pequeno" onClick={() => void e.cancelar(f.id)}>Cancelar</button></li>)}</ul></details>}
-    </Aviso>
   );
 }
 
@@ -96,7 +82,7 @@ export function useOp(e: ReturnType<typeof useEco>) {
   const show = useFx((s) => s.show), push = useToasts((s) => s.push);
   return async (a: Parameters<ReturnType<typeof useEco>['go']>[0], ok: { text: string; kind?: 'stamp' | 'coins' | 'keys' | 'siren'; sub?: string; tone?: 'ok' | 'bad' }) => {
     const r = await e.go(a);
-    if (!r.ok) { push({ icon: '⛔', text: r.error ?? 'Não foi possível', tone: 'bad' }); errorSound(); } else if (r.pendente) push({ icon: '⏳', text: 'Registrado: vale no próximo tick', sub: `${ok.text}${ok.sub ? ` · ${ok.sub}` : ''} — entra na conta ${r.at ? fmtTick(r.at) : 'às 8h'}`, tone: 'info' }); else show(ok.kind ?? 'stamp', ok.text, { sub: ok.sub, tone: ok.tone });
+    if (!r.ok) { push({ icon: '⛔', text: r.error ?? 'Não foi possível', tone: 'bad' }); errorSound(); } else show(ok.kind ?? 'stamp', ok.text, { sub: ok.sub, tone: ok.tone });
     return r;
   };
 }

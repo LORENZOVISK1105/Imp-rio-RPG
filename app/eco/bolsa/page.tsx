@@ -35,7 +35,7 @@ export default function Bolsa() {
 function Bolsa2({ e, sel, setSel, qtd, setQtd, ac, px, q, pos, hist, tpd, ibov, ibovRef }: { e: ReturnType<typeof import('@/lib/useEco').useEco>; sel: string; setSel: (s: string) => void; qtd: string; setQtd: (s: string) => void; ac: (typeof ACOES)[number]; px: number; q: number; pos?: { qtd: number; pm: number }; hist: number[]; tpd: number; ibov: number; ibovRef: number }) {
   const run = useOp(e), p = e.p!, w = e.ctx!.w, pl = pos ? (px - pos.pm) * pos.qtd : 0;
   return (
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 310px), 1fr))', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(310px,1fr))', alignItems: 'start' }}>
       <Cartao titulo="Mercado" rotulo={`Ibovespa ${ibov.toLocaleString('pt-BR')} (${pct(((ibov - ibovRef) / ibovRef) * 100)})`}><div style={{ display: 'grid', gap: 6 }}>{ACOES.map((a) => <Row key={a.id} id={a.id} price={w.price(a.id)} ref0={w.price(a.id, Math.max(0, w.tick - tpd))} sel={sel === a.id} onSel={() => setSel(a.id)} />)}</div></Cartao>
       <div style={{ display: 'grid', gap: 12 }}>
         <Cartao titulo={`${ac.id} · ${ac.nome}`} rotulo={`${ac.setor} · dividendos ~${ac.dy}% ao ano · beta ${ac.beta}`}>

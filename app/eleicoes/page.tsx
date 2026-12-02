@@ -30,7 +30,7 @@ export default function Resumo() {
         <Cartao destaque rotulo={`${meta.round}º turno`} titulo={STAGE_LABEL[st]}>
           <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
             {prox && <div><p className="rotulo">{prox.label} em</p><p className="mono" style={{ fontSize: 34, fontWeight: 800 }}>{fmtDur(prox.at - now)}</p><small className="mono">{fmtDT(prox.at)}</small></div>}
-            {st === 'apuracao' && snap && <div><p className="rotulo">Precincts apurados</p><p className="mono" style={{ fontSize: 34, fontWeight: 800 }}>{snap.apuradoPct.toFixed(1).replace('.', ',')}%</p>{lider && <small>Na frente: <b>{lider.name}</b></small>}</div>}
+            {st === 'apuracao' && snap && <div><p className="rotulo">Urnas apuradas</p><p className="mono" style={{ fontSize: 34, fontWeight: 800 }}>{snap.apuradoPct.toFixed(1).replace('.', ',')}%</p>{lider && <small>Na frente: <b>{lider.name}</b></small>}</div>}
             {phase === 'finished' && snap?.outcome && <div><p className="rotulo">Resultado</p><p style={{ fontSize: 22, fontWeight: 800 }}>{snap.outcome.kind === 'elected' ? `${races.presidente.find((c) => c.id === snap.outcome!.ids[0])?.name ?? ''} eleito(a)` : '2º turno'}</p></div>}
             <div style={{ display: 'grid', gap: 6, marginLeft: 'auto' }}>{acao.map((a) => <Link key={a.href} href={a.href} className={`botao${a.destaque ? ' botao--primario' : ''}`}>{a.label}</Link>)}</div>
           </div>

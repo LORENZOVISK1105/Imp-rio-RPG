@@ -23,7 +23,7 @@ export default function Calendario() {
               <span className="temporada__dia-numero mono">{i + 1}</span><span className="visualmente-oculto">{fmtDM(d.t)}</span>
             </li>); })}
         </ol>
-        <p className="temporada__nota">Dia 1 = {fmtDM(dias[0].t)}. A apuração não tem hora para terminar: o último precinct é quem encerra.</p>
+        <p className="temporada__nota">Dia 1 = {fmtDM(dias[0].t)}. A apuração não tem hora para terminar: a última urna é quem encerra.</p>
       </Cartao>
       <Cartao titulo="Dia a dia">
         <ol className="resumo-lidas">

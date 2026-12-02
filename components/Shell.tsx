@@ -5,11 +5,14 @@ import { useAuth } from '@/lib/auth';
 import { ELECTION_ID } from '@/lib/firebase';
 import { useProfile } from '@/lib/profile';
 import { useApuracao } from '@/lib/store';
+import { useGovStore } from '@/lib/govData';
+import { useAutoDiscord } from '@/lib/useAutoDiscord';
 import { useAutoFreeze } from '@/lib/useAutoFreeze';
 import { useAutoMotor } from '@/lib/useAutoMotor';
 import { LegadoFrame } from './legado/LegadoFrame';
 import { LoginScreen, VerifyScreen } from './LoginScreen';
 import { LiveBanner } from './LiveBanner';
+import { FreezeBanner } from './FreezeBanner';
 import { EcoRuntime } from './eco/Runtime';
 import { Logo } from './ui';
 
@@ -21,7 +24,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(), router = useRouter(), profile = useProfile(user?.uid);
   const { meta, testing, stopTest, tv } = useApuracao();
   useEffect(() => { if (user && !needsVerification) return useApuracao.getState().connect(ELECTION_ID); }, [user, needsVerification]);
+  useEffect(() => { if (user && !needsVerification) return useGovStore.getState().connect(ELECTION_ID); }, [user, needsVerification]);
   useAutoFreeze(ELECTION_ID);
+  useAutoDiscord(ELECTION_ID);
   useAutoMotor(ELECTION_ID, role === 'admin');
   useEffect(() => { if (!path.startsWith('/apuracao')) useApuracao.getState().setTv(false); }, [path]);
   useEffect(() => { document.title = `${meta?.title?.trim() || 'Eleição'} · Voto impresso`; }, [meta?.title]);
@@ -34,5 +39,5 @@ export function Shell({ children }: { children: ReactNode }) {
   if (needsVerification) return <VerifyScreen />;
   if (!role || profile === undefined) return <Splash text="Carregando seu perfil…" />;
   const name = profile?.name || user.displayName || user.email || 'Eleitor', photo = profile?.thumb || profile?.photo || user.photoURL;
-  return <LegadoFrame path={path} uid={user.uid} name={name} photo={photo} role={role} logout={logout} testing={testing} stopTest={stopTest} tv={tv && path.startsWith('/apuracao')} exitTv={() => useApuracao.getState().setTv(false)}>{children}<LiveBanner /><EcoRuntime /></LegadoFrame>;
+  return <LegadoFrame path={path} uid={user.uid} name={name} photo={photo} role={role} logout={logout} testing={testing} stopTest={stopTest} tv={tv && path.startsWith('/apuracao')} exitTv={() => useApuracao.getState().setTv(false)}><FreezeBanner />{children}<LiveBanner /><EcoRuntime /></LegadoFrame>;
 }

@@ -8,7 +8,7 @@ import type { DiscordPayload, DiscordEmbed, Site } from './gabinete';
 export interface Bloco { emoji: string; titulo: string; texto: string }
 export interface Botao { emoji: string; rotulo: string; url: string }
 export interface BannerCfg {
-  modo: 'gerado' | 'url' | 'nenhum'; url: string;
+  modo: 'gerado' | 'url' | 'upload' | 'nenhum'; /** link https (modo url) ou data URL da imagem enviada (modo upload) */ url: string;
   /** banner gerado */ tag: string; pill: string; manchete: string; subtitulo: string; faixa: string; faixaItens: string[]; credito: string; fundo: string; tema: string;
 }
 /** botões: `texto` = links no corpo (funciona em qualquer webhook) · `reais` = botões de link do Discord (só webhook de aplicativo; se recusar, o site reenvia como texto) */
@@ -30,6 +30,8 @@ export const anuncioProblem = (a: Anuncio): string | null => {
   if (a.blocos.length > AN_MAX.blocos || a.blocos.some((b) => b.texto.length > AN_MAX.blocoTexto)) return 'Blocos grandes demais.';
   if (a.botoes.length > AN_MAX.botoes || a.botoes.some((b) => !b.rotulo.trim() || !/^https:\/\/\S{3,500}$/.test(b.url.trim()))) return 'Cada botão precisa de um nome e de um link https.';
   if (a.banner.modo === 'url' && !/^https:\/\/\S{4,480}$/.test(a.banner.url.trim())) return 'O link da imagem do banner precisa ser https.';
+  if (a.banner.modo === 'upload' && !/^data:image\/(png|jpeg|webp|gif);base64,/.test(a.banner.url)) return 'Escolha o arquivo da imagem do banner.';
+  if (a.banner.modo === 'upload' && a.banner.url.length > 8_000_000) return 'A imagem enviada é grande demais.';
   if (a.banner.modo === 'gerado' && !a.banner.manchete.trim()) return 'O banner gerado precisa de uma manchete.';
   if (a.banner.fundo && !/^https:\/\/\S{4,400}$/.test(a.banner.fundo.trim())) return 'A imagem de fundo do banner precisa ser https.';
   if (!/^#[0-9a-fA-F]{6}$/.test(a.cor)) return 'Cor da barra inválida.';
@@ -39,18 +41,18 @@ export const anuncioProblem = (a: Anuncio): string | null => {
 /** URL do banner gerado (o Discord busca a imagem aqui; precisa do endereço público do site) */
 export function bannerUrl(b: BannerCfg, site: string): string {
   if (b.modo === 'url') return b.url.trim();
-  if (b.modo === 'nenhum' || !site) return '';
+  if (b.modo === 'nenhum' || b.modo === 'upload' || !site) return '';
   const q = new URLSearchParams({ t: b.tag, p: b.pill, h: b.manchete, s: b.subtitulo, l: b.faixa, i: b.faixaItens.filter(Boolean).join('|'), k: b.credito, c: b.tema });
   if (b.fundo.trim()) q.set('bg', b.fundo.trim());
   return `${site}/api/anuncio-banner?${q.toString()}`;
 }
 const esc = (s: string) => s.replace(/([\\`|])/g, '\\$1');
-export function anuncioPayload(a: Anuncio, site: Site, o: { reais?: boolean } = {}): DiscordPayload & { components?: unknown[] } {
+export function anuncioPayload(a: Anuncio, site: Site, o: { reais?: boolean; anexo?: string } = {}): DiscordPayload & { components?: unknown[] } {
   const lines: string[] = [`## ${a.emoji ? a.emoji + ' ' : ''}${esc(a.titulo.trim())}`];
   if (a.corpo.trim()) lines.push(a.corpo.trim());
   a.blocos.forEach((b) => { lines.push('', '──────────────────────────', `## ${b.emoji ? b.emoji + ' ' : ''}${esc(b.titulo.trim())}`); if (b.texto.trim()) lines.push(b.texto.trim()); });
   const bt = a.botoes.filter((b) => b.rotulo.trim() && b.url.trim()); if (bt.length && !o.reais) lines.push('', bt.map((b) => `[${b.emoji ? b.emoji + ' ' : ''}${b.rotulo.trim()} ↗](${b.url.trim()})`).join('   ·   '));
-  const img = bannerUrl(a.banner, site.url);
+  const img = o.anexo ? `attachment://${o.anexo}` : bannerUrl(a.banner, site.url);
   const e: DiscordEmbed = { color: parseInt(a.cor.slice(1), 16), description: lines.join('\n').slice(0, 4000), ...(img ? { image: { url: img } } : {}), ...(a.rodape.trim() ? { footer: { text: a.rodape.trim().slice(0, 200) } } : {}) };
   const m = a.mention.trim();
   return { username: `${site.orgName}`.slice(0, 80), ...(site.brasao ? { avatar_url: site.brasao } : {}), ...(m ? { content: m } : {}), allowed_mentions: { parse: m === '@everyone' || m === '@here' ? ['everyone'] : m.startsWith('<@&') ? ['roles'] : m.startsWith('<@') ? ['users'] : [] }, embeds: [e], ...(o.reais && bt.length ? { components: [{ type: 1, components: bt.slice(0, 5).map((b) => ({ type: 2, style: 5, label: b.rotulo.trim().slice(0, 80), url: b.url.trim(), ...(b.emoji && /^\p{Extended_Pictographic}/u.test(b.emoji) ? { emoji: { name: b.emoji.slice(0, 8) } } : {}) })) }] } : {}) };

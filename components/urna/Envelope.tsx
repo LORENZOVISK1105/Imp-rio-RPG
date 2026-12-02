@@ -14,7 +14,7 @@ export function Envelope({ onSealed }: { onSealed: () => void }) {
     const ids = T.map(([ms, st]) => setTimeout(() => { setStage(st); if (st === 1 || st === 2) printSound(); if (st === 4) dropSound(); if (st === 5) cb.current(); }, ms));
     return () => ids.forEach(clearTimeout);
   }, []);
-  const H = [270, 270, 178, 120, 120, 120][stage], inside = stage >= 3, closed = stage >= 4;
+  const H = [270, 270, 178, 110, 110, 110][stage], inside = stage >= 3, closed = stage >= 4;
   return (
     <div className="relative mx-auto" style={{ width: 280, height: 360, perspective: 900 }} aria-label="Dobrando a cédula e colocando no envelope de sigilo">
       {/* aba aberta (atrás do papel) */}
@@ -22,7 +22,7 @@ export function Envelope({ onSealed }: { onSealed: () => void }) {
       {/* costas do envelope */}
       <div className="absolute inset-x-0 bottom-0 rounded-b-lg" style={{ height: 146, background: 'linear-gradient(#d9b977,#c9a86a)', boxShadow: '0 20px 40px rgba(0,0,0,.45)', zIndex: 2 }} />
       {/* o papel */}
-      <div className="pp-paper absolute left-1/2 overflow-hidden rounded-sm" style={{ width: 200, marginLeft: -100, top: stage < 3 ? 6 : 6 + (270 - H) * 0 + 110, height: H, transition: 'height .9s ease, top 1.1s cubic-bezier(.5,0,.2,1), transform .9s', transform: stage === 1 ? 'rotate(-1deg)' : stage === 2 ? 'rotate(1deg)' : 'none', zIndex: 3, transformOrigin: 'bottom' }}>
+      <div className="pp-paper absolute left-1/2 overflow-hidden rounded-sm" style={{ width: 200, marginLeft: -100, top: stage < 3 ? 6 : 236, height: H, transition: 'height .9s ease, top 1.1s cubic-bezier(.5,0,.2,1), transform .9s', transform: stage === 1 ? 'rotate(-1deg)' : stage === 2 ? 'rotate(1deg)' : 'none', zIndex: 3, transformOrigin: 'bottom' }}>
         <div className="p-3 font-mono text-[8px] leading-tight text-slate-500"><b className="block text-center text-[9px] text-slate-800">CÉDULA OFICIAL</b>{Array.from({ length: 16 }, (_, i) => <div key={i} className="mt-1.5 flex items-center gap-1"><span className="h-2 w-3 border border-slate-700" /><span className="h-1 flex-1 bg-slate-300" /></div>)}</div>
         {[0.33, 0.66].map((y, i) => <div key={i} className="absolute inset-x-0" style={{ top: `${y * 100}%`, height: 6, opacity: stage > i ? 1 : 0, transition: 'opacity .5s', background: 'linear-gradient(rgba(0,0,0,.22),rgba(255,255,255,.4),rgba(0,0,0,0))' }} />)}
       </div>

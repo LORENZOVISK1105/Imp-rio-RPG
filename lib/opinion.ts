@@ -1,4 +1,4 @@
-import { capShares, sharesOf, softmax, TUNE } from './engine/shares';
+import { capShares, sharesOf, softmax, TUNE, votoUtil } from './engine/shares';
 import { clamp, norm, sum } from './engine/math';
 import { gaussian, hashSeed, mulberry32 } from './engine/prng';
 import { REGION, REGION_LEAN } from './regions';
@@ -47,10 +47,10 @@ export function expectedShares(cands: Candidate[], o: { office: Office; uf: UF; 
   const lean = o.lean ?? stateLean(o.uf), seats = o.seats ?? 1, two = cands.length === 2 || o.round === 2;
   if (o.office === 'presidente') {
     const cap = two ? 0.74 : 0.69;
-    return capShares(sharesOf(cands.map((c) => publicBase(c.id, TUNE.presBaseSd) + momentumOf(o.opinion, c.id, o.uf) - TUNE.presId * Math.abs((c.ideology ?? 0) - lean)), two ? TUNE.presSharp2 : TUNE.presSharp, TUNE.presPen), cap);
+    return capShares(votoUtil(sharesOf(cands.map((c) => publicBase(c.id, TUNE.presBaseSd) + momentumOf(o.opinion, c.id, o.uf) - TUNE.presId * Math.abs((c.ideology ?? 0) - lean)), two ? TUNE.presSharp2 : TUNE.presSharp, TUNE.presPen), 1), cap);
   }
   const gov = o.office === 'governador', sharp = gov ? (cands.length === 2 ? TUNE.govSharp2 : TUNE.govSharp) : TUNE.senSharp, cap = seats > 1 ? 0.33 : cands.length === 2 ? 0.74 : 0.7;
-  return capShares(sharesOf(cands.map((c) => publicWave(c.party) + publicBase(c.id, 0.5) + momentumOf(o.opinion, c.id, o.uf) - TUNE.govId * Math.abs((c.ideology ?? 0) - lean)), sharp, gov ? TUNE.govPen : TUNE.senPen), cap);
+  return capShares(votoUtil(sharesOf(cands.map((c) => publicWave(c.party) + publicBase(c.id, 0.5) + momentumOf(o.opinion, c.id, o.uf) - TUNE.govId * Math.abs((c.ideology ?? 0) - lean)), sharp, gov ? TUNE.govPen : TUNE.senPen), seats > 1 ? 0 : gov ? 0.55 : 0.5), cap);
 }
 
 /** Presidente no Brasil inteiro: média das fatias de cada estado ponderada pelo eleitorado. */

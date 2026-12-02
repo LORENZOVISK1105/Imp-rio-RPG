@@ -28,14 +28,14 @@ function Painel({ e }: { e: ReturnType<typeof useEco> }) {
         return (
           <>
             <p className="mono" style={{ opacity: 0.75, marginBottom: 8 }}>Mês do jogo {m + 1} · os indicadores mudam todo mês e afetam o seu bolso, a bolsa, o humor do eleitor e a eleição.</p>
-            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 220px), 1fr))', marginBottom: 14 }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', marginBottom: 14 }}>
               {cards.map(([n, v, pv, nota, f, badUp], i) => { const d = v - pv, bad = badUp ? d > 0 : d < 0; return (
                 <div key={n} className="cartao-jogo eco-row" style={{ padding: 14, display: 'grid', gap: 4, animationDelay: `${i * 50}ms` }}>
                   <small className="rotulo">{n.toUpperCase()}</small><b className="mono" style={{ fontSize: 26 }}>{f(v)}</b>
                   <small className="mono" style={{ color: d === 0 ? '#94a3b8' : bad ? '#ef4444' : '#22c55e' }}>{d >= 0 ? '▲' : '▼'} {Math.abs(d).toFixed(2).replace('.', ',')} no mês</small>
                   <Spark data={serie.map((s) => s[chave[i]])} w={200} h={40} color="#60a5fa" /><small style={{ opacity: 0.65 }}>{nota}</small></div>); })}
             </div>
-            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 320px), 1fr))', alignItems: 'start' }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', alignItems: 'start' }}>
               <Cartao titulo="Os mais ricos do RP" rotulo={`${rank.length} jogador(es)`}>
                 {rank.length === 0 ? <Vazio icone="i-trofeu">Ninguém no ranking ainda.</Vazio> : <ol style={{ display: 'grid', gap: 8 }}>{rank.slice(0, 20).map((r, i) => (
                   <li key={r.uid} className="eco-row" style={{ display: 'grid', gap: 3, padding: '6px 8px', borderRadius: 10, background: r.uid === user?.uid ? 'rgba(34,197,94,.12)' : undefined, animationDelay: `${i * 40}ms` }}>

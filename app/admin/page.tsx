@@ -9,6 +9,7 @@ import { STATUS_LABEL } from '@/lib/candidacy';
 import { parseExtras, stageAt, STAGE_LABEL, validateAgenda, type Agenda, type Extra } from '@/lib/cronograma';
 import { useCandidacies, useDirectory, useTurnoutList, useUsers } from '@/lib/data';
 import { COUNT_HOURS } from '@/lib/engine/ApurationEngine';
+import { ApuracaoConfig } from '@/components/admin/ApuracaoConfig';
 import { db, ELECTION_ID } from '@/lib/firebase';
 import { OFFICE_LABEL, OFFICES, type CandOffice } from '@/lib/seats';
 import { useApuracao, candMap, parseRaces } from '@/lib/store';
@@ -19,25 +20,27 @@ import { AnunciosAdmin } from '@/components/admin/Anuncios';
 import { BannersAdmin } from '@/components/admin/Banners';
 import { AdminPesquisas } from '@/components/pesquisas/AdminPesquisas';
 import { EconomiaAdmin } from '@/components/admin/Economia';
-import { TickAdmin } from '@/components/admin/Tick';
+import { GovernoAdmin } from '@/components/admin/Governo';
+import { DebateAdmin } from '@/components/admin/DebateAdmin';
 
-type Tab = 'cronograma' | 'candidaturas' | 'anuncios' | 'banners' | 'pesquisas' | 'economia' | 'tick' | 'apuracao' | 'eleitores' | 'fatos' | 'acesso';
+type Tab = 'cronograma' | 'candidaturas' | 'anuncios' | 'banners' | 'pesquisas' | 'economia' | 'apuracao' | 'eleitores' | 'fatos' | 'acesso' | 'governo' | 'debate';
 const H = 3_600_000;
 /** PAINEL ADMIN — monta o cronograma, acompanha o motor, testa a urna e a apuração. O admin NÃO cria candidatos nem escolhe o fim da apuração. */
 export default function Admin() {
   const { user } = useAuth(), [tab, setTab] = useState<Tab>('cronograma');
-  const tabs: [Tab, string][] = [['cronograma', 'Cronograma'], ['candidaturas', 'Candidaturas'], ['anuncios', 'Anúncios'], ['banners', 'Banners ao vivo'], ['pesquisas', 'Pesquisas'], ['economia', 'Economia'], ['tick', 'Tick diário'], ['apuracao', 'Urna & Apuração'], ['eleitores', 'Eleitores'], ['fatos', 'Fatos'], ['acesso', 'Acesso']];
+  const tabs: [Tab, string][] = [['cronograma', 'Cronograma'], ['candidaturas', 'Candidaturas'], ['anuncios', 'Anúncios'], ['banners', 'Banners ao vivo'], ['pesquisas', 'Pesquisas'], ['economia', 'Economia'], ['governo', 'Governo'], ['debate', 'Debate'], ['apuracao', 'Urna & Apuração'], ['eleitores', 'Eleitores'], ['fatos', 'Fatos'], ['acesso', 'Acesso']];
   return (
     <>
       <Cabecalho titulo="Painel Admin" />
-      <div className="abas abas--quebra" role="tablist" style={{ marginBottom: 12 }}>{tabs.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="abas__aba" onClick={() => setTab(id)}>{l}</button>)}</div>
+      <div className="abas" role="tablist" style={{ marginBottom: 12, flexWrap: 'wrap' }}>{tabs.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="abas__aba" onClick={() => setTab(id)}>{l}</button>)}</div>
       {tab === 'cronograma' && <Cronograma />}
       {tab === 'candidaturas' && <Candidaturas uid={user?.uid} />}
       {tab === 'anuncios' && <AnunciosAdmin />}
       {tab === 'banners' && <BannersAdmin />}
       {tab === 'pesquisas' && <AdminPesquisas />}
       {tab === 'economia' && <EconomiaAdmin />}
-      {tab === 'tick' && <TickAdmin />}
+      {tab === 'governo' && <GovernoAdmin />}
+      {tab === 'debate' && <DebateAdmin />}
       {tab === 'apuracao' && <Apuracao />}
       {tab === 'eleitores' && <Eleitores />}
       {tab === 'fatos' && <Fatos />}
@@ -70,9 +73,9 @@ function Cronograma() {
         <p style={{ marginTop: 8, opacity: 0.8 }}>{started ? 'A temporada foi iniciada: os cargos não mudam mais. Só reiniciando o evento (Urna & Apuração → Zona de perigo) você escolhe de novo.' : 'Só os cargos marcados aparecem no registro de candidaturas, na cédula e na apuração. Depois de “Iniciar temporada” isto não pode mais ser alterado.'}</p>
       </Cartao>
       <Cartao titulo="Datas do evento" rotulo={started ? `${round}º turno · ${STAGE_LABEL[stageAt(meta, now, engine?.config.schedule.countEnd)]}` : 'Rascunho — os jogadores ainda não veem nada'} acao={!started && <button className="botao botao--pequeno" type="button" onClick={exemplo}>Preencher exemplo</button>}>
-        <div className="formulario" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))' }}>
+        <div className="formulario" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))' }}>
           <Campo rotulo="Nome do evento"><input className="campo__entrada" value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Eleição 2026" /></Campo>
-          {FIELDS.filter(([k]) => round === 1 || (k !== 'regStart' && k !== 'regEnd')).map(([k, l, g]) => <Campo key={k} rotulo={`${l}`} ajuda={g === 'apuração' ? `Só o início. O fim sai da contagem (${COUNT_HOURS.min} a ${COUNT_HOURS.max} h, no ritmo dos EUA).` : undefined}><input type="datetime-local" className="campo__entrada" value={toLocalInput(a[k] as number | undefined)} disabled={voteLocked && k !== 'countStart' && k !== 'posse'} onChange={(e) => setA({ ...a, [k]: fromLocalInput(e.target.value) || undefined })} /></Campo>)}
+          {FIELDS.filter(([k]) => round === 1 || (k !== 'regStart' && k !== 'regEnd')).map(([k, l, g]) => <Campo key={k} rotulo={`${l}`} ajuda={g === 'apuração' ? 'Só o início. A duração você define logo abaixo (ou deixa o motor decidir).' : undefined}><input type="datetime-local" className="campo__entrada" value={toLocalInput(a[k] as number | undefined)} disabled={voteLocked && k !== 'countStart' && k !== 'posse'} onChange={(e) => setA({ ...a, [k]: fromLocalInput(e.target.value) || undefined })} /></Campo>)}
         </div>
         {bad ? <Aviso tipo="alerta">{bad}</Aviso> : <Aviso tipo="sucesso">Datas em ordem.</Aviso>}
         {voteLocked && <Aviso>A urna já abriu: só a apuração e a posse podem mudar.</Aviso>}
@@ -84,8 +87,9 @@ function Cronograma() {
           </div>
         )}
       </Cartao>
+      <ApuracaoConfig />
       <Cartao titulo="Eventos extras no calendário" rotulo="Debate, entrevista, comício…" acao={<button type="button" className="botao botao--pequeno" onClick={() => setExtras([...extras, { id: Math.random().toString(36).slice(2, 8), title: '', at: now + 24 * H }])}>+ Evento</button>}>
-        {extras.length === 0 ? <Vazio icone="i-calendario">Nenhum evento extra.</Vazio> : extras.map((e, i) => <div key={e.id} style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr)) auto', alignItems: 'end', marginBottom: 8 }}>
+        {extras.length === 0 ? <Vazio icone="i-calendario">Nenhum evento extra.</Vazio> : extras.map((e, i) => <div key={e.id} style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr)) auto', alignItems: 'end', marginBottom: 8 }}>
           <Campo rotulo="Título"><input className="campo__entrada" value={e.title} onChange={(ev) => setExtras(extras.map((x, j) => (j === i ? { ...x, title: ev.target.value } : x)))} /></Campo>
           <Campo rotulo="Quando"><input type="datetime-local" className="campo__entrada" value={toLocalInput(e.at)} onChange={(ev) => setExtras(extras.map((x, j) => (j === i ? { ...x, at: fromLocalInput(ev.target.value) } : x)))} /></Campo>
           <Campo rotulo="Descrição"><input className="campo__entrada" value={e.desc ?? ''} onChange={(ev) => setExtras(extras.map((x, j) => (j === i ? { ...x, desc: ev.target.value } : x)))} /></Campo>
@@ -138,7 +142,7 @@ function Apuracao() {
         <ul style={{ display: 'grid', gap: 4 }}>
           <li>Cédulas depositadas (comparecimento): <b>{turnout.length}</b></li>
           <li>Plano da apuração: <b>{planData ? 'congelado' : 'ainda não'}</b>{engine && <> · a contagem termina às <b>{fmtDT(engine.config.schedule.countEnd)}</b> (sorteada pela semente, ninguém escolhe)</>}</li>
-          {snap && <li>Precincts apurados: <b>{snap.apuradoPct.toFixed(1)}%</b> · {snap.sectionsCounted.toLocaleString('pt-BR')} de {snap.sections.toLocaleString('pt-BR')}</li>}
+          {snap && <li>Urnas apuradas: <b>{snap.apuradoPct.toFixed(1)}%</b> · {snap.sectionsCounted.toLocaleString('pt-BR')} de {snap.sections.toLocaleString('pt-BR')}</li>}
         </ul>
         {!planData && (phase === 'counting' || phase === 'finished') && <button type="button" className="botao botao--primario" disabled={busy} onClick={() => void run(() => freezePlan(ELECTION_ID), 'Plano congelado.')}>Congelar a contagem agora</button>}
       </Cartao>
@@ -152,7 +156,7 @@ function Apuracao() {
       </Cartao>
       {runoffIds && next2 && phase === 'finished' && (
         <Cartao titulo="Preparar o 2º turno" rotulo="Houve disputa sem vencedor no 1º turno">
-          <div className="formulario" style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
+          <div className="formulario" style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
             <Campo rotulo="Campanha começa"><input type="datetime-local" className="campo__entrada" value={ag.camp} onChange={(e) => setAg({ ...ag, camp: e.target.value })} /></Campo>
             <Campo rotulo="Urnas abrem"><input type="datetime-local" className="campo__entrada" value={ag.voteS} onChange={(e) => setAg({ ...ag, voteS: e.target.value })} /></Campo>
             <Campo rotulo="Urnas fecham"><input type="datetime-local" className="campo__entrada" value={ag.voteE} onChange={(e) => setAg({ ...ag, voteE: e.target.value })} /></Campo>

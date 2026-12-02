@@ -88,4 +88,22 @@ const lav = act({ ...ep, sujo: 100_000, segredos: [{ id: 's1', kind: 'caixa2', v
 // 12) campanha
 const fu = doit(poor, { t: 'fundo', valor: 1_000_000 }, T0); ok(fu.camp === 1_000_000 && !!act(fu, { t: 'fundo', valor: 1 }, ctxAt(T0)).error, 'fundo eleitoral só uma vez');
 ok(!!act(fu, { t: 'campPagar', valor: 2_000_000, memo: 'x' }, ctxAt(T0)).error && act(fu, { t: 'campPagar', valor: 100_000, memo: 'comício' }, ctxAt(T0)).p.camp === 900_000, 'pagar a campanha respeita o saldo');
+
+// 13) tetos de segurança (dinheiro inicial infinito era possível) + novas mecânicas de banco
+import { clampStartCash, MAX_START_CASH } from '../lib/eco/catalog';
+ok(clampStartCash(Infinity) === 20_000 && clampStartCash(NaN) === 20_000 && clampStartCash(9e15) === MAX_START_CASH && clampStartCash(-5) === 0 && clampStartCash(35_000.7) === 35_001, 'dinheiro inicial: infinito/NaN/absurdo/negativo são cortados');
+ok(defaultCfg(T0, { startCash: 1e300 }).startCash === MAX_START_CASH && defaultCfg(T0, { startCash: Infinity }).startCash === 20_000 && defaultCfg(T0, { monthMs: -1 }).monthMs >= 3_600_000, 'defaultCfg não aceita config absurda');
+const hack = { ...cfg, startCash: Infinity } as typeof cfg; ok(newPlayer('X', { cfg: hack, now: T0, w: worldAt(cfg, [], T0), uid: 'x' }).esp === 20_000, 'jogador novo nunca nasce com dinheiro infinito, mesmo com config adulterada');
+const base0 = doit(doit(newPlayer('Bia', ctxAt(T0)), { t: 'abrirConta', banco: 'bb' }, T0), { t: 'depositar', valor: 20_000 }, T0);
+ok(!!act(base0, { t: 'pixOut', valor: Infinity }, ctxAt(T0)).error && !!act(base0, { t: 'sacar', valor: NaN }, ctxAt(T0)).error && !!act(base0, { t: 'acaoComprar', ticker: 'ALVR3', qtd: Infinity }, ctxAt(T0)).error && !!act(base0, { t: 'depositar', valor: 5e12 }, ctxAt(T0)).error, 'valores infinitos/NaN/gigantes são recusados em qualquer ação');
+// portabilidade
+const tb = act(base0, { t: 'trocarBanco', banco: 'caixa' }, ctxAt(T0)); ok(!tb.error && tb.p.banco === 'caixa' && tb.p.conta === 20_000, 'portabilidade leva o saldo para o novo banco');
+ok(!!act(base0, { t: 'trocarBanco', banco: 'bb' }, ctxAt(T0)).error && !!act(base0, { t: 'trocarBanco', banco: 'premium' }, ctxAt(T0)).error, 'não troca para o mesmo banco nem para banco que exige patrimônio maior');
+ok(!!act(tb.p, { t: 'trocarBanco', banco: 'itau' }, ctxAt(T0)).error, 'portabilidade tem carência de 2 meses');
+ok(!!act({ ...base0, atraso: 500 }, { t: 'trocarBanco', banco: 'caixa' }, ctxAt(T0)).error, 'com dívida em atraso não há portabilidade');
+// renegociação
+const dev = { ...base0, atraso: 1000, score: 400 }; const rn = act(dev, { t: 'renegociar', valor: 650 }, ctxAt(T0));
+ok(!rn.error && rn.p.atraso === 0 && rn.p.conta === 19_350 && rn.p.score === 440, 'renegociar: R$ 650 quitam R$ 1.000 em atraso (35% de desconto) e o score sobe');
+ok(!!act(base0, { t: 'renegociar', valor: 100 }, ctxAt(T0)).error && !!act({ ...dev, conta: 10 }, { t: 'renegociar', valor: 650 }, ctxAt(T0)).error, 'sem dívida ou sem saldo não renegocia');
+const parc = act(dev, { t: 'renegociar', valor: 325 }, ctxAt(T0)); ok(!parc.error && parc.p.atraso === 500 && parc.p.score === 410, 'renegociação parcial abate proporcionalmente');
 console.log(CRIMES.length, 'tipos de crime'); console.log(fails ? `\n${fails} falha(s)` : '\nTudo certo.'); process.exit(fails ? 1 : 0);

@@ -10,7 +10,7 @@ export type BannerEl =
   | { k: 'chip'; texto: string; cor: string }
   | { k: 'candidato'; office: Office; uf: UF | ''; id: string; modo: 'manual' | 'vivo'; pct: number }
   | { k: 'placar'; office: Office; uf: UF | ''; top: number }
-  /** o bloco de APURAÇÃO AO VIVO (estilo telejornal): local, % dos precincts apurados e os primeiros colocados com foto, votos e % */
+  /** o bloco de APURAÇÃO AO VIVO (estilo telejornal): local, % das urnas apuradas e os primeiros colocados com foto, votos e % */
   | { k: 'apuracao'; office: Office; uf: UF | ''; top: number; votos: boolean };
 export interface Banner { id: string; nome: string; at: number; elementos: BannerEl[] }
 export interface LiveCfg { showKey: string; hideKey: string; broadcast: boolean; soundUrl: string; armedId: string }

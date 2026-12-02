@@ -47,7 +47,7 @@ export function LoginScreen() {
           <p className="mt-4 max-w-lg text-base text-slate-400">Registre a sua candidatura, faça campanha, vote em cédula de papel e acompanhe a contagem no ritmo lento e tenso das eleições dos EUA. Quem vence assume o Gabinete.</p>
         </div>
         <ul className="grid max-w-xl gap-3 text-sm text-slate-300 sm:grid-cols-2">
-          {['Cédula impressa: marque, confira e deposite na urna', 'Contagem precinct por precinct, sem hora para acabar', 'Perfil com foto para disputar a eleição', 'Voto secreto: ninguém liga você ao seu voto'].map((t) => <li key={t} className="flex items-start gap-2"><i className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />{t}</li>)}
+          {['Cédula impressa: marque, confira e deposite na urna', 'Contagem urna por urna, sem hora para acabar', 'Perfil com foto para disputar a eleição', 'Voto secreto: ninguém liga você ao seu voto'].map((t) => <li key={t} className="flex items-start gap-2"><i className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />{t}</li>)}
         </ul>
       </section>
 

@@ -12,12 +12,18 @@
     "preview": "cross-env PREVIEW=1 next dev -p 3100",
     "test:deputado": "tsx scripts/test-deputado.ts",
     "test:eleicao": "tsx scripts/test-eleicao.ts",
-    "test": "npm run -s test:eleicao && npm run -s test:campanha && npm run -s test:eco && npm run -s test:rpg && npm run -s test:tick && npm run -s test:ui && npm run -s test:engine",
+    "test": "npm run -s test:eleicao && npm run -s test:campanha && npm run -s test:eco && npm run -s test:pesquisa && npm run -s test:jogo && npm run -s test:rules && npm run -s test:debate && npm run -s test:cena && npm run -s test:governo && npm run -s test:jobs && npm run -s test:apuracao && npm run -s test:ui && npm run -s test:engine",
     "test:campanha": "tsx scripts/test-campanha.ts",
     "test:ui": "vitest run",
     "test:eco": "tsx scripts/test-eco.ts",
-    "test:rpg": "tsx scripts/test-rpg.ts",
-    "test:tick": "tsx scripts/test-tick.ts"
+    "test:pesquisa": "tsx scripts/test-pesquisa.ts",
+    "test:rules": "tsx scripts/test-rules.ts",
+    "test:jogo": "tsx scripts/test-jogo.ts",
+    "test:governo": "tsx scripts/test-governo.ts",
+    "test:jobs": "tsx scripts/test-jobs.ts",
+    "test:apuracao": "tsx scripts/test-apuracao.ts",
+    "test:debate": "tsx scripts/test-debate.ts",
+    "test:cena": "tsx scripts/test-cena.ts"
   },
   "dependencies": {
     "d3-geo": "^3.1.1",
@@ -32,6 +38,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.15.4",
+    "three": "^0.169.0",
     "topojson-client": "^3.1.0",
     "zustand": "^4.5.5"
   },
@@ -46,6 +53,7 @@
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.169.0",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^4.7.0",

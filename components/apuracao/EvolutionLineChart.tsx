@@ -32,7 +32,7 @@ function EndLabels({ xAxisMap, yAxisMap, series, data }: { xAxisMap?: Record<str
 }
 
 /**
- * "Ao longo da apuração": linhas finas e contínuas (uma por candidato) — X = % dos precincts apuradas (0–100), Y = % dos votos válidos.
+ * "Ao longo da apuração": linhas finas e contínuas (uma por candidato) — X = % das urnas apuradas (0–100), Y = % dos votos válidos.
  * A série só vai até o % já apurado. Recolhido: título à esquerda e legenda inline à direita; aberto: o gráfico.
  * Lê `historyData` da store municipal (uma fotografia a cada 1% de apuração; reconstruída ao entrar no meio da apuração).
  */
@@ -51,11 +51,11 @@ export function EvolutionLineChart({ cands, defaultOpen = true, height = 210, ba
       </button>}
       {open && (
         <div className="px-3 pb-4 fade-in" style={{ height: height + 28 }}>
-          {data.length < 2 ? <p className="grid h-full place-items-center font-mono text-xs text-slate-500">O gráfico aparece quando os primeiros precincts reportarem.</p> : (
+          {data.length < 2 ? <p className="grid h-full place-items-center font-mono text-xs text-slate-500">O gráfico aparece quando as primeiras urnas reportarem.</p> : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 10, right: 62, left: 0, bottom: 4 }}>
                 <CartesianGrid stroke="rgba(255,255,255,.09)" strokeDasharray="2 5" vertical={false} />
-                <XAxis type="number" dataKey={dataKey} domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v: number) => (v === 0 ? '0% dos precincts' : `${v}%`)} stroke="rgba(255,255,255,.14)" tick={{ fill: '#8c939b', fontSize: 11, fontFamily: 'var(--font-mono)' }} tickMargin={8} />
+                <XAxis type="number" dataKey={dataKey} domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={(v: number) => (v === 0 ? '0% das urnas' : `${v}%`)} stroke="rgba(255,255,255,.14)" tick={{ fill: '#8c939b', fontSize: 11, fontFamily: 'var(--font-mono)' }} tickMargin={8} />
                 <YAxis type="number" domain={axis.domain} ticks={axis.ticks} tickFormatter={(v: number) => `${v}%`} width={42} axisLine={false} tickLine={false} tick={{ fill: '#8c939b', fontSize: 11, fontFamily: 'var(--font-mono)' }} />
                 {series.map((s) => <Line key={s.id} type="monotone" dataKey={s.id} stroke={s.color} strokeWidth={1.7} dot={false} activeDot={false} isAnimationActive={false} connectNulls />)}
                 <Customized component={<EndLabels series={series} data={data} />} />

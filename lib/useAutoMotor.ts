@@ -1,15 +1,16 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { claim, empossar, empossarTodos, judgeNow } from './actions';
-import { cargosFrom } from './eco/cargos';
+import { claim, empossarMandato, judgeNow } from './actions';
+import { useGovStore } from './govData';
 import { useApuracao } from './store';
+import { UFS, type UF } from './states';
 
 /**
  * O MOTOR (roda no navegador do admin com o site aberto): ao fim do registro, julga as candidaturas e monta as listas; ao fim da contagem com um
  * presidente eleito, dá posse (libera o Gabinete). Cada tarefa é reivindicada UMA vez (motor/{chave}), então dois admins abertos não duplicam.
  */
 export function useAutoMotor(eid: string, isAdmin: boolean) {
-  const { meta, snap, phase, races, cmap, now, testing, engine, planData } = useApuracao(), busy = useRef('');
+  const { meta, snap, phase, races, cmap, now, testing } = useApuracao(), busy = useRef('');
   useEffect(() => {
     if (!isAdmin || !meta || testing || !now) return;
     const key = `judge-${meta.round}-${meta.regEnd ?? 0}`;
@@ -18,20 +19,16 @@ export function useAutoMotor(eid: string, isAdmin: boolean) {
       void claim(eid, key).then((mine) => (mine ? judgeNow(eid) : undefined)).catch(() => { busy.current = ''; });
     }
   }, [isAdmin, meta, now, eid, testing]);
-  useEffect(() => {
-    if (!isAdmin || !meta || testing || phase !== 'finished' || !snap?.finished || snap.outcome?.kind !== 'elected' || !races.presidente.length) return;
-    const c = cmap[snap.outcome.ids[0]], key = `posse-${meta.round}-${meta.voteStart}`;
-    if (!c?.uid || busy.current === key) return;
-    busy.current = key;
-    void claim(eid, key).then((mine) => (mine ? empossar(eid, { uid: c.uid!, name: c.name, office: 'Presidente', candidateId: c.id }) : undefined)).catch(() => { busy.current = ''; });
-  }, [isAdmin, meta, phase, snap, races, cmap, eid, testing]);
-  // posse de TODOS os eleitos (governadores, senadores, deputados): é o que libera o gabinete de cada um e a permissão de propor leis
-  useEffect(() => {
-    if (!isAdmin || !meta || testing || phase !== 'finished' || !snap?.finished || !engine) return;
-    const key = `mandatos-${meta.round}-${meta.voteStart}`; if (busy.current === key) return;
-    const lista = cargosFrom({ engine, races, cmap, real: planData?.realVotes, wPlayers: planData?.weights?.players, opinion: planData?.opinion });
-    if (!lista.length) return; busy.current = key;
-    const ms = lista.map((x) => { const c = Object.values(cmap).find((k) => k.uid === x.uid); return { uid: x.uid, name: c?.name ?? 'Eleito', office: x.cargo.kind, ...(x.cargo.uf ? { uf: x.cargo.uf } : {}), ...(c?.id ? { candidateId: c.id } : {}), ...(c?.party ? { party: c.party } : {}) }; });
-    void claim(eid, key).then((mine) => (mine ? empossarTodos(eid, ms) : undefined)).catch(() => { busy.current = ''; });
-  }, [isAdmin, meta, phase, snap, races, cmap, engine, planData, eid, testing]);
+  const mandatos = useGovStore((g) => g.parsed.mandatos), govLoaded = useGovStore((g) => g.loaded);
+  useEffect(() => { // posse automática de TODOS os eleitos (presidente, governadores, senadores) que são jogadores
+    if (!isAdmin || !meta || testing || phase !== 'finished' || !snap?.finished || !govLoaded) return;
+    const has = new Set(mandatos.map((m) => m.uid)), todo: { id: string; cargo: 'presidente' | 'governador' | 'senador'; uf?: UF }[] = [];
+    if (snap.outcome?.kind === 'elected' && races.presidente.length) todo.push({ id: snap.outcome.ids[0], cargo: 'presidente' });
+    for (const uf of UFS) { const st = snap.states[uf]; const g = st?.races.governador, s = st?.races.senador; if (g?.decided && g.status === 'elected') todo.push({ id: g.winners[0], cargo: 'governador', uf }); if (s?.decided) s.winners.forEach((id) => todo.push({ id, cargo: 'senador', uf })); }
+    for (const t of todo) {
+      const c = cmap[t.id], key = `posse-${meta.round}-${meta.voteStart}-${t.cargo}-${t.uf ?? 'BR'}-${t.id}`;
+      if (!c?.uid || has.has(c.uid) || busy.current.includes(key)) continue; busy.current += `|${key}`;
+      void claim(eid, key).then((mine) => (mine ? empossarMandato(eid, { uid: c.uid!, name: c.name, cargo: t.cargo, ...(t.uf ? { uf: t.uf } : {}), candidateId: c.id }) : undefined)).catch(() => { busy.current = busy.current.replace(`|${key}`, ''); });
+    }
+  }, [isAdmin, meta, phase, snap, races, cmap, eid, testing, mandatos, govLoaded]);
 }

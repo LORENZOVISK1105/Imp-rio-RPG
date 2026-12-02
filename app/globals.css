@@ -135,12 +135,3 @@ html[data-tema='claro'] .legado-raiz .input { background: #fff; border-color: va
 html[data-tema='claro'] .legado-raiz :is(.bg-\[\#1c1e21\], .bg-\[\#212427\], .bg-\[\#1d1f22\], .bg-\[\#202225\], .bg-\[\#181a1c\], .bg-\[\#17191b\]) { background-color: var(--cor-superficie); }
 html[data-tema='claro'] .legado-raiz .bg-\[\#33373c\] { background-color: var(--cor-realce); color: var(--cor-texto); }
 html[data-tema='claro'] .legado-raiz :is(.border-\[\#2f3337\], .border-\[\#2c3035\]) { border-color: var(--cor-borda); }
-
-/* ───────── CELULAR: nada alarga a página ─────────
-   • coluna única da tela com minmax(0,1fr): sem isto, qualquer filho “sem quebra de linha” (filtros, abas) empurra a coluna para fora da tela;
-   • abas rolam de lado no celular e só quebram em várias linhas no computador. */
-html, body { max-width: 100%; overflow-x: clip; }
-.tela { grid-template-columns: minmax(0, 1fr); }
-.tela > *, .jogo__principal > * { min-width: 0; max-width: 100%; }
-@media (min-width: 720px) { .abas--quebra { flex-wrap: wrap; border-radius: 20px; } }
-@media (max-width: 719px) { .abas--quebra { flex-wrap: nowrap; } img, video, canvas, svg { max-width: 100%; } table { max-width: 100%; } }

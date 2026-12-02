@@ -28,7 +28,7 @@ export function DeputadoView({ deps, snap, finalSnap, seed, real, wPlayers, fini
       {st ? (
         <>
           <div className="flex flex-wrap gap-y-3 rounded-2xl border border-[#2f3337] bg-[#1c1e21] px-5 py-4">
-            {[['Precincts apurados', `${pt(st.done ? 100 : Math.min(99.9, Math.floor(st.p * 10000) / 100))}%`], ['Comparecimento', st.turnout.toLocaleString('pt-BR')], ['Votos válidos', st.validVotes.toLocaleString('pt-BR')], ['Brancos e nulos', (st.blank + st.nul).toLocaleString('pt-BR')], ['Quociente eleitoral', st.qe.toLocaleString('pt-BR')]].map(([k, v]) => <div key={k} className="min-w-0 flex-1 border-l border-[#2f3337] px-4 first:border-l-0 first:pl-0"><p className="text-[12px] text-slate-400">{k}</p><p className="mt-0.5 text-[18px] font-extrabold tabular-nums text-white">{v}</p></div>)}
+            {[['Urnas apuradas', `${pt(st.done ? 100 : Math.min(99.9, Math.floor(st.p * 10000) / 100))}%`], ['Comparecimento', st.turnout.toLocaleString('pt-BR')], ['Votos válidos', st.validVotes.toLocaleString('pt-BR')], ['Brancos e nulos', (st.blank + st.nul).toLocaleString('pt-BR')], ['Quociente eleitoral', st.qe.toLocaleString('pt-BR')]].map(([k, v]) => <div key={k} className="min-w-0 flex-1 border-l border-[#2f3337] px-4 first:border-l-0 first:pl-0"><p className="text-[12px] text-slate-400">{k}</p><p className="mt-0.5 text-[18px] font-extrabold tabular-nums text-white">{v}</p></div>)}
           </div>
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <section className="rounded-2xl border border-[#2f3337] bg-[#1c1e21] p-5"><h3 className="mb-3 text-[15px] font-bold text-white">Candidatos {finished || st.done ? `· ${elected} eleitos` : ''}</h3>

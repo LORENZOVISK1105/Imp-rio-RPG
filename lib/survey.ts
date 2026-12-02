@@ -1,6 +1,6 @@
 import type { Opinion, Office, Races } from './types';
 import { racesFor } from './opinion';
-import type { Poll, RealVotes } from './polls';
+import type { GovCtx, Poll, RealVotes } from './polls';
 import { estimulada } from './pollView';
 import type { UF } from './states';
 
@@ -70,4 +70,14 @@ export function pollsOpinion(polls: Poll[], approvals: Approval[], races: Races,
   for (const a of approvals) { const w = Math.pow(0.5, Math.max(0, now - a.createdAt) / (96 * 3_600_000)) * Math.min(1, Math.sqrt(a.n / 300)); mood += ((a.aprova - a.desaprova) / 100) * 0.8 * w; any = true; }
   if (!any) return undefined;
   return { momentum: Object.fromEntries(Object.entries(mom).map(([k, v]) => [k, Math.round(Math.max(-0.3, Math.min(0.3, v)) * 1000) / 1000])), national: Math.round(Math.tanh(mood) * 1000) / 1000 };
+}
+
+/**
+ * O GOVERNO ATIVO como a pesquisa o enxerga: quem governa (e onde fica na ideologia) e o HUMOR do país, de −1 a +1.
+ * O humor vem do DESEMPENHO REAL do governante (áreas, omissões, manifestações e economia, calculado pelo motor de governo); sem governo calculado, cai para a opinião nacional.
+ */
+export function govCtx(gov: { name: string; candidateId: string } | null | undefined, races: Races, opinion: Opinion | undefined, humorDoGoverno?: number): GovCtx | undefined {
+  if (!gov) return undefined;
+  const c = races.presidente.find((x) => x.id === gov.candidateId);
+  return { nome: gov.name, ideology: c?.ideology ?? 0, mood: Math.max(-1, Math.min(1, humorDoGoverno ?? opinion?.national ?? 0)) };
 }

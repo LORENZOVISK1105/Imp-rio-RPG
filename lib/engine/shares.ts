@@ -15,6 +15,21 @@ export function sharesOf(scores: number[], sharp: number, penalty: number): numb
  *  presidente nunca passou de 54% no 1º turno nem de 61% no 2º; estado com mais de ~72% para um presidenciável é exceção (PI, SC, RR, AC). */
 /** Parâmetros de calibração do placar (ajustados contra resultados reais do TSE; ver scripts/dist.ts). */
 export const TUNE = { presBaseSd: 0.3, presId: 0.9, presSharp: 0.8, presSharp2: 0.55, presPen: 0.9, govId: 1.0, govSharp: 0.9, govSharp2: 0.55, govPen: 0.95, senSharp: 0.33, senPen: 0.3 };
+/**
+ * VOTO ÚTIL + REGRESSÃO À COMPETITIVIDADE. Nas eleições reais, quando um candidato abre vantagem grande, o eleitorado que não o quer se concentra no
+ * adversário mais viável (voto útil) e o líder perde parte da vantagem; por isso “44% × 20%” quase nunca acontece: os dois primeiros ficam parelhos
+ * ou com folga moderada, e quem vem do 3º em diante fica bem atrás. Só atua quando a distância entre os dois primeiros passa de ~6 pontos e preserva a ordem.
+ * `force` 1 = presidente; menor em disputas estaduais, onde há vitórias folgadas reais.
+ */
+export function votoUtil(sh: number[], force = 1): number[] {
+  if (sh.length < 2 || force <= 0) return sh;
+  const idx = sh.map((v, i) => i).sort((a, b) => sh[b] - sh[a]), out = [...sh], [a, b] = [idx[0], idx[1]];
+  const gap = out[a] - out[b], f = Math.max(0, Math.min(0.66, 0.6 * force * (gap / 0.12)));
+  for (const i of idx.slice(2)) { const mv = out[i] * f; out[i] -= mv; out[b] += mv * 0.7; out[a] += mv * 0.3; }
+  const gap2 = out[a] - out[b], cede = Math.min(gap2 * 0.5, 0.62 * force * Math.max(0, gap2 - 0.04));
+  out[a] -= cede; out[b] += cede;
+  return out;
+}
 export const leadCap = (rng: () => number, base: number, tail = 0.07) => base + (rng() < 0.04 ? tail : 0) + (rng() - 0.5) * 0.08;
 /** Com 2 vagas cada eleitor vota em 2 nomes: ninguém pode passar de 50% dos votos totais. */
 export function capShares(sh: number[], max: number): number[] {

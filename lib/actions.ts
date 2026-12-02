@@ -1,5 +1,6 @@
 import { get, ref, remove, runTransaction, serverTimestamp, set, update } from 'firebase/database';
 import { db } from './firebase';
+import { clampCountMinutes, COUNT_MANUAL, manualCountMs } from './apuracaoConfig';
 import { validateRaces } from './engine/ApurationEngine';
 import { archiveRound } from './archive';
 import { judgeCandidacies, type Candidacy, type CandStatus } from './candidacy';
@@ -10,8 +11,6 @@ import type { UF } from './states';
 import type { CandOffice } from './seats';
 import type { Candidate, Endorse, Opinion, Races, Snapshot } from './types';
 import type { Ato } from './gabinete';
-import { tickCfg } from './tick';
-import type { AcaoLog, Audiencia, Decisao, Projeto, Proposta, Veredito } from './rpg';
 
 const base = (eid: string) => `elections/${eid}`;
 const j = async <T,>(eid: string, path: string): Promise<T | null> => { const v = (await get(ref(db, `${base(eid)}/${path}`))).val(); try { return v?.json ? (JSON.parse(v.json) as T) : null; } catch { return null; } };
@@ -81,14 +80,47 @@ export const registerUser = (u: { uid: string; displayName: string | null; email
 export async function freezePlan(eid: string) {
   const m = (await get(ref(db, `${base(eid)}/meta`))).val();
   if (!m) throw new Error('Eleição não encontrada.');
-  const races: Races = JSON.parse(m.racesJson ?? '{}'), facts = (await j<Opinion>(eid, 'opinion')) ?? undefined;
-  const ballots = Object.values((await get(ref(db, `${base(eid)}/ballots`))).val() ?? {}), playersTotal = Object.keys((await get(ref(db, 'users'))).val() ?? {}).length;
+  if (!m.countStart || Date.now() < m.countStart - 2000) throw new Error('Ainda não é a hora da apuração.');
+  const src = await planSources(eid, m);
+  await set(ref(db, `${base(eid)}/plan`), planDoc({ ...src, salt: serverTimestamp(), countMs: manualCountMs(m) }));
+}
+/** tudo o que o plano precisa, lido do banco COM AS PERMISSÕES de quem está logado (qualquer jogador consegue: cédulas e opinião abrem depois do fim da votação) */
+async function planSources(eid: string, m: { racesJson?: string; voteStart?: number }) {
+  const races: Races = JSON.parse(m.racesJson ?? '{}'), safe = async <T,>(f: () => Promise<T>, d: T): Promise<T> => { try { return await f(); } catch { return d; } };
+  const facts = await safe(async () => (await j<Opinion>(eid, 'opinion')) ?? undefined, undefined);
+  const ballots = Object.values((await get(ref(db, `${base(eid)}/ballots`))).val() ?? {});
+  // “total de contas”: o admin lê /users; os demais usam o diretório público (cada login cria uma entrada)
+  const playersTotal = await safe(async () => Object.keys((await get(ref(db, 'users'))).val() ?? {}).length, 0).then(async (n) => n || (await safe(async () => Object.keys((await get(ref(db, 'directory'))).val() ?? {}).length, 0)));
   const R: Races = { presidente: races.presidente ?? [], governador: races.governador ?? {}, senador: races.senador ?? {}, deputado: races.deputado ?? {}, senSeats: races.senSeats ?? 2 };
   const [campanha, polls, approvals] = await Promise.all(['campanha', 'polls', 'approvals'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
   const [ecoCfg, ecoShocks, ecoNews] = await Promise.all(['eco/config', 'eco/shocks', 'eco/news'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
-  const [gab, mandatos, governo] = await Promise.all(['gabinete', 'mandatos', 'governo'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
-  const opinion = finalOpinion({ facts, campanha, polls, approvals, races: R, at: m.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { gabinete: gab, mandatos, governo }, tick: tickCfg((await get(ref(db, `${base(eid)}/tick`))).val()) });
-  await set(ref(db, `${base(eid)}/plan`), planDoc({ races: R, ballots, opinion, playersTotal, salt: serverTimestamp() }));
+  const [mandatos, gov, movs, apoios, gcfg] = await Promise.all(['mandatos', 'gov', 'movs', 'movsApoios', 'govcfg'].map(async (k) => (await safe(async () => (await get(ref(db, `${base(eid)}/${k}`))).val(), null))));
+  const opinion = finalOpinion({ facts, campanha, polls, approvals, races: R, at: m.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { mandatos, gov, movs, apoios, cfg: gcfg } });
+  return { races: R, ballots, opinion, playersTotal };
+}
+/**
+ * CONFERÊNCIA DO PLANO. O plano é uma função pública das cédulas e da opinião: qualquer um pode refazer a conta e comparar. Devolve o que diverge.
+ * `votos` = contagem das cédulas (o que importa contra fraude); `opiniao` pode divergir por pesquisa publicada depois do congelamento (é só um aviso).
+ */
+export async function verifyPlan(eid: string): Promise<{ ok: boolean; votos: boolean; opiniao: boolean; detalhe: string[] }> {
+  const m = (await get(ref(db, `${base(eid)}/meta`))).val(), plan = (await get(ref(db, `${base(eid)}/plan`))).val();
+  if (!m || !plan) return { ok: true, votos: true, opiniao: true, detalhe: ['Ainda não há plano.'] };
+  const src = await planSources(eid, m), ref0 = planDoc({ ...src, salt: plan.salt }), det: string[] = [];
+  const key = (o: unknown) => JSON.stringify(Object.fromEntries(Object.entries((o ?? {}) as Record<string, number>).sort(([x], [y]) => x.localeCompare(y))));
+  const votos = key(plan.realVotes) === key(ref0.realVotes) && key(plan.fakeVotes) === key(ref0.fakeVotes) && (plan.stats?.playersVoted ?? 0) === ref0.stats.playersVoted;
+  if (!votos) det.push('A contagem de votos do plano NÃO bate com as cédulas do banco.');
+  const op = (x: unknown) => { try { return JSON.stringify(JSON.parse(String(x ?? 'null'))); } catch { return 'x'; } };
+  const opiniao = op(plan.opinionJson) === op((ref0 as { opinionJson?: string }).opinionJson);
+  if (!opiniao) det.push('A opinião do plano difere da recalculada (pode ser uma pesquisa publicada depois do congelamento).');
+  return { ok: votos, votos, opiniao, detalhe: det };
+}
+/** admin: apaga o plano e congela de novo (emergência: plano adulterado ou travado). Reinicia a contagem. */
+export async function refazerPlano(eid: string) { await remove(ref(db, `${base(eid)}/plan`)); await freezePlan(eid); }
+/** admin: duração da apuração (manual ou “o motor decide”) e congelamento automático por qualquer jogador. Só antes de o plano existir. */
+export async function saveApuracaoConfig(eid: string, o: { mode: 'auto' | 'manual'; minutes?: number; autoFreeze?: boolean }) {
+  if ((await get(ref(db, `${base(eid)}/plan`))).exists()) throw new Error('A apuração já começou: a duração está travada no plano.');
+  const min = clampCountMinutes(o.minutes); if (o.mode === 'manual' && !min) throw new Error(`Informe a duração (de ${COUNT_MANUAL.minMin} min a ${COUNT_MANUAL.maxMin / 60} h).`);
+  await update(ref(db, `${base(eid)}/meta`), { countMode: o.mode, countMinutes: o.mode === 'manual' ? min : null, ...(typeof o.autoFreeze === 'boolean' ? { autoFreeze: o.autoFreeze } : {}) });
 }
 
 /** 2º turno (se a eleição tiver): arquiva o 1º turno, limpa plano/cédulas/comparecimento e publica o 2º só com quem foi para a disputa. */
@@ -104,7 +136,7 @@ export async function startRunoff(eid: string, o: { title?: string; prev: Races;
 }
 export const saveTransfer = (eid: string, transferJson: string) => set(ref(db, `${base(eid)}/meta/transferJson`), transferJson);
 /** Reset total: zera o evento inteiro (candidaturas, agenda, cédulas, resultado, Gabinete). Os perfis dos jogadores ficam. */
-export const resetElection = (eid: string) => update(ref(db, base(eid)), { meta: null, offices: null, draft: null, plan: null, ballots: null, turnout: null, archive: null, facts: null, opinion: null, candidacies: null, governo: null, mandatos: null, gabinete: null, anuncios: null, banners: null, live: null, liveCfg: null, campanha: null, pesquisas: null, polls: null, approvals: null });
+export const resetElection = (eid: string) => update(ref(db, base(eid)), { meta: null, offices: null, draft: null, plan: null, ballots: null, turnout: null, archive: null, facts: null, opinion: null, candidacies: null, governo: null, gabinete: null, anuncios: null, banners: null, live: null, liveCfg: null, campanha: null, pesquisas: null, polls: null, approvals: null });
 
 /* ───────────── Fatos da campanha (o "momento" dos candidatos) ───────────── */
 import type { Fact } from './analyzer';
@@ -151,16 +183,24 @@ export async function claim(eid: string, key: string): Promise<boolean> {
   return r.committed;
 }
 
-/* ───────────── GABINETE RPG ───────────── */
-const gb = (eid: string) => `${base(eid)}/gabinete`;
-/** posse em lote: um nó por eleito (quem tem mandato pode propor leis, abrir o gabinete de senador/deputado/governador) */
-export const empossarTodos = (eid: string, ms: { uid: string; name: string; office: string; uf?: string; candidateId?: string; party?: string }[]) => set(ref(db, `${base(eid)}/mandatos`), Object.fromEntries(ms.map(({ uid, ...m }) => [uid, { ...m, since: Date.now() }])));
-export const protocolarProjeto = (eid: string, p: Projeto) => set(ref(db, `${gb(eid)}/projetos/${p.id}`), { uid: p.autor.uid, at: p.at, json: JSON.stringify(p) });
-export const decidirProjeto = (eid: string, d: Decisao) => set(ref(db, `${gb(eid)}/decisoes/${d.projetoId}`), { at: d.at, json: JSON.stringify(d) });
-export const votarDerrubada = (eid: string, id: string, uid: string, v: boolean) => (v ? set(ref(db, `${gb(eid)}/derrubadas/${id}/${uid}`), true) : remove(ref(db, `${gb(eid)}/derrubadas/${id}/${uid}`)));
-export const registrarAcao = (eid: string, a: AcaoLog) => set(ref(db, `${gb(eid)}/acoes/${a.id}`), { uid: a.by, at: a.at, json: JSON.stringify(a) });
-export const abrirAudiencia = (eid: string, a: Audiencia) => set(ref(db, `${gb(eid)}/audiencias/${a.id}`), { at: a.at, ate: a.ate, json: JSON.stringify(a) });
-export const encerrarAudiencia = (eid: string, a: Audiencia, ate: number) => set(ref(db, `${gb(eid)}/audiencias/${a.id}`), { at: a.at, ate, json: JSON.stringify({ ...a, ate }) });
-/** a proposta de cada cidadão vive em `uid_1` / `uid_2` (no máximo 2 por audiência, garantido pelas regras do banco) */
-export const enviarProposta = (eid: string, p: Proposta, slot: 1 | 2) => set(ref(db, `${gb(eid)}/propostas/${p.aud}/${p.uid}_${slot}`), { uid: p.uid, at: p.at, json: JSON.stringify({ ...p, id: `${p.uid}_${slot}` }) });
-export const julgarProposta = (eid: string, v: Veredito) => set(ref(db, `${gb(eid)}/vereditos/${v.audId}/${v.propostaId}`), { json: JSON.stringify(v) });
+/* ───────────── Governo: mandatos, respostas, atos, movimentos ───────────── */
+import type { Mandato, Resposta, EntradaAto, Mov, GovCfg, TipoMov, Area } from './jogo/governo';
+const mapKey = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+/** admin: dá posse a um eleito (presidente, governador ou senador). O presidente também vira o `governo` do Gabinete. */
+export async function empossarMandato(eid: string, m: Omit<Mandato, 'since'>) {
+  await set(ref(db, `${base(eid)}/mandatos/${m.uid}`), { name: m.name, cargo: m.cargo, ...(m.uf ? { uf: m.uf } : {}), candidateId: m.candidateId, since: serverTimestamp() });
+  if (m.cargo === 'presidente') await empossar(eid, { uid: m.uid, name: m.name, office: 'Presidente', candidateId: m.candidateId });
+}
+export const removerMandato = (eid: string, uid: string) => remove(ref(db, `${base(eid)}/mandatos/${uid}`));
+const logGov = (eid: string, uid: string, t: 'r' | 'a' | 'm', obj: unknown) => set(ref(db, `${base(eid)}/gov/${uid}/${mapKey()}`), { at: serverTimestamp(), t, json: JSON.stringify(obj).slice(0, 2400) });
+/** o governante responde a uma situação (já avaliada pelo motor) */
+export const registrarResposta = (eid: string, uid: string, r: Omit<Resposta, 'at' | 'uid'>) => logGov(eid, uid, 'r', r);
+export const registrarAto = (eid: string, uid: string, a: Omit<EntradaAto, 'at'>) => logGov(eid, uid, 'a', a);
+export const responderMovimento = (eid: string, uid: string, mid: string, txt: string) => logGov(eid, uid, 'm', { mid, at: Date.now(), txt: txt.slice(0, 280) });
+/** cidadão: cria um movimento contra um governante */
+export async function criarMovimento(eid: string, uid: string, m: { alvo: string; tipo: TipoMov; titulo: string; motivo: string; area: Area }) {
+  const id = mapKey(); await set(ref(db, `${base(eid)}/movs/${id}`), { uid, at: serverTimestamp(), json: JSON.stringify({ id, uid, ...m, at: Date.now(), apoios: 1 } satisfies Mov).slice(0, 1500) }); return id;
+}
+export const apoiarMovimento = (eid: string, mid: string, uid: string) => set(ref(db, `${base(eid)}/movsApoios/${mid}/${uid}`), serverTimestamp());
+export const encerrarMovimento = (eid: string, mid: string) => update(ref(db, base(eid)), { [`movs/${mid}`]: null, [`movsApoios/${mid}`]: null });
+export const saveGovCfg = (eid: string, c: GovCfg) => set(ref(db, `${base(eid)}/govcfg`), { turnoMs: Math.max(600_000, c.turnoMs), prazoTurnos: Math.max(1, Math.round(c.prazoTurnos)), ativo: c.ativo });

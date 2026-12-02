@@ -48,52 +48,27 @@ Ative em **Admin → Economia** (escolha a duração do “mês” do jogo — 2
 - Fotos ficam no próprio banco (miniatura 160 px e foto 480 px); só a foto é pública (`/api/foto/<uid>`), o resto do perfil exige login.
 - O estado do eleitor só pode ser escolhido uma vez (mudança só pelo admin).
 
----
-
-## Gabinete RPG (v-gabinete) — o que mudou
-
-**Duas abas no Gabinete do presidente (e do admin):**
-- **🏛️ Gabinete (RPG)** — a sala imersiva: placa de latão, medidor de aprovação e uma mesa com 6 objetos.
-  - **📥 Caixa de entrada**: projetos de lei de senadores/deputados e ofícios de governadores chegam como envelopes lacrados (com sino e brilho). Abrir mostra o papel; **Sancionar** ou **Vetar** exige o **canetaço** (o presidente escreve o próprio nome; o site confere, “escreve” a assinatura com caneta e embeleza). Prazo de 72 h: sem resposta, vira lei por decurso de prazo.
-  - **🖋️ Papelada**: decreto, lei, MP, emergência, nomeação, indulto, pronunciamento, consulta. Escolhe-se até 3 **medidas** (cada uma mexe na economia e na aprovação), assina-se e o ato sai no Diário, no Discord (com a **foto do papel assinado anexada**) e no WhatsApp.
-  - **⭐ Ações de governo**: cadeia nacional, inaugurar obra (corte de fita), reunião ministerial, viagem internacional, conversa com o Banco Central, gabinete de crise, entrevista, condecoração — cada uma com cena, escolha, resultado sorteado de forma determinística (não dá para rerrolar) e cooldown.
-  - **🗣️ Audiências populares**: o presidente faz uma pergunta; qualquer jogador envia até 2 propostas; no **caderno** ele acata ou rejeita (acatada pode virar decreto com 1 clique).
-  - **📊 Painel**: aprovação por 6 grupos da população fictícia, economia do país e o que ainda pesa.
-  - **🗄️ Arquivo**: todos os atos assinados.
-- **📣 Anúncios** — o modelo de antes (Diário, Discord, WhatsApp, canais, consultas), sem mudanças.
-
-**Senadores, deputados e governadores eleitos** ganham o próprio gabinete (propor projeto de lei assinado, ofício ao presidente no caso dos governadores, Plenário para derrubar vetos por maioria). **Cidadãos** participam das audiências.
-
-**Ligação com o motor (tudo determinístico, navegador = servidor):** `lib/rpg.ts`
-1. **Economia** — medidas viram choques (`shocksFrom`) que entram no `worldAt`: Selic, inflação, PIB, desemprego, câmbio, bolsa e juros mudam de verdade (só a partir do mês seguinte; o passado não é reescrito).
-2. **Aprovação** — 6 segmentos + clima da economia, com meia-vida de 4 “meses” do jogo.
-3. **Voto** — `finalOpinion` recebe o humor do país, o momento de quem governa e o de autores de leis sancionadas, também no servidor (`/api/freeze`).
-
-**Posse dos eleitos:** o motor do admin grava `mandatos/{uid}` quando a eleição acaba (como já fazia com o presidente). As regras do banco (`database.rules.json`) foram estendidas: projetos, decisões, derrubadas de veto, ações, audiências, propostas (máx. 2 por pessoa, só durante a audiência) e vereditos.
-
-**Testes:** `npm run test:rpg` (40 verificações da lógica). Para ver as telas de verdade: `PREVIEW=1 npm run dev` e, no console do navegador, `localStorage['pv:uid']='pres'` (presidente) · `sen1` · `dep1` · `gov1` · `cid1` · `me` (admin).
-
-### Correções desta revisão
-- **Perfil → /perfil por engano**: ao carregar a conta, o perfil ainda valia como “vazio” e o site mandava a pessoa para `/perfil` (condição de corrida em `useProfile`).
-- **Presidente não conseguia apagar um ato** que tinha consulta popular (regra do banco negava a remoção da consulta).
-- **Fase errada** em Campanha/Candidatura (“Apuração em andamento” mesmo com a eleição encerrada).
-- **Celular**: Resultados e outras 3 telas alargavam a página; grades com colunas mínimas de 200–360 px estouravam em telas de 320 px; abas do Admin ficavam cortadas.
-- Preview em memória: faltavam `query`, `push` e afins.
 
 ---
 
-## Tick diário (8h de Brasília) — o que muda e como ligar
+## Grande atualização — o que mudou
 
-**Regra:** com o tick **ligado**, tudo o que o jogador faz durante o dia só entra no site no próximo tick (8h). Ficam em tempo real: **votar, apurar e os anúncios** (Diário, Discord, WhatsApp). O tick vem **desligado**; o admin liga em **Admin → Tick diário** depois de conferir o servidor.
+**Motor central.** Nada é sorteado nas ações do jogador: o motor lê o que a pessoa FEZ (texto escrito, escolhas, minigames) e calcula conhecimento, aprovação e rejeição.
+`lib/jogo/avaliador.ts` (lê textos) · `lib/jogo/acoes.ts` (resolve campanha) · `lib/jogo/governo.ts` (governo, movimentos, economia) · `lib/jogo/motor.ts` (junta tudo) · `lib/debate/core.ts` (debate).
 
-| Área | Durante o dia | No tick das 8h |
-|---|---|---|
-| **Economia** (trabalho, saque, Pix, bolsa*, bens, empresa, submundo…) | valida na hora (saldo/regras) e entra numa **fila** (`eco/fila`); dá para cancelar | o servidor aplica a fila na ordem, liquida os meses, entrega os Pix e atualiza o ranking |
-| **Campanha** | registra, gasta energia/verba e mostra “⏳ aguardando o tick” | métricas dos candidatos e votos simulados passam a contar o efeito |
-| **Gabinete** (leis, decretos, ações, audiências) | publica e anuncia na hora (Diário/Discord/WhatsApp) | aprovação, choques da economia e opinião dos eleitores passam a valer |
+- **Campanha:** 15 ações com mecânica própria (discurso + ritmo da plateia, conversas de rua, santinho, post, entrevista com cronômetro, programa de TV, debate-treino, ataque com provas, resposta a crises, proposta com custo, jantar de doadores, aliança…). `components/campanha/Interacoes.tsx`.
+- **Governo (`/governar`):** quem toma posse recebe situações com prazo; responder bem sobe a aprovação, **omissão pune** e o governo se desgasta sozinho. As áreas viram choques no PIB, inflação e desemprego. Cidadãos criam **movimentos** (abaixo-assinado, protesto, greve, boicote, panelaço, “Fora, governante!”); com apoios e motivo legítimo derrubam a aprovação.
+- **Debate (`/debate`):** palco 3D (three.js), púlpitos em arco ou formato americano, personagem de terno personalizável, plateia, cronômetro animado, voz por WebRTC (só quem tem a vez transmite), legendas ao vivo e modo texto. O motor lê as falas; plateia vota; o desempenho vira ação de campanha. Admin → Debate configura temas, perguntas e tempos.
+- **Trabalho:** 13 profissões, cada uma com seu minigame; contagem regressiva de cada turno.
+- **Pesquisas:** uma pergunta de voto, eleitorado fictício sempre incluído, rejeição/2º turno/avaliação do governo derivados das mesmas entrevistas. Layout de celular corrigido.
+- **Apuração:** “Urnas apuradas”; voto útil (placar parelho como nas eleições reais); Admin → Cronograma define a duração (manual ou “o motor decide”).
+- **Anúncios do Discord:** a imagem agora vai ANEXADA na mensagem (o servidor baixa/desenha e confere a imagem); aba “Enviar arquivo”; botão “Verificar imagem”. Admin → Governo → “Discord do motor” anuncia crises, omissões, movimentos e debates sozinho.
 
-\* a bolsa pode continuar na hora: Admin → Tick → “Compra e venda na bolsa continuam na hora”.
+### Por que a apuração ficou em 0% (e como isso foi fechado)
+O plano da apuração só era gravado se um navegador de **admin** estivesse aberto na hora (ou se o servidor tivesse `FIREBASE_DB_SECRET`). Sem nenhum dos dois: 0% para sempre, sem aviso. Agora qualquer jogador logado congela o plano na hora certa (as regras aceitam só a **primeira** gravação, depois do início, com `salt` do servidor); há faixa de diagnóstico, nova tentativa automática e conferência do plano contra as cédulas (Admin → Cronograma → Conferência).
 
-**Como funciona por dentro:** `lib/tick.ts` (relógio), `lib/motor.ts` (o motor do servidor: aplica cada ação **como se fosse no instante em que foi feita**, mas só grava no tick; recusa o que falha; é seguro contra repetição), `app/api/motor/route.ts` (o endereço que o Vercel Cron chama; também roda se um visitante abrir o site depois das 8h e o tick estiver atrasado), `vercel.json` (cron às 11:00 UTC = 8h de Brasília). Os efeitos de campanha/Gabinete são calculados a partir do horário em que passam a valer (`vigoraEm`), então todo navegador e o servidor chegam aos mesmos números sem precisar “rodar” nada para eles.
+### ⚠️ Publique as regras do Firebase
+O arquivo `database.rules.json` mudou (plano, governo, movimentos, debate, limites de dinheiro). **Publique-o** no Firebase (Realtime Database → Regras) antes de usar.
 
-**Testes:** `npm run test:tick` (relógio, fila, ordem, recusa, Pix, queda no meio sem duplicar, trava, desligar com fila cheia).
+### Testes
+`npm test` roda tudo, incluindo um **simulador das regras do Firebase** (`scripts/rules-sim.ts` + `scripts/test-rules.ts`): se alguém alterar as regras e quebrar a apuração ou abrir uma brecha, o teste falha. A voz (WebRTC), o reconhecimento de fala e o render 3D dependem do navegador: teste-os numa sala real com 2+ aparelhos. Para redes restritivas configure TURN (`NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USER`, `NEXT_PUBLIC_TURN_CRED`).

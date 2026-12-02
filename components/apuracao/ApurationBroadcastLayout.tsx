@@ -17,7 +17,6 @@ import { scopeKey, useHistory as useMunicipal, type HistScope } from '@/lib/apur
 import { STATES, UFS, type UF } from '@/lib/states';
 import { officesOf, useApuracao, useBatchSeconds } from '@/lib/store';
 import { useAnnouncements } from '@/lib/useAnnouncements';
-import { useAutoFreeze } from '@/lib/useAutoFreeze';
 import type { Candidate, Office, RankRow, Snapshot } from '@/lib/types';
 import { ClimaxBanner } from './ClimaxBanner';
 import { EvolutionLineChart } from './EvolutionLineChart';
@@ -107,7 +106,6 @@ export function ApurationBroadcastLayout() {
   const depOpinion = useMemo(() => { if (planData2?.opinion) return planData2.opinion; try { return planData2?.opinionJson ? (JSON.parse(planData2.opinionJson) as import('@/lib/types').Opinion) : undefined; } catch { return undefined; } }, [planData2?.opinion, planData2?.opinionJson]);
   const hasDep = Object.values(races.deputado ?? {}).some((l) => l?.length), pickOffice = (o: Office) => { setDep(false); setOfficeRaw(o); };
   const countEnd = engine?.config.schedule.countEnd ?? 0, dur = useBatchSeconds(), offices = officesOf(races), nowForBanner = useApuracao((s) => s.now);
-  useAutoFreeze(ELECTION_ID);
   useAnnouncements();
 
   // ── contexto: quais candidatos, qual recorte (Brasil ou um estado) ──
@@ -166,7 +164,7 @@ export function ApurationBroadcastLayout() {
 
   return (
     <div className="relative isolate space-y-3.5">
-      <div aria-hidden className="bc-grid bc-glow pointer-events-none absolute -inset-y-3 inset-x-0 -z-10 rounded-3xl" />
+      <div aria-hidden className="bc-grid bc-glow pointer-events-none absolute -inset-3 -z-10 rounded-3xl" />
       {tv && (
         <div className="flex items-center justify-between gap-3 px-1">
           <div className="flex items-center gap-3"><Logo size={44} /><div><p className="eyebrow">Justiça Eleitoral · RP</p><p className="text-lg font-extrabold leading-tight">{meta?.title?.trim() || 'Apuração'}</p></div></div>
@@ -215,10 +213,10 @@ export function ApurationBroadcastLayout() {
             </div>
             <div className="flex flex-1 items-center justify-end gap-5">
               <div className="flex min-w-[250px] max-w-[420px] flex-1 flex-col gap-1.5">
-                <div className="flex items-baseline justify-end gap-1.5 text-[12.5px] text-slate-400"><b className="text-[15px] font-extrabold text-white"><FluidCounter key={ctx} value={pct} decimals={2} suffix="%" duration={dur} /></b> dos precincts apurados</div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Precincts apurados"><motion.div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: dur, ease: 'linear' }} /></div>
+                <div className="flex items-baseline justify-end gap-1.5 text-[12.5px] text-slate-400"><b className="text-[15px] font-extrabold text-white"><FluidCounter key={ctx} value={pct} decimals={2} suffix="%" duration={dur} /></b> das urnas apuradas</div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Urnas apuradas"><motion.div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: dur, ease: 'linear' }} /></div>
               </div>
-              <div className="shrink-0 text-right text-[12.5px] leading-tight text-slate-300"><div><Clock /><span className="text-slate-500"> · sem hora para acabar</span></div>{!live && <Countdown />}{snap?.stalled && <div className="mt-0.5 flex items-center justify-end gap-1.5 font-mono text-[11px] text-amber-300"><i className="live-dot h-1.5 w-1.5 rounded-full bg-amber-300" />aguardando precincts · conferência das cédulas…</div>}</div>
+              <div className="shrink-0 text-right text-[12.5px] leading-tight text-slate-300"><div><Clock /><span className="text-slate-500"> · sem hora para acabar</span></div>{!live && <Countdown />}{snap?.stalled && <div className="mt-0.5 flex items-center justify-end gap-1.5 font-mono text-[11px] text-amber-300"><i className="live-dot h-1.5 w-1.5 rounded-full bg-amber-300" />aguardando urnas · conferência das cédulas…</div>}</div>
             </div>
           </header>
 

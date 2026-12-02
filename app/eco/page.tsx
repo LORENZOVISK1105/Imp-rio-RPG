@@ -34,7 +34,7 @@ export default function Carteira() {
               <div style={{ display: 'flex', height: 12, borderRadius: 8, overflow: 'hidden', background: 'rgba(255,255,255,.1)' }} role="img" aria-label="Composição do patrimônio">{comp.map(([l, v, c]) => <span key={l} title={`${l}: ${brl(v)}`} style={{ width: `${(Math.max(0, v) / tot) * 100}%`, background: c, transition: 'width 1s' }} />)}</div>
               <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12 }}>{comp.map(([l, v, c]) => <span key={l}><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 2, background: c, marginRight: 5 }} />{l} <b className="mono">{brlK(v)}</b></span>)}{dev > 0 && <span style={{ color: '#f87171' }}>Dívidas <b className="mono">−{brlK(dev)}</b></span>}</div>
             </section>
-            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', alignItems: 'start' }}>
               <div style={{ display: 'grid', gap: 12 }}>
                 {bank ? <Link href="/eco/banco" className={`cartao-banco cartao-banco--${bank.classe} eco-card3d`} aria-label={`Conta no ${bank.nome}`}>
                   <div className="cartao-banco__topo"><span className="cartao-banco__tipo">{bank.nome} · Conta corrente</span>{p.cartao && <span className="cartao-banco__principal">Cartão</span>}</div>
@@ -65,7 +65,7 @@ function Onboarding({ e }: { e: ReturnType<typeof useEco> }) {
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <Cartao titulo="Bem-vindo à economia do RP" rotulo="Primeiro passo"><p>Você começa com <b className="mono">{brl(e.cfg?.startCash ?? 0, 0)}</b> em dinheiro vivo. Escolha o banco para abrir a sua conta, guardar o dinheiro, ter cartão, pedir empréstimo e investir.</p></Cartao>
-      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%, 250px), 1fr))' }}>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>
         {BANCOS.map((b) => <button key={b.id} type="button" onClick={() => setBank(b.id)} aria-pressed={bank === b.id} className={`cartao-banco cartao-banco--${b.classe} eco-card3d`} style={{ textAlign: 'left', outline: bank === b.id ? '3px solid #facc15' : 'none', outlineOffset: 3, cursor: 'pointer' }}>
           <div className="cartao-banco__topo"><span className="cartao-banco__tipo">{b.nome}</span>{bank === b.id && <span className="cartao-banco__principal">Escolhido</span>}</div>
           <div className="cartao-banco__meio"><small>{b.nota}</small><b>{b.minPat ? `Patrimônio ${brlK(b.minPat)}+` : 'Conta aberta'}</b><em>Spread {b.spread.toFixed(2)}× · Saque {b.saque ? brl(b.saque, 0) : 'grátis'}</em></div>

@@ -35,7 +35,7 @@ function Matrix({ cols, rows, values, bn }: { cols: { id: string; label: string;
   const lead = cols.map((_, ci) => rows.reduce((b, r) => ((values[r.id]?.[ci] ?? 0) > (values[b.id]?.[ci] ?? -1) ? r : b), rows[0]).id);
   return (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[760px] gap-[5px]" style={{ gridTemplateColumns: `200px repeat(${cols.length}, minmax(min(100%, 78px), 1fr))` }}>
+      <div className="grid min-w-[760px] gap-[5px]" style={{ gridTemplateColumns: `200px repeat(${cols.length}, minmax(78px, 1fr))` }}>
         <div />
         {cols.map((c) => <div key={c.id} className="px-1 pb-2 text-center"><p className="text-[10.5px] font-bold leading-tight">{c.label}</p><p className="lg-mono mt-1 !text-[8.5px] !tracking-wide">{c.share}% · ±{c.margin.toFixed(1).replace('.', ',')}</p></div>)}
         {rows.map((r, ri) => (
@@ -85,28 +85,31 @@ function Overview({ latest, anchor }: { latest: Poll[]; anchor: number }) {
   const scale = Math.max(40, Math.ceil(Math.max(...latest.flatMap((p) => estimulada(p)?.items.map((i) => i.pct) ?? [0])) / 10) * 10 + 0), val = (p: Poll, id: string) => estimulada(p)?.items.find((i) => i.id === id)?.pct;
   const ties = latest.filter((p) => techTie(p).length >= 2).map((p) => instName(p.instituteId));
   return (
-    <div>
-      <div className="mb-1 flex gap-6">
+    <div className="-mx-1 overflow-x-auto px-1">
+    <div className="min-w-[400px]">
+      <div className="mb-1 flex gap-4 sm:gap-6">
+        <div className="w-[132px] shrink-0 sm:hidden" />
         <div className="relative hidden flex-1 md:block"><div className="lg-mono mt-[52px] flex justify-between px-[250px] !text-[9px]"><span>0</span><span>{scale / 2}</span><span>{scale}%</span></div></div>
-        <div className="flex shrink-0 gap-2">{latest.map((p) => <div key={p.id} className="w-[62px] text-center"><InstLogo id={p.instituteId} name={instName(p.instituteId)} size={34} /><p className="mt-1 text-[11px] font-bold">{instName(p.instituteId)}</p><p className="lg-mono !text-[8.5px]">dia {dayNumber(anchor, p.createdAt)}</p></div>)}</div>
+        <div className="flex shrink-0 gap-2">{latest.map((p) => <div key={p.id} className="w-[48px] text-center sm:w-[62px]"><InstLogo id={p.instituteId} name={instName(p.instituteId)} size={34} /><p className="mt-1 text-[11px] font-bold">{instName(p.instituteId)}</p><p className="lg-mono !text-[8.5px]">dia {dayNumber(anchor, p.createdAt)}</p></div>)}</div>
       </div>
       <ul>
         {cands.map((c, ci) => {
           const vs = latest.map((p) => val(p, c.id)).filter((x): x is number => x !== undefined), lo = Math.min(...vs), hi = Math.max(...vs), best = Math.max(...vs);
           return (
-            <li key={c.id} className="flex items-center gap-4 border-t border-white/[0.06] py-3">
-              <div className="flex w-[230px] shrink-0 items-center gap-2.5"><CandAvatar name={c.label} color={c.color} photo={c.photo} size={30} /><span className="truncate text-[13px] font-bold">{c.label}</span>{c.party && <PartyTag party={c.party} color={c.color} />}</div>
+            <li key={c.id} className="flex items-center gap-2 border-t border-white/[0.06] py-3 sm:gap-4">
+              <div className="flex w-[132px] shrink-0 items-center gap-2 sm:w-[230px] sm:gap-2.5"><CandAvatar name={c.label} color={c.color} photo={c.photo} size={30} /><span className="truncate text-[13px] font-bold">{c.label}</span>{c.party && <PartyTag party={c.party} color={c.color} />}</div>
               <div className="relative hidden h-[6px] flex-1 rounded-full bg-white/[0.07] md:block">
                 <i className="bar-grow absolute inset-y-0 rounded-full opacity-60" style={{ left: `${(lo / scale) * 100}%`, width: `${Math.max(1.2, ((hi - lo) / scale) * 100)}%`, background: c.color, animationDelay: `${ci * 80}ms` }} />
                 {latest.map((p) => { const v = val(p, c.id); return v === undefined ? null : <i key={p.id} className="fade-in absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#212427]" style={{ left: `${(v / scale) * 100}%`, background: INST_HEX[p.instituteId] ?? '#94a3b8', animationDelay: `${300 + ci * 80}ms` }} title={`${instName(p.instituteId)}: ${v}%`} />; })}
               </div>
-              <div className="flex shrink-0 gap-2">{latest.map((p) => { const v = val(p, c.id); return <div key={p.id} className="w-[62px] text-center">{v === undefined ? <span className="text-slate-600">—</span> : <><Pct v={v} className="text-[17px]" />{v === best && latest.length > 1 && <i className="mx-auto mt-0.5 block h-[2px] w-5 rounded" style={{ background: INST_HEX[p.instituteId] }} />}</>}</div>; })}</div>
+              <div className="flex shrink-0 gap-2">{latest.map((p) => { const v = val(p, c.id); return <div key={p.id} className="w-[48px] text-center sm:w-[62px]">{v === undefined ? <span className="text-slate-600">—</span> : <><Pct v={v} className="text-[17px]" />{v === best && latest.length > 1 && <i className="mx-auto mt-0.5 block h-[2px] w-5 rounded" style={{ background: INST_HEX[p.instituteId] }} />}</>}</div>; })}</div>
             </li>
           );
         })}
-        <li className="flex items-center gap-4 border-t border-white/[0.06] py-3"><div className="w-[230px] shrink-0 pl-[40px] text-[13px] text-slate-400">Branco e nulo</div><div className="hidden flex-1 md:block"><div className="relative h-[6px] rounded-full bg-white/[0.07]">{latest.map((p) => <i key={p.id} className="absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#212427]" style={{ left: `${(bnPct(p) / scale) * 100}%`, background: INST_HEX[p.instituteId] ?? '#94a3b8' }} />)}</div></div><div className="flex shrink-0 gap-2">{latest.map((p) => <div key={p.id} className="w-[62px] text-center"><Pct v={bnPct(p)} className="text-[15px] text-slate-300" /></div>)}</div></li>
+        <li className="flex items-center gap-2 border-t border-white/[0.06] py-3 sm:gap-4"><div className="w-[132px] shrink-0 pl-[38px] text-[13px] text-slate-400 sm:w-[230px] sm:pl-[40px]">Branco e nulo</div><div className="hidden flex-1 md:block"><div className="relative h-[6px] rounded-full bg-white/[0.07]">{latest.map((p) => <i key={p.id} className="absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#212427]" style={{ left: `${(bnPct(p) / scale) * 100}%`, background: INST_HEX[p.instituteId] ?? '#94a3b8' }} />)}</div></div><div className="flex shrink-0 gap-2">{latest.map((p) => <div key={p.id} className="w-[48px] text-center sm:w-[62px]"><Pct v={bnPct(p)} className="text-[15px] text-slate-300" /></div>)}</div></li>
       </ul>
       {ties.length > 0 && <div className="mt-2 flex items-center gap-3 border-t border-white/[0.06] pt-3"><Chip tone="amber">Empate técnico</Chip><span className="text-[13px] text-slate-300">{joinNames(ties)}</span></div>}
+    </div>
     </div>
   );
 }
@@ -133,10 +136,10 @@ export function PollDeepDive({ poll, siblings, onBack, onPick, anchor, admin, pr
   return (
     <div className="space-y-4">
       <div className="fade-up flex flex-wrap items-center gap-4">
-        <InstLogo id={poll.instituteId} name={instName(poll.instituteId)} size={64} />
-        <div className="min-w-0 flex-1"><Eyebrow>Pesquisa · {preview ? 'prévia' : `eleições de ${year}`}</Eyebrow><div className="flex flex-wrap items-center gap-3"><h2 className="text-[34px] font-extrabold leading-tight tracking-tight">{instName(poll.instituteId)}</h2><Chip tone={pollDepth(poll) === 'PROFUNDA' ? 'mint' : 'grey'}>{pollDepth(poll)}</Chip>{poll.sources && <Chip tone="amber">{poll.sources.forms ? `${poll.sources.forms} jogadores` : ''}{poll.sources.forms && poll.sources.npc ? ' + ' : ''}{poll.sources.npc ? `${poll.sources.npc.toLocaleString('pt-BR')} NPCs` : ''}</Chip>}</div>
+        <InstLogo id={poll.instituteId} name={instName(poll.instituteId)} size={52} />
+        <div className="min-w-0 flex-1"><Eyebrow>Pesquisa · {preview ? 'prévia' : `eleições de ${year}`}</Eyebrow><div className="flex flex-wrap items-center gap-3"><h2 className="text-[24px] font-extrabold leading-tight tracking-tight sm:text-[34px]">{instName(poll.instituteId)}</h2><Chip tone={pollDepth(poll) === 'PROFUNDA' ? 'mint' : 'grey'}>{pollDepth(poll)}</Chip>{poll.sources && <Chip tone="amber">{poll.sources.forms ? `${poll.sources.forms} jogadores` : ''}{poll.sources.forms && poll.sources.npc ? ' + ' : ''}{poll.sources.npc ? `${poll.sources.npc.toLocaleString('pt-BR')} NPCs` : ''}</Chip>}</div>
           <p className="lg-mono mt-1 !text-[10.5px]">Dia {day} · {poll.n.toLocaleString('pt-BR')} entrevistas · margem {fmtMargin(poll.margin)} pontos · campo no dia {dayNumber(anchor, poll.fieldEnd)}</p></div>
-        <div className="flex gap-2">{admin && !preview && <button className="btn-ghost !rounded-full !py-2 text-xs !text-red-300" onClick={() => { if (confirm('Apagar esta pesquisa?')) { void deletePoll(ELECTION_ID, poll.id); onBack?.(); } }}>Apagar</button>}<button className="btn-ghost !rounded-full !py-2 text-xs" onClick={() => setSheet(!sheet)}>{sheet ? 'Ocultar ficha' : 'Ficha técnica'}</button>{onBack && <button className="btn-ghost !rounded-full !py-2 text-sm" onClick={onBack}>‹ Pesquisas</button>}</div>
+        <div className="flex flex-wrap gap-2">{admin && !preview && <button className="btn-ghost !rounded-full !py-2 text-xs !text-red-300" onClick={() => { if (confirm('Apagar esta pesquisa?')) { void deletePoll(ELECTION_ID, poll.id); onBack?.(); } }}>Apagar</button>}<button className="btn-ghost !rounded-full !py-2 text-xs" onClick={() => setSheet(!sheet)}>{sheet ? 'Ocultar ficha' : 'Ficha técnica'}</button>{onBack && <button className="btn-ghost !rounded-full !py-2 text-sm" onClick={onBack}>‹ Pesquisas</button>}</div>
       </div>
       {siblings && siblings.length > 1 && <nav className="flex flex-wrap gap-1 border-b border-white/[0.07] pb-0.5" aria-label="Disputas desta pesquisa">{siblings.map((s) => { const on = s.id === poll.id; return <button key={s.id} onClick={() => onPick?.(s)} className={`-mb-px border-b-2 px-3 py-2 text-[13px] font-semibold transition ${on ? 'border-emerald-300 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>{s.office === 'presidente' ? 'Presidente' : `${s.office === 'governador' ? 'Governador' : 'Senador'} · ${s.uf}`}</button>; })}</nav>}
       {sheet && <div className="fade-up"><PollViewer poll={poll} trend={[poll]} /></div>}

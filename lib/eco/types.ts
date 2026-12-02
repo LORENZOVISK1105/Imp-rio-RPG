@@ -21,9 +21,7 @@ export interface P {
   cartao: { limite: number; gasto: number; fatura: number } | null;
   loans: Loan[]; cdb: Cdb[]; bens: Bem[]; acoes: Record<string, { qtd: number; pm: number }>; empresa: Empresa | null;
   segredos: Segredo[]; presoAte: number; moradia: Moradia; cargo: Cargo | null; fundo: boolean;
-  atraso: number; score: number; xp: number; trab: Record<string, number>; saque: { dia: number; total: number };
-  /** TICK: último tick processado neste jogador e os ids (fila e Pix) já aplicados nele — é o que impede aplicar a mesma ação duas vezes se o servidor cair no meio */
-  tk?: number; tkIds?: string[];
+  atraso: number; /** mês da última portabilidade de banco */ trocaBancoMes?: number; score: number; xp: number; trab: Record<string, number>; saque: { dia: number; total: number };
 }
 export interface Ctx { cfg: EcoCfg; now: number; w: WorldView; uid: string }
 export interface WorldView { month: number; tick: number; ind: Ind; ind_at: (m: number) => Ind; imob_at: (m: number) => number; price: (id: string, tick?: number) => number; history: (id: string, n: number, step?: number) => number[] }
@@ -31,7 +29,7 @@ export interface WorldView { month: number; tick: number; ind: Ind; ind_at: (m: 
 export type Act =
   | { t: 'abrirConta'; banco: string } | { t: 'sacar'; valor: number } | { t: 'depositar'; valor: number } | { t: 'pixOut'; valor: number; memo?: string }
   | { t: 'poupar'; valor: number } | { t: 'resgatarPoup'; valor: number } | { t: 'cdbAplicar'; valor: number; meses: number } | { t: 'cdbResgatar'; id: string }
-  | { t: 'emprestimo'; valor: number; n: number } | { t: 'quitar'; id: string }
+  | { t: 'trocarBanco'; banco: string } | { t: 'renegociar'; valor: number } | { t: 'emprestimo'; valor: number; n: number } | { t: 'quitar'; id: string }
   | { t: 'cartaoPedir' } | { t: 'pagarFatura'; valor: number }
   | { t: 'acaoComprar'; ticker: string; qtd: number } | { t: 'acaoVender'; ticker: string; qtd: number }
   | { t: 'bemComprar'; cat: string; cidade?: string; forma: 'vista' | 'financiado' | 'cartao' } | { t: 'bemVender'; id: string } | { t: 'morar'; tipo: Moradia['tipo']; bem?: string; cat?: string } | { t: 'alugar'; id: string; sim: boolean }

@@ -21,11 +21,9 @@ export const profileProblem = (p: Partial<Profile> | null | undefined): string |
 };
 
 export function useProfile(uid: string | undefined) {
-  // guarda DE QUEM é o perfil lido: ao trocar de conta (ou no login) o valor antigo nunca vale — fica "carregando" (undefined) até o do uid atual chegar.
-  // Sem isso, o null da tela de login ainda valia no primeiro instante e o Shell mandava todo mundo para /perfil.
-  const [st, setSt] = useState<{ uid: string; p: Profile | null } | null>(null);
-  useEffect(() => { if (!uid) { setSt(null); return; } return onValue(ref(db, `profiles/${uid}`), (s) => setSt({ uid, p: s.exists() ? ({ ...emptyProfile({ uid }), ...(s.val() as Partial<Profile>), uid } as Profile) : null }), () => setSt({ uid, p: null })); }, [uid]);
-  return !uid ? null : st?.uid === uid ? st.p : undefined;
+  const [p, setP] = useState<Profile | null | undefined>(undefined); // undefined = carregando
+  useEffect(() => { if (!uid) { setP(null); return; } return onValue(ref(db, `profiles/${uid}`), (s) => setP(s.exists() ? ({ ...emptyProfile({ uid }), ...(s.val() as Partial<Profile>), uid } as Profile) : null), () => setP(null)); }, [uid]);
+  return p;
 }
 /** Todos os perfis (sem as fotos grandes não dá para listar só parte no Realtime Database, então só o admin usa isto — e só com poucos jogadores). */
 export function useProfiles(enabled = true) {

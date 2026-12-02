@@ -59,9 +59,13 @@ export const ACAO: Record<string, Acao> = Object.fromEntries(ACOES.map((a) => [a
 
 export interface Job { id: string; nome: string; icone: string; base: number; cd: number /* s */; nivel: number; nota: string }
 export const JOBS: Job[] = [
-  { id: 'entrega', nome: 'Entregador', icone: '🛵', base: 120, cd: 40, nivel: 0, nota: 'Entrega rápida: acerte o ritmo.' }, { id: 'app', nome: 'Motorista de app', icone: '🚗', base: 220, cd: 60, nivel: 0, nota: 'Corridas o dia inteiro.' },
-  { id: 'freela', nome: 'Freelancer', icone: '💻', base: 520, cd: 120, nivel: 3, nota: 'Projetos com prazo curto.' }, { id: 'consultoria', nome: 'Consultoria', icone: '📊', base: 1_400, cd: 240, nivel: 6, nota: 'Cobra por hora e por resultado.' },
-  { id: 'palestra', nome: 'Palestrante', icone: '🎤', base: 3_500, cd: 600, nivel: 10, nota: 'Auditório lotado.' },
+  { id: 'entrega', nome: 'Entregador', icone: '🛵', base: 120, cd: 40, nivel: 0, nota: 'Desvie do trânsito e entregue os pacotes.' }, { id: 'caixa', nome: 'Operador de caixa', icone: '🛒', base: 150, cd: 50, nivel: 0, nota: 'Passe as compras e dê o troco certo.' },
+  { id: 'app', nome: 'Motorista de app', icone: '🚗', base: 220, cd: 60, nivel: 1, nota: 'Ache a rota mais rápida no trânsito.' }, { id: 'limpeza', nome: 'Lavador de alta pressão', icone: '🧽', base: 260, cd: 70, nivel: 1, nota: 'Limpe tudo com a hidrolavadora.' },
+  { id: 'cozinha', nome: 'Cozinheiro', icone: '🍳', base: 330, cd: 80, nivel: 2, nota: 'Vários pratos no fogo: tire cada um no ponto.' }, { id: 'agro', nome: 'Colheita', icone: '🌾', base: 380, cd: 90, nivel: 2, nota: 'Colha só o que está maduro, antes de passar do ponto.' },
+  { id: 'mecanico', nome: 'Mecânico', icone: '🔧', base: 440, cd: 100, nivel: 3, nota: 'Descubra o defeito pelos sintomas.' }, { id: 'freela', nome: 'Freelancer (dev)', icone: '💻', base: 560, cd: 120, nivel: 4, nota: 'Ache o bug no código antes do prazo.' },
+  { id: 'eletricista', nome: 'Eletricista', icone: '⚡', base: 700, cd: 150, nivel: 5, nota: 'Ligue os fios nas cores certas.' }, { id: 'enfermagem', nome: 'Enfermeiro(a)', icone: '🩺', base: 900, cd: 180, nivel: 6, nota: 'Triagem: atenda primeiro o mais grave.' },
+  { id: 'consultoria', nome: 'Consultor de dados', icone: '📊', base: 1_400, cd: 240, nivel: 7, nota: 'Leia a planilha e responda certo.' }, { id: 'fiscal', nome: 'Fiscal de fronteira', icone: '🛂', base: 2_000, cd: 360, nivel: 9, nota: 'Confira os documentos: aprove ou barre.' },
+  { id: 'palestra', nome: 'Palestrante', icone: '🎤', base: 3_500, cd: 600, nivel: 11, nota: 'Escreva a abertura e conquiste o auditório.' },
 ];
 export const JOB: Record<string, Job> = Object.fromEntries(JOBS.map((j) => [j.id, j]));
 
@@ -80,3 +84,8 @@ export const CRIMES: Crime[] = [
 ];
 export const CRIME: Record<string, Crime> = Object.fromEntries(CRIMES.map((c) => [c.id, c]));
 export const PRISAO_MS = 40 * 60_000;
+
+/** TETOS de segurança da economia: nenhum campo digitável (admin ou jogador) aceita infinito, NaN ou valores absurdos */
+export const MAX_START_CASH = 1_000_000, DEFAULT_START_CASH = 20_000, MAX_VALOR_ACAO = 1_000_000_000;
+export const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+export const clampStartCash = (n: unknown): number => (finite(n) ? Math.min(MAX_START_CASH, Math.max(0, Math.round(n))) : DEFAULT_START_CASH);

@@ -71,28 +71,3 @@ describe('Economia: fluxo do jogador', () => {
     for (const [n, Page] of pages) { const errs: unknown[] = []; const spy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a[0]); }); await act(async () => { render(<Page />); }); await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); spy.mockRestore(); expect(document.body.textContent!.length, n).toBeGreaterThan(40); expect(errs.filter((e) => /Cannot read|undefined|not a function|Rendered more hooks|Maximum update/.test(String(e))), n).toEqual([]); cleanup(); }
   });
 });
-
-describe('Economia com o TICK ligado', () => {
-  const ligarTick = () => h.db.seed('elections/e1/tick', { on: true, hora: 8 });
-  it('a ação entra na fila (não mexe no saldo) e o aviso do tick aparece; cancelar remove da fila', async () => {
-    ativar(); ligarTick();
-    render(<><Carteira /><ToastHost /><FxHost /></>); await act(async () => { await Promise.resolve(); });
-    await act(async () => { fireEvent.click(screen.getByText('Abrir minha conta')); await new Promise((r) => setTimeout(r, 50)); });
-    await waitFor(() => expect((h.db.peek('elections/e1/eco/p/u1') as { banco: string } | null)?.banco).toBe('bb')); // abrir a conta é imediato
-    const antes = JSON.stringify(h.db.peek('elections/e1/eco/p/u1'));
-    cleanup(); render(<><Trabalho /><ToastHost /><FxHost /></>); await act(async () => { await Promise.resolve(); });
-    expect(screen.getByText(/Tick das 8h/)).toBeTruthy();
-    // simula o que o jogador faz: o `go` do hook grava na fila em vez de no saldo
-    const { useEco } = await import('@/lib/useEco'); let eco!: ReturnType<typeof useEco>;
-    const Probe = () => { eco = useEco(); return null; }; render(<Probe />); await act(async () => { await Promise.resolve(); });
-    let r: Awaited<ReturnType<typeof eco.go>> | undefined; await act(async () => { r = await eco.go({ t: 'depositar', valor: 5000 }); });
-    expect(r?.ok).toBe(true); expect(r?.pendente).toBe(true);
-    await act(async () => { await new Promise((x) => setTimeout(x, 20)); });
-    await act(async () => { r = await eco.go({ t: 'sacar', valor: 100 }); }); expect(r?.ok).toBe(true); // vale porque o depósito (na fila) já conta na validação
-    const fila = h.db.peek('elections/e1/eco/fila/u1') as Record<string, { at: number; json: string }>;
-    expect(Object.keys(fila)).toHaveLength(2); expect(Object.values(fila).map((x) => JSON.parse(x.json).a.t).sort()).toEqual(['depositar', 'sacar']);
-    expect(JSON.stringify(h.db.peek('elections/e1/eco/p/u1'))).toBe(antes); // o saldo NÃO mudou
-    await act(async () => { r = await eco.go({ t: 'sacar', valor: 999999999 }); }); expect(r?.ok).toBe(false); // a validação na hora continua dando o erro
-    await act(async () => { await eco.cancelar(Object.keys(fila)[0]); }); expect(Object.keys((h.db.peek('elections/e1/eco/fila/u1') ?? {}) as object)).toHaveLength(1);
-  });
-});

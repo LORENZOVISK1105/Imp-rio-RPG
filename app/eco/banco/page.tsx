@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { BANCO, BANCOS } from '@/lib/eco/catalog';
-import { limiteCartao, limiteEmprestimo, pmt, SAQUE_DIA, taxaEmprestimo } from '@/lib/eco/engine';
+import { limiteCartao, limiteEmprestimo, patrimonio, pmt, SAQUE_DIA, taxaEmprestimo } from '@/lib/eco/engine';
 import { useDirectory } from '@/lib/data';
 import { useAuth } from '@/lib/auth';
 import { brl, useEco } from '@/lib/useEco';
@@ -36,7 +36,7 @@ function Pix({ e }: { e: E }) {
   const list = dir.filter((d) => d.uid !== user?.uid && (!q || `${d.name} ${d.handle}`.toLowerCase().includes(q.toLowerCase()))).slice(0, 8), dest = dir.find((d) => d.uid === to), val = parseNum(v);
   const enviar = async () => { if (!dest) return; const r = await e.pix(dest.uid, val, memo, dest.name, camp); if (!r.ok) push({ icon: '⛔', text: r.error ?? 'Falhou', tone: 'bad' }); else { show('stamp', 'Pix enviado', { sub: `${brl(val)} para ${dest.name}` }); setV(''); setMemo(''); } };
   return (
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', alignItems: 'start' }}>
       <Cartao titulo="Para quem?" rotulo="Destinatário">
         <input className="campo__entrada" placeholder="Buscar jogador…" value={q} onChange={(ev) => setQ(ev.target.value)} aria-label="Buscar jogador" />
         {list.length === 0 ? <Vazio>Ninguém encontrado.</Vazio> : <ul style={{ display: 'grid', gap: 6, marginTop: 8 }}>{list.map((d) => <li key={d.uid}><button type="button" onClick={() => setTo(d.uid)} aria-pressed={to === d.uid} style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%', textAlign: 'left', padding: 8, borderRadius: 10, border: `1px solid ${to === d.uid ? '#22c55e' : 'rgba(128,128,128,.3)'}`, background: to === d.uid ? 'rgba(34,197,94,.12)' : 'transparent' }}><span style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg,#22c55e,#0ea5e9)', display: 'grid', placeItems: 'center', fontWeight: 800, color: '#fff' }}>{d.name[0]}</span><span><b>{d.name}</b><br /><small className="mono" style={{ opacity: 0.6 }}>{d.handle} · {d.uf}</small></span></button></li>)}</ul>}
@@ -56,7 +56,7 @@ function Pix({ e }: { e: E }) {
 function Caixa({ e }: { e: E }) {
   const op = useOp(e), [cv, setCv] = useState(''), [v, setV] = useState(''), p = e.p!, ctx = e.ctx!, dia = Math.floor((ctx.now - ctx.cfg.startAt) / (ctx.cfg.monthMs / 30)), usado = p.saque.dia === dia ? p.saque.total : 0, val = parseNum(v), b = BANCO[p.banco];
   return (
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 300px), 1fr))' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))' }}>
       <Cartao titulo="Caixa eletrônico" rotulo={b.nome}>
         <div style={{ background: '#0b1b2b', color: '#7dd3fc', borderRadius: 12, padding: 16, border: '3px solid #334155', fontFamily: 'var(--font-mono, monospace)' }}>
           <small>SALDO EM CONTA</small><div style={{ fontSize: 26, fontWeight: 800 }}><Num v={p.conta} /></div><small>NA MÃO</small><div style={{ fontSize: 20 }}><Num v={p.esp} /></div>
@@ -74,14 +74,42 @@ function Caixa({ e }: { e: E }) {
           {b.saque > 0 && <small style={{ opacity: 0.7 }}>Tarifa de saque no {b.nome}: {brl(b.saque, 0)}.</small>}
         </div>
       </Cartao>
+      <MinhaConta e={e} />
     </div>
+  );
+}
+
+/** Portabilidade de banco e renegociação de dívidas (o “feirão” com desconto). */
+function MinhaConta({ e }: { e: E }) {
+  const op = useOp(e), p = e.p!, ctx = e.ctx!, [novo, setNovo] = useState(''), [rv, setRv] = useState(''), atual = BANCO[p.banco], pat = patrimonio(p, ctx);
+  const devido = Math.round(p.atraso * 0.65 * 100) / 100, carencia = (p.trocaBancoMes ?? -99) > ctx.w.month - 2, val = parseNum(rv);
+  return (
+    <Cartao titulo="Minha conta" rotulo={`Cliente ${atual?.nome ?? ''}`}>
+      <div className="formulario" style={{ display: 'grid', gap: 10 }}>
+        <Campo rotulo="Portabilidade: mudar de banco" ajuda="Leva o seu saldo. Exige nome limpo e o patrimônio que o banco pede; só uma vez a cada 2 meses. O limite do cartão cai 20% na mudança.">
+          <select className="campo__selecao" value={novo} onChange={(ev) => setNovo(ev.target.value)}>
+            <option value="">Escolha o banco…</option>
+            {BANCOS.filter((x) => x.id !== p.banco).map((x) => <option key={x.id} value={x.id} disabled={x.minPat > pat}>{x.nome}{x.minPat > pat ? ` (exige ${brl(x.minPat, 0)})` : ''} · spread {x.spread.toFixed(2).replace('.', ',')}×</option>)}
+          </select>
+        </Campo>
+        <button className="botao" disabled={e.busy || !novo || carencia || p.atraso > 0} onClick={() => void op({ t: 'trocarBanco', banco: novo }, { text: 'Portabilidade feita', sub: BANCO[novo]?.nome })}>🔁 Trocar de banco</button>
+        {carencia && <small style={{ opacity: 0.7 }}>Você trocou de banco há pouco: aguarde a carência de 2 meses.</small>}
+        {p.atraso > 0 ? (
+          <>
+            <Aviso tipo="alerta">Você tem {brl(p.atraso)} em atraso. No feirão de renegociação você quita com 35% de desconto: pagando {brl(devido)} a dívida zera e o score sobe.</Aviso>
+            <Valor v={rv} set={setRv} max={Math.min(p.conta, devido)} />
+            <button className="botao botao--primario" disabled={e.busy || val <= 0} onClick={() => void op({ t: 'renegociar', valor: val }, { text: 'Dívida renegociada', sub: brl(val) })}>🤝 Renegociar dívida</button>
+          </>
+        ) : <small style={{ opacity: 0.7 }}>Nome limpo: nenhuma conta em atraso.</small>}
+      </div>
+    </Cartao>
   );
 }
 
 function Credito({ e }: { e: E }) {
   const op = useOp(e), p = e.p!, ctx = e.ctx!, lim = limiteEmprestimo(p, ctx), [v, setV] = useState('10000'), [n, setN] = useState(12), val = parseNum(v), tx = taxaEmprestimo(p, ctx, 'pessoal'), parc = val > 0 ? pmt(val, tx, n) : 0;
   return (
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', alignItems: 'start' }}>
       <Cartao titulo="Pedir empréstimo" rotulo={`Limite disponível ${brl(lim, 0)}`}>
         <div className="formulario" style={{ display: 'grid', gap: 10 }}>
           <Valor v={v} set={setV} max={lim} passos={[10000, 50000, 100000]} />
@@ -102,7 +130,7 @@ function CartaoTab({ e }: { e: E }) {
   if (!c) return <Cartao titulo="Cartão de crédito" rotulo="Você ainda não tem"><p>Limite estimado: <b className="mono">{brl(limiteCartao(p), 0)}</b> (depende do seu saldo e do score {p.score}).</p><button className="botao botao--primario" disabled={e.busy} onClick={() => void op({ t: 'cartaoPedir' }, { text: 'Cartão aprovado' })}>Solicitar cartão</button></Cartao>;
   const usado = c.fatura + c.gasto, val = parseNum(v), b = BANCO[p.banco];
   return (
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', alignItems: 'start' }}>
       <div style={{ perspective: 900 }}>
         <button type="button" onClick={() => setBack(!back)} aria-label="Virar o cartão" style={{ width: '100%', aspectRatio: '1.586', position: 'relative', transformStyle: 'preserve-3d', transition: 'transform .7s', transform: back ? 'rotateY(180deg)' : 'none', cursor: 'pointer' }}>
           <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', borderRadius: 18, padding: 20, color: '#fff', background: 'linear-gradient(135deg,#1e293b,#0f172a 60%,#312e81)', display: 'grid', alignContent: 'space-between', textAlign: 'left', boxShadow: '0 20px 40px rgba(0,0,0,.4)' }}><span style={{ display: 'flex', justifyContent: 'space-between' }}><b>{b.nome}</b><span>💳</span></span><span className="mono" style={{ fontSize: 'clamp(15px,3.6vw,22px)', letterSpacing: '.12em' }}>{num}</span><span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{p.name.toUpperCase()}</span><span className="mono">Limite {brl(c.limite, 0)}</span></span></div>
@@ -124,7 +152,7 @@ const hash = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = 
 function Investir({ e }: { e: E }) {
   const op = useOp(e), p = e.p!, ctx = e.ctx!, i = ctx.w.ind, [pv, setPv] = useState(''), [cv, setCv] = useState(''), [mes, setMes] = useState(6), rp = i.selic > 8.5 ? 0.5 : (0.7 * i.selic) / 12, rc = (i.selic * 0.98) / 12;
   return (
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', alignItems: 'start' }}>
       <Cartao titulo="Poupança" rotulo={`Rende ${rp.toFixed(2).replace('.', ',')}% ao mês`}>
         <p style={{ marginBottom: 8 }}>Guardado: <Num v={p.poup} className="mono" style={{ fontSize: 24, fontWeight: 800 }} /></p>
         <div className="formulario" style={{ display: 'grid', gap: 8 }}><Valor v={pv} set={setPv} max={Math.max(p.conta, p.poup)} />

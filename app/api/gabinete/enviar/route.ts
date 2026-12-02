@@ -8,7 +8,7 @@ const ORG = process.env.NEXT_PUBLIC_ORG_NAME?.trim() || 'Governo Federal';
 export async function POST(req: Request) {
   const token = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
   const who = await canPublish(token); if (!who) return NextResponse.json({ error: 'Só o governante eleito e o administrador enviam pelo Gabinete.' }, { status: 403 });
-  const b = (await req.json().catch(() => null)) as { ato?: Ato; canal?: Canal; teste?: boolean; /** foto do documento assinado (PNG em data URL) — vai anexada à mensagem do Discord */ imagem?: string } | null;
+  const b = (await req.json().catch(() => null)) as { ato?: Ato; canal?: Canal; teste?: boolean } | null;
   if (!b?.canal) return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 });
   const c = b.canal, site = { url: siteUrl(), orgName: ORG, brasao: siteUrl() ? `${siteUrl()}/logo.png` : undefined };
   let ato = b.ato;
@@ -19,14 +19,7 @@ export async function POST(req: Request) {
   try {
     if (c.kind === 'discord') {
       if (!DISCORD_RE.test(c.url.trim())) return NextResponse.json({ error: 'Webhook do Discord inválido.' }, { status: 400 });
-      const payload = discordPayload(ato, site, { mention: c.mention }), m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(b.imagem ?? '');
-      if (b.imagem && (!m || m[1].length > 7_000_000)) return NextResponse.json({ error: 'A imagem do documento é inválida ou grande demais.' }, { status: 400 });
-      let r: Response;
-      if (m) { // o documento assinado vai como imagem anexada, aparecendo dentro do embed
-        payload.embeds[0].image = { url: 'attachment://documento.png' };
-        const fd = new FormData(); fd.append('payload_json', JSON.stringify(payload)); fd.append('files[0]', new Blob([Buffer.from(m[1], 'base64')], { type: 'image/png' }), 'documento.png');
-        r = await fetch(`${c.url.trim()}?wait=false`, { method: 'POST', body: fd, signal: AbortSignal.timeout(15000) });
-      } else r = await fetch(`${c.url.trim()}?wait=false`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(9000) });
+      const r = await fetch(`${c.url.trim()}?wait=false`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(discordPayload(ato, site, { mention: c.mention })), signal: AbortSignal.timeout(9000) });
       return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: `O Discord respondeu ${r.status}. Confira o link do webhook.` }, { status: 502 });
     }
     const u = safeUrl(c.url.trim()); if (!u) return NextResponse.json({ error: 'Webhook do WhatsApp inválido (use um link https público).' }, { status: 400 });

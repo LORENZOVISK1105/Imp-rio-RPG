@@ -1,5 +1,5 @@
 import { hashSeed, mulberry32 } from '../engine/prng';
-import { ACAO, BANCO, CIDADE, CRIME, JOB, MODELO, PRISAO_MS, SALARIO, SETOR, incomeTax } from './catalog';
+import { ACAO, BANCO, CIDADE, CRIME, JOB, MODELO, MAX_VALOR_ACAO, PRISAO_MS, SALARIO, SETOR, clampStartCash, finite, incomeTax } from './catalog';
 import type { Act, Ctx, Entry, Loan, News, P, Result } from './types';
 
 /**
@@ -15,7 +15,7 @@ export const SAQUE_DIA = 10_000, SCORE0 = 600;
 export const nivelOf = (xp: number) => Math.floor(Math.sqrt(Math.max(0, xp)));
 
 export function newPlayer(name: string, ctx: Ctx): P {
-  return { v: 1, seq: 0, at: ctx.now, mes: ctx.w.month, name, banco: '', esp: ctx.cfg.startCash, conta: 0, poup: 0, camp: 0, sujo: 0, cartao: null, loans: [], cdb: [], bens: [], acoes: {}, empresa: null, segredos: [], presoAte: 0, moradia: { tipo: 'republica' }, cargo: null, fundo: false, atraso: 0, score: SCORE0, xp: 0, trab: {}, saque: { dia: -1, total: 0 } };
+  return { v: 1, seq: 0, at: ctx.now, mes: ctx.w.month, name, banco: '', esp: clampStartCash(ctx.cfg.startCash), conta: 0, poup: 0, camp: 0, sujo: 0, cartao: null, loans: [], cdb: [], bens: [], acoes: {}, empresa: null, segredos: [], presoAte: 0, moradia: { tipo: 'republica' }, cargo: null, fundo: false, atraso: 0, score: SCORE0, xp: 0, trab: {}, saque: { dia: -1, total: 0 } };
 }
 const copy = (p: P): P => JSON.parse(JSON.stringify(p)) as P;
 
@@ -107,6 +107,8 @@ const fail = (p: P, error: string): Result => ({ p, entries: [], news: [], error
 export function act(p0: P, a: Act, ctx: Ctx): Result {
   const p = copy(p0), led = new Led(p, ctx), v = 'valor' in a ? r2(a.valor) : 0;
   if (p.presoAte > ctx.now && BLOQUEADA_PRESO.has(a.t)) return fail(p0, 'Você está preso: só operações bancárias básicas.');
+  if ('valor' in a && (!finite(a.valor) || Math.abs(a.valor) > MAX_VALOR_ACAO)) return fail(p0, 'Valor inválido.');
+  if ('qtd' in a && (!finite(a.qtd) || a.qtd > MAX_VALOR_ACAO)) return fail(p0, 'Quantidade inválida.');
   if ('valor' in a && !(v > 0) && a.t !== 'admin') return fail(p0, 'Informe um valor maior que zero.');
   const done = (out?: Record<string, unknown>): Result => ({ p, entries: led.entries, news: led.news, ...(out ? { out } : {}) });
   const dia = Math.floor((ctx.now - ctx.cfg.startAt) / (ctx.cfg.monthMs / 30));
@@ -161,6 +163,17 @@ export function act(p0: P, a: Act, ctx: Ctx): Result {
       if (a.via === 'laranja' && rng() < 0.08) { const multa = r2(v * 0.6); p.sujo = r2(p.sujo - v); led.charge(multa, 'multa', 'O laranja entregou o esquema'); p.presoAte = ctx.now + PRISAO_MS; led.n('preso', `PRESO: ${p.name} caiu pela delação do laranja.`, 0.8); return done({ ok: false }); }
       p.sujo = r2(p.sujo - v); let rest = v; for (const s of p.segredos) { const t = Math.min(rest, s.valor); s.valor = r2(s.valor - t); rest = r2(rest - t); if (rest <= 0) break; } p.segredos = p.segredos.filter((s) => s.valor > 0);
       led.credit(liq, 'lavagem', `Lavagem via ${a.via === 'empresa' ? 'empresa' : 'laranja'} (taxa ${Math.round(fee * 100)}%)`); led.n('lavagem', `${p.name} movimentou valores “limpos”.`); return done({ ok: true, valor: liq });
+    }
+    case 'trocarBanco': { // portabilidade da conta: leva o saldo, mas exige o nome limpo e o patrimônio que o novo banco pede
+      const b = BANCO[a.banco]; if (!p.banco) return fail(p0, 'Abra uma conta primeiro.'); if (!b) return fail(p0, 'Banco inválido.'); if (b.id === p.banco) return fail(p0, 'Você já é cliente desse banco.');
+      if (p.atraso > 0) return fail(p0, 'Com contas em atraso nenhum banco aceita a portabilidade. Renegocie a dívida primeiro.'); if (b.minPat > patrimonio(p, ctx)) return fail(p0, `O ${b.nome} exige patrimônio de R$ ${b.minPat.toLocaleString('pt-BR')}.`);
+      if ((p.trocaBancoMes ?? -99) > ctx.w.month - 2) return fail(p0, 'A portabilidade só pode ser feita uma vez a cada 2 meses.');
+      p.banco = b.id; p.trocaBancoMes = ctx.w.month; if (p.cartao) p.cartao.limite = r2(p.cartao.limite * 0.8); led.n('divida', `${p.name} mudou a conta para o ${b.nome}.`); return done({ banco: b.id });
+    }
+    case 'renegociar': { // “feirão” de renegociação: quita contas em atraso com desconto (35% à vista, 20% se parcelado em parte)
+      if (p.atraso <= 0) return fail(p0, 'Você não tem contas em atraso.'); const desc = 0.35, devido = r2(p.atraso * (1 - desc)), pg = Math.min(v, devido); if (p.conta < pg) return fail(p0, `Para renegociar é preciso ter R$ ${pg.toLocaleString('pt-BR')} na conta.`);
+      p.conta = r2(p.conta - pg); const abate = r2(pg / (1 - desc)); p.atraso = r2(Math.max(0, p.atraso - abate)); if (p.atraso < 1) p.atraso = 0; p.score = clamp(p.score + (p.atraso === 0 ? 40 : 10), 0, 1000);
+      led.e('divida', -pg, 'conta', `Renegociação de dívida (desconto de ${Math.round(desc * 100)}%)`); return done({ pago: pg, abatido: abate });
     }
     case 'admin': { if (a.valor >= 0) led.credit(a.valor, 'admin', a.memo); else led.charge(-a.valor, 'admin', a.memo); return done(); }
     case 'soltar': { p.presoAte = 0; return done(); }

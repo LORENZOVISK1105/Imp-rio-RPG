@@ -43,9 +43,9 @@ export function BannerContent({ banner }: { banner: Banner }) {
                 <b style={{ fontSize: 22, lineHeight: 1.05, textTransform: 'uppercase' }}>Apuração · {place}</b>
                 <span className="mono" style={{ fontSize: 11, opacity: 0.75, textTransform: 'uppercase', letterSpacing: '.1em' }}>{OFFICE_LABEL[e.office]}</span>
                 <span style={{ height: 7, borderRadius: 4, background: 'rgba(255,255,255,.12)', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${pr.pct}%`, background: 'linear-gradient(90deg,#facc15,#22c55e)', transition: 'width .9s' }} /></span>
-                <span className="mono" style={{ fontSize: 12 }}><b>{pr.pct.toFixed(1).replace('.', ',')}%</b> dos precincts apurados{pr.total ? ` · ${nf(pr.counted)} de ${nf(pr.total)}` : ''}</span>
+                <span className="mono" style={{ fontSize: 12 }}><b>{pr.pct.toFixed(1).replace('.', ',')}%</b> das urnas apuradas{pr.total ? ` · ${nf(pr.counted)} de ${nf(pr.total)}` : ''}</span>
               </div>
-              {rows.length ? rows.map((r) => <CandBar key={r.id} c={cmap[r.id]} pct={r.share * 100} votes={e.votos ? r.votes : undefined} />) : <span style={{ alignSelf: 'center', opacity: 0.7 }}>Aguardando os primeiros precincts…</span>}
+              {rows.length ? rows.map((r) => <CandBar key={r.id} c={cmap[r.id]} pct={r.share * 100} votes={e.votos ? r.votes : undefined} />) : <span style={{ alignSelf: 'center', opacity: 0.7 }}>Aguardando as primeiras urnas…</span>}
             </div>
           );
         }

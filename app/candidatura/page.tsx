@@ -19,7 +19,7 @@ import Link from 'next/link';
 const OWN = 'OWN';
 /** MINHA CANDIDATURA — o jogador monta a candidatura durante o prazo de registro. Nome e foto vêm do perfil; o motor confere tudo quando o prazo acaba. */
 export default function Candidatura() {
-  const { user } = useAuth(), profile = useProfile(user?.uid), { meta, now, offices, engine } = useApuracao(), stage = stageAt(meta, now, engine?.config.schedule.countEnd), cargos = offices ?? OFFICES;
+  const { user } = useAuth(), profile = useProfile(user?.uid), { meta, now, offices } = useApuracao(), stage = stageAt(meta, now), cargos = offices ?? OFFICES;
   const all = useCandidacies(ELECTION_ID, user?.uid, true), mine = all.find((c) => c.uid === user?.uid);
   const open = stage === 'registro' && meta?.round === 1, problem = profileProblem(profile);
   const [f, setF] = useState<CandidacyInput & { partyKey: string }>({ office: (offices?.[0] ?? 'presidente') as CandOffice, uf: '', number: '', party: 'PDM', partyName: '', color: '#3b82f6', ideology: 0, slogan: '', vice: '', contact: '', partyKey: 'PDM' });
@@ -61,7 +61,7 @@ export default function Candidatura() {
       )}
       {(open || (mine && mine.status === 'pendente')) && (
         <Cartao titulo={mine && mine.status !== 'retirada' ? 'Editar candidatura' : 'Registrar candidatura'}>
-          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))' }} className="formulario">
+          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }} className="formulario">
             <Campo rotulo="Cargo"><select className="campo__selecao" disabled={!open} value={f.office} onChange={(e) => setF((x) => ({ ...x, office: e.target.value as CandOffice, number: '' }))}>{cargos.map((o) => <option key={o} value={o}>{OFFICE_LABEL[o]}</option>)}</select></Campo>
             {f.office !== 'presidente' && <Campo rotulo="Estado da disputa"><select className="campo__selecao" disabled={!open} value={f.uf} onChange={(e) => set('uf', e.target.value as CandidacyInput['uf'])}><option value="">Escolha…</option>{UFS.map((u) => <option key={u} value={u}>{u} · {STATES[u].name}</option>)}</select></Campo>}
             <Campo rotulo="Partido ou chapa"><select className="campo__selecao" disabled={!open} value={f.partyKey} onChange={(e) => pickParty(e.target.value)}>{PARTIES.map((p) => <option key={p.acronym} value={p.acronym}>{p.acronym} · {p.name}</option>)}<option value={OWN}>Outro — criar partido/chapa própria</option></select></Campo>

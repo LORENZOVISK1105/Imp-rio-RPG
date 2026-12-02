@@ -6,7 +6,7 @@ import { dropSound, penSound, printSound } from '@/lib/sounds';
 import type { Candidate } from '@/lib/types';
 import { InstLogo } from '@/components/elections/parts';
 
-type Step = 'intro' | 'demo' | 'spont' | 'est' | 'rej' | 'certeza' | 'aval' | 'aprova' | 'tema' | 'fim';
+type Step = 'intro' | 'demo' | 'est' | 'rej' | 'certeza' | 'aval' | 'aprova' | 'tema' | 'fim';
 const CSS = `@keyframes en-card{from{opacity:0;transform:translateX(60px) rotate(3deg)}to{opacity:1;transform:none}}@keyframes en-stamp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}70%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}@keyframes en-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes en-fly{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-220px) scale(.4) rotate(8deg);opacity:0}}@keyframes en-blink{50%{opacity:0}}`;
 
 function Typed({ text }: { text: string }) {
@@ -22,15 +22,14 @@ const chip = (on: boolean): React.CSSProperties => ({ padding: '8px 14px', borde
  */
 export function Entrevista({ survey, cands, onSubmit, onCancel, count }: { survey: Survey; cands: Candidate[]; onSubmit: (a: Answer) => Promise<void>; onCancel: () => void; count: number }) {
   const inst = INSTITUTE[survey.instituteId], apr = survey.kind === 'aprovacao';
-  const steps: Step[] = apr ? ['intro', 'demo', 'aval', 'aprova', 'tema', 'fim'] : ['intro', 'demo', 'spont', 'est', 'rej', 'certeza', 'fim'];
+  const steps: Step[] = apr ? ['intro', 'demo', 'aval', 'aprova', 'tema', 'fim'] : ['intro', 'demo', 'est', 'rej', 'certeza', 'fim'];
   const [i, setI] = useState(0), step = steps[i];
   const [a, setA] = useState<Answer>({ spont: '', est: '', rej: [], certeza: 'decidido', motivos: [], demo: {} }), [sending, setSending] = useState(false), [err, setErr] = useState(''), [done, setDone] = useState(false);
   const order = useMemo(() => [...cands].sort(() => Math.random() - 0.5), [cands]);
   const q: Record<Step, string> = {
     intro: `Boa tarde! Sou entrevistador(a) do ${inst?.name ?? 'instituto'} e faço uma pesquisa sobre ${apr ? 'a avaliação do governo' : 'as eleições'}. Posso fazer algumas perguntas? Leva uns 2 minutos e a sua resposta é sigilosa.`,
     demo: 'Primeiro, para classificar a entrevista: me conte um pouco sobre você.',
-    spont: 'Sem eu mostrar nenhuma lista: se a eleição fosse hoje, em quem você votaria?',
-    est: 'Agora vou te mostrar o cartão com os nomes. Em qual deles você votaria?',
+    est: 'Se a eleição fosse hoje, em quem você votaria? Vou te mostrar o cartão com os nomes.',
     rej: 'E existe algum candidato em quem você NÃO votaria de jeito nenhum? Pode marcar até três.',
     certeza: 'Seu voto já está decidido ou você ainda pode mudar? E o que mais pesa na sua escolha?',
     aval: 'Como você avalia o governo atual?',
@@ -39,7 +38,7 @@ export function Entrevista({ survey, cands, onSubmit, onCancel, count }: { surve
     fim: 'Pronto! Vamos conferir a ficha e eu registro a sua entrevista.',
   };
   const demoOk = (Object.keys(DEMO) as DemoKey[]).every((k) => a.demo[k]);
-  const can: Record<Step, boolean> = { intro: true, demo: demoOk, spont: true, est: !!a.est, rej: true, certeza: a.motivos.length > 0 || true, aval: !!a.aval, aprova: !!a.aprova, tema: !!a.tema, fim: true };
+  const can: Record<Step, boolean> = { intro: true, demo: demoOk, est: !!a.est, rej: true, certeza: a.motivos.length > 0 || true, aval: !!a.aval, aprova: !!a.aprova, tema: !!a.tema, fim: true };
   const send = async () => { setSending(true); setErr(''); printSound(); try { await new Promise((r) => setTimeout(r, 1500)); await onSubmit(a); dropSound(); setDone(true); } catch { setErr('Não foi possível registrar. A pesquisa pode ter encerrado ou você já respondeu.'); setSending(false); } };
   const go = (d: number) => { penSound(); setI(Math.max(0, Math.min(steps.length - 1, i + d))); };
   const nome = (id: string) => cands.find((c) => c.id === id)?.name ?? id;
@@ -69,8 +68,7 @@ export function Entrevista({ survey, cands, onSubmit, onCancel, count }: { surve
             <div key={step} style={{ animation: 'en-in .35s both' }}>
               {step === 'intro' && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="botao botao--primario" onClick={() => go(1)}>Sim, pode perguntar</button><button className="botao" onClick={onCancel}>Agora não</button></div>}
               {step === 'demo' && (Object.keys(DEMO) as DemoKey[]).map((k) => <div key={k} style={{ margin: '0 0 10px' }}><small className="mono" style={{ opacity: 0.65, textTransform: 'uppercase', letterSpacing: '.1em' }}>{k === 'faixa' ? 'Idade' : k === 'renda' ? 'Renda familiar' : k === 'religiao' ? 'Religião' : k === 'escolaridade' ? 'Escolaridade' : 'Sexo'}</small><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>{DEMO[k].map((o) => <button key={o} type="button" style={chip(a.demo[k] === o)} onClick={() => { penSound(); setA({ ...a, demo: { ...a.demo, [k]: o } }); }}>{o}</button>)}</div></div>)}
-              {step === 'spont' && <div style={{ display: 'grid', gap: 8 }}><input className="campo__entrada" value={a.spont} maxLength={60} onChange={(e) => setA({ ...a, spont: e.target.value })} placeholder="Digite um nome (ou deixe em branco)" /><button type="button" style={chip(a.spont === '')} onClick={() => setA({ ...a, spont: '' })}>Não sei / não quero dizer</button></div>}
-              {step === 'est' && (
+                            {step === 'est' && (
                 <div style={{ background: '#fdfcf8', color: '#0f172a', borderRadius: 10, padding: 10, animation: 'en-card .5s both', boxShadow: '0 12px 30px rgba(0,0,0,.45)', position: 'relative' }} aria-label="Cartão de pesquisa">
                   <p className="mono" style={{ fontSize: 10, letterSpacing: '.25em', textAlign: 'center', borderBottom: '3px double #0f172a', paddingBottom: 6 }}>CARTÃO DE PESQUISA · {survey.office.toUpperCase()}</p>
                   {order.map((c) => { const on = a.est === c.id; return (
@@ -97,7 +95,7 @@ export function Entrevista({ survey, cands, onSubmit, onCancel, count }: { surve
                 <div style={{ position: 'relative', background: '#fdfcf8', color: '#0f172a', borderRadius: 10, padding: 14, animation: sending ? 'en-fly 1.4s ease-in forwards' : undefined }}>
                   <p className="mono" style={{ fontSize: 10, letterSpacing: '.25em' }}>FICHA DA ENTREVISTA</p>
                   <ul style={{ marginTop: 6, display: 'grid', gap: 3, fontSize: 14 }}>
-                    {apr ? <><li>Avaliação: <b>{AVALIACAO.find((x) => x[0] === a.aval)?.[1]}</b></li><li>Governo: <b>{a.aprova}</b></li><li>Maior preocupação: <b>{a.tema}</b></li></> : <><li>Espontânea: <b>{a.spont || 'não sabe'}</b></li><li>Estimulada: <b>{a.est === 'BRANCO' ? 'branco/nulo/nenhum' : a.est === 'NS' ? 'não sabe' : nome(a.est)}</b></li><li>Rejeição: <b>{a.rej.length ? a.rej.map(nome).join(', ') : 'nenhum'}</b></li><li>Certeza: <b>{a.certeza === 'decidido' ? 'voto decidido' : 'pode mudar'}</b>{a.motivos.length ? ` · ${a.motivos.join(', ')}` : ''}</li></>}
+                    {apr ? <><li>Avaliação: <b>{AVALIACAO.find((x) => x[0] === a.aval)?.[1]}</b></li><li>Governo: <b>{a.aprova}</b></li><li>Maior preocupação: <b>{a.tema}</b></li></> : <><li>Estimulada: <b>{a.est === 'BRANCO' ? 'branco/nulo/nenhum' : a.est === 'NS' ? 'não sabe' : nome(a.est)}</b></li><li>Rejeição: <b>{a.rej.length ? a.rej.map(nome).join(', ') : 'nenhum'}</b></li><li>Certeza: <b>{a.certeza === 'decidido' ? 'voto decidido' : 'pode mudar'}</b>{a.motivos.length ? ` · ${a.motivos.join(', ')}` : ''}</li></>}
                   </ul>
                   {sending && <span style={{ position: 'absolute', right: 16, top: 16, border: '4px solid #16a34a', color: '#16a34a', padding: '4px 10px', fontWeight: 900, animation: 'en-stamp .4s both' }}>REGISTRADA</span>}
                 </div>)}

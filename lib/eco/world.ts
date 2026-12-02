@@ -1,3 +1,4 @@
+import { clampStartCash, finite } from './catalog';
 import { gaussian, hashSeed, mulberry32 } from '../engine/prng';
 import { ACOES } from './catalog';
 import type { EcoCfg, Ind, Shock, WorldView } from './types';
@@ -52,4 +53,7 @@ export function worldAt(cfg: EcoCfg, shocks: Shock[], now: number): WorldView {
   };
 }
 export const indSeries = (cfg: EcoCfg, shocks: Shock[], months: number): Ind[] => { const g = gen(cfg, shocks); return Array.from({ length: months + 1 }, (_, m) => g.ind(m)); };
-export const defaultCfg = (now: number, o: Partial<EcoCfg> = {}): EcoCfg => ({ enabled: true, startAt: now, seed: `eco-${now.toString(36)}`, monthMs: 24 * 3_600_000, tickMs: 30_000, startCash: 20_000, createdAt: now, ...o });
+export const defaultCfg = (now: number, o: Partial<EcoCfg> = {}): EcoCfg => {
+  const mk = (v: unknown, d: number, lo: number, hi: number) => (finite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+  return { enabled: true, startAt: now, seed: `eco-${now.toString(36)}`, createdAt: now, ...o, monthMs: mk(o.monthMs, 24 * 3_600_000, 3_600_000, 30 * 24 * 3_600_000), tickMs: mk(o.tickMs, 30_000, 5_000, 3_600_000), startCash: clampStartCash(o.startCash) };
+};

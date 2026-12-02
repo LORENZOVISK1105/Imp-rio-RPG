@@ -30,8 +30,6 @@ export interface Ato {
   by: { uid: string; name: string; cargo: string }; pessoa?: { uid: string; name: string; cargo: string; photo?: string }; consulta?: { pergunta: string; ate: number };
   secoes?: Secao[]; tabela?: Tabela; conclusao?: string; fecho?: string;
   sent?: { discord?: boolean; whatsapp?: boolean };
-  /** GABINETE RPG: medidas do catálogo (mexem na economia e na aprovação), projeto de origem (sanção/veto), assinatura de próprio punho e escopo estadual */
-  medidas?: string[]; projetoId?: string; assinatura?: import('./rpg').Assin; escopo?: 'federal' | 'estadual'; ufs?: import('./states').UF[];
 }
 export const MAX = { title: 90, ementa: 220, body: 1800, article: 400, articles: 30, secoes: 8, grupos: 6, itens: 12, nota: 500, cell: 60, linhas: 12, colunas: 5 } as const;
 export const newId = () => `${Date.now().toString(36)}${Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, '0')).join('')}`;

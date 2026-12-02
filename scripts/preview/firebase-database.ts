@@ -16,7 +16,5 @@ export const runTransaction = async (r: { path: string }, fn: (c: unknown) => un
 export const serverTimestamp = () => Date.now();
 
 
-export const __setAt = setAt; export const __notify = notify; export const __getAt = getAt;
-export const query = (r: { path: string }) => r; export const limitToLast = () => undefined; export const orderByChild = () => undefined; export const equalTo = () => undefined;
-export const push = (r: { path: string }) => { const key = Math.random().toString(36).slice(2, 10); return { path: `${r.path}/${key}`, key }; };
-export const onChildAdded = () => () => undefined; export const increment = (n: number) => n;
+export const __setAt = setAt; export const __notify = notify;
+setTimeout(() => { void import('./seed').then((m) => m.seed()); }, 0);

@@ -65,7 +65,7 @@ function Closest({ office }: { office: Office }) {
       .map(({ uf, r }) => { const k = Math.max(1, r!.seats), a = r!.ranking[k - 1], b = r!.ranking[k]; return { uf, r: r!, a, b, margin: a.share - b.share }; })
       .sort((p, q) => p.margin - q.margin).slice(0, 6);
   }, [snap, office]);
-  if (!rows.length) return <p className="text-sm text-slate-500">As disputas aparecem assim que as primeiros precincts reportarem.</p>;
+  if (!rows.length) return <p className="text-sm text-slate-500">As disputas aparecem assim que as primeiras urnas reportarem.</p>;
   return (
     <ul className="space-y-2">
       {rows.map(({ uf, r, a, b }) => (
@@ -84,7 +84,7 @@ function Closest({ office }: { office: Office }) {
 
 export function GovernorPanel() {
   const g = useApuracao((s) => s.snap?.governors), bn = useApuracao((s) => s.snap?.totals.governador), tn = useApuracao((s) => s.snap?.turnout);
-  if (!g) return <div className="glass p-6 text-slate-400">A apuração dos governadores começa junto com a dos precincts.</div>;
+  if (!g) return <div className="glass p-6 text-slate-400">A apuração dos governadores começa junto com a das urnas.</div>;
   return (
     <div className="space-y-3">
       <section className="glass space-y-4 p-4">
@@ -109,7 +109,7 @@ export function SenatePanel() {
     return [...s.slots].sort((a, b) => order(a) - order(b) || a.party.localeCompare(b.party) || Number(b.decided) - Number(a.decided))
       .map((x): Seat => ({ color: x.color, state: !x.candidateId ? 'open' : x.decided ? 'decided' : 'leading' }));
   }, [s]);
-  if (!s) return <div className="glass p-6 text-slate-400">A apuração do Senado começa junto com a dos precincts.</div>;
+  if (!s) return <div className="glass p-6 text-slate-400">A apuração do Senado começa junto com a das urnas.</div>;
   const states = s.slots.length ? new Set(s.slots.map((x) => x.uf)).size : 0;
   return (
     <div className="space-y-3">

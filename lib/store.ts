@@ -3,6 +3,7 @@ import { onValue, ref } from 'firebase/database';
 import { create } from 'zustand';
 import { db } from './firebase';
 import { ApurationEngine, countDurationMs, makeSeed } from './engine/ApurationEngine';
+import { manualCountMs, type CountCfg } from './apuracaoConfig';
 import type { Agenda } from './cronograma';
 import type { CandOffice } from './seats';
 import { generateDeputies, generatePresidents, generateRaces } from './generate';
@@ -11,7 +12,8 @@ import type { Candidate, ElectionConfig, ElectionPlan, Office, Opinion, Phase, R
 
 /** /elections/{id}/meta — visível para quem está logado. As datas do cronograma são epoch ms. `racesJson` guarda TODAS as listas de candidatos (montadas pelo motor).
  *  Não existe "fim da apuração": só o início. O fim sai da própria contagem (ver countDurationMs). */
-export interface Meta extends Agenda {
+export interface Meta extends Agenda, CountCfg {
+  /** false = modo seguro: só o admin congela o plano (padrão/ausente: qualquer jogador logado congela na hora da apuração) */ autoFreeze?: boolean;
   title?: string; round: 1 | 2; /** a temporada foi INICIADA pelo admin (cargos e regras travados) */ started?: number; racesJson?: string; extrasJson?: string; /** quando o motor julgou as candidaturas */ judgedAt?: number; judgeWarnings?: string;
   /** só no 2º turno: de onde vêm os votos dos eliminados e a quem cada um apoiou (o admin pode sobrescrever) */ transferJson?: string;
 }
@@ -20,7 +22,7 @@ export interface PlanData {
   realVotes?: Record<string, number>; fakeVotes?: Record<string, number>; opinion?: Opinion; opinionJson?: string; weights?: Weights; salt: number;
   /** contas que existiam e quantas votaram: a diferença é ABSTENÇÃO */
   stats?: { playersTotal: number; playersVoted: number; fakesTotal: number; fakesVoted: number };
-  /** SÓ NO MODO TESTE: duração da contagem em ms (no evento de verdade a duração sai da semente) */ countMs?: number;
+  /** duração da contagem em ms, travada no plano: vem do modo manual do admin (ou do modo teste); sem ela, o motor decide pela semente */ countMs?: number;
 }
 /** Participação: com contas fictícias ativas, a abstenção delas reduz o comparecimento nacional. */
 export function turnoutOf(stats?: PlanData['stats']): number {
@@ -30,7 +32,7 @@ export function turnoutOf(stats?: PlanData['stats']): number {
 }
 
 export const EMPTY_RACES: Races = { presidente: [], governador: {}, senador: {}, senSeats: 2 };
-export const TOTAL_SECTIONS = 176_000; // precincts (seções de contagem) do país: cada um fecha a ata das cédulas de papel antes de reportar
+export const TOTAL_SECTIONS = 499_258; // urnas (seções) do país: cada uma fecha a ata das cédulas de papel antes de reportar (mesmo total do motor e dos testes)
 const fix = (c: Candidate): Candidate => ({ ...c, number: c.number ?? '', party: c.party ?? '' });
 
 export function parseRaces(m: Meta | null): Races {
@@ -56,7 +58,7 @@ export const configFromMeta = (m: Meta, races: Races, countEnd: number, o: { wei
 });
 /** Monta o plano completo (jogadores + opinião + pesos + comparecimento) a partir do que está no banco. O FIM da contagem sai da semente: ninguém o digita. */
 export function planFrom(eid: string, meta: Meta, races: Races, plan: PlanData): ElectionPlan {
-  const rv = plan.realVotes ?? {}, fv = plan.fakeVotes ?? {}, seed = makeSeed(eid, rv, plan.salt, fv), countEnd = meta.countStart + (plan.countMs ?? countDurationMs(seed));
+  const rv = plan.realVotes ?? {}, fv = plan.fakeVotes ?? {}, seed = makeSeed(eid, rv, plan.salt, fv), countEnd = meta.countStart + (plan.countMs ?? manualCountMs(meta) ?? countDurationMs(seed));
   let opinion = plan.opinion; if (!opinion && plan.opinionJson) { try { opinion = JSON.parse(plan.opinionJson) as Opinion; } catch { /* sem opinião */ } }
   return { config: configFromMeta(meta, races, countEnd, { weights: plan.weights, turnout: turnoutOf(plan.stats), transfer: parseTransfer(meta) }), realVotes: rv, fakeVotes: fv, opinion, seed };
 }

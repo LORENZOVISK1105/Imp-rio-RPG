@@ -6,6 +6,8 @@ export const NAV_TOP: NavItem[] = [
   { to: '/apuracao', label: 'Resultados', use: 'i-grafico', badge: 'AO VIVO' },
   { to: '/urna', label: 'Votar', use: 'i-urna', marca: true, selo: 'selo--imprensa' },
   { to: '/gabinete', label: 'Gabinete', use: 'i-predio', marca: true, selo: 'selo--legapp' },
+  { to: '/governar', label: 'Governar', use: 'i-engrenagem' },
+  { to: '/debate', label: 'Debate', use: 'i-engrenagem' },
 ];
 export const NAV_GROUPS: { titulo: string; items: NavItem[] }[] = [
   { titulo: 'Você', items: [{ to: '/perfil', label: 'Meu perfil', use: 'i-pessoa' }, { to: '/candidatura', label: 'Minha candidatura', use: 'i-estrela' }] },
@@ -20,11 +22,13 @@ export const NAV_GROUPS: { titulo: string; items: NavItem[] }[] = [
     { to: '/eco', label: 'Carteira', use: 'i-carteira' }, { to: '/eco/banco', label: 'Banco', use: 'i-moeda' }, { to: '/eco/bolsa', label: 'Bolsa', use: 'i-grafico' }, { to: '/eco/bens', label: 'Bens e moradia', use: 'i-casa-chave' },
     { to: '/eco/trabalho', label: 'Trabalho e negócios', use: 'i-engrenagem' }, { to: '/eco/submundo', label: 'Submundo', use: 'i-cadeado' }, { to: '/eco/mercado', label: 'Mercado e ranking', use: 'i-trofeu' },
   ] },
-  { titulo: 'Governo', items: [{ to: '/gabinete', label: 'Gabinete', use: 'i-predio' }, { to: '/diario', label: 'Diário Oficial', use: 'i-documento' }] },
+  { titulo: 'Governo', items: [{ to: '/governar', label: 'Governar', use: 'i-engrenagem' }, { to: '/debate', label: 'Debate', use: 'i-engrenagem' }, { to: '/gabinete', label: 'Gabinete', use: 'i-predio' }, { to: '/diario', label: 'Diário Oficial', use: 'i-documento' }] },
   { titulo: 'Temporada', items: [{ to: '/temporada/calendario', label: 'Calendário', use: 'i-calendario' }] },
 ];
 export const NAV_RODAPE: NavItem[] = [{ to: '/perfil', label: 'Sua conta', use: 'i-engrenagem' }];
 export const BUSCA: { to: string; use: string | null; label: string; hint: string; busca: string }[] = [
+  { to: '/debate', use: 'i-engrenagem', label: 'Debate', hint: 'Palco 3D', busca: 'debate palco microfone plateia pergunta candidatos ao vivo' },
+  { to: '/governar', use: 'i-engrenagem', label: 'Governar', hint: 'Governo', busca: 'governar governo situacoes crise orcamento movimentos protesto aprovacao' },
   { to: '/eleicoes', use: 'i-grade', label: 'Resumo', hint: 'Eleições', busca: 'resumo inicio eleicao' },
   { to: '/eleicoes/candidatos', use: 'i-pessoas', label: 'Candidatos', hint: 'Eleições', busca: 'candidatos lista' },
   { to: '/candidatura', use: 'i-estrela', label: 'Minha candidatura', hint: 'Você', busca: 'registrar candidatura candidato' },

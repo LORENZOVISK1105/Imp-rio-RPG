@@ -1,12 +1,11 @@
 import { allCandidates } from './engine/ApurationEngine';
-import { campaignOpinion, logEfetivo, mergeOpinion, type LogEntry } from './campaign';
+import { campaignOpinion, mergeOpinion, type LogEntry } from './campaign';
 import type { Poll } from './polls';
 import { pollsOpinion, type Approval } from './survey';
 import { economyOpinion } from './eco/mood';
-import { worldAt } from './eco/world';
-import { candidateOfUid, fonteFromDb, govOpinion, reunirEfeitos, shocksFrom, unitOf } from './rpg';
 import type { EcoCfg, News, Shock } from './eco/types';
 import type { Opinion, Races } from './types';
+import { choquesDoGoverno, governoOpinion, governosEm, parseGov, type RawGov } from './jogo/motor';
 
 /**
  * CONTAGEM DAS CÉDULAS (pura, usada pelo navegador do admin e pelo servidor).
@@ -26,11 +25,11 @@ export function tallyBallots(races: Races, ballots: unknown[]): { realVotes: Rec
   return { realVotes, fakeVotes, playersVoted, fakesVoted };
 }
 /** O documento `plan` que a apuração lê. Pesos do projeto: 20% jogadores reais · o resto é o eleitorado simulado pela máquina. */
-export function planDoc(o: { races: Races; ballots: unknown[]; opinion?: Opinion; playersTotal: number; salt: unknown }) {
+export function planDoc(o: { races: Races; ballots: unknown[]; opinion?: Opinion; playersTotal: number; salt: unknown; countMs?: number }) {
   const t = tallyBallots(o.races, o.ballots);
   return {
     realVotes: t.realVotes, fakeVotes: t.fakeVotes, ...(o.opinion ? { opinionJson: JSON.stringify(o.opinion) } : {}), weights: { players: 0.2, fakes: 0 },
-    stats: { playersTotal: Math.max(o.playersTotal, t.playersVoted), playersVoted: t.playersVoted, fakesTotal: 0, fakesVoted: 0 }, salt: o.salt,
+    stats: { playersTotal: Math.max(o.playersTotal, t.playersVoted), playersVoted: t.playersVoted, fakesTotal: 0, fakesVoted: 0 }, salt: o.salt, ...(o.countMs ? { countMs: o.countMs } : {}),
   };
 }
 
@@ -39,29 +38,16 @@ const fromDb = <T,>(v: unknown): T[] => Object.values((v ?? {}) as Record<string
  * A OPINIÃO FINAL que o motor usa nos 80% simulados = fatos do admin + o que os jogadores FIZERAM na campanha + o que as pesquisas publicadas mostraram
  * (e a aprovação do governo). Tudo medido no começo do dia da votação, com a memória de cada fonte já apagada pelo tempo.
  */
-export function finalOpinion(o: { facts?: Opinion; campanha: unknown; polls: unknown; approvals: unknown; races: Races; at: number; eco?: { config: unknown; shocks: unknown; news: unknown }; /** Gabinete RPG: leis, decretos, ações, audiências (nó `gabinete`), mandatos e quem governa */ gov?: { gabinete: unknown; mandatos: unknown; governo: unknown }; /** tick diário: efeitos do governo só valem a partir do próximo tick */ tick?: { on: boolean; hora: number } }): Opinion | undefined {
-  const camp = campaignOpinion(logEfetivo(fromDb<LogEntry>(o.campanha), o.at, o.tick), o.races, o.at), pol = pollsOpinion(fromDb<Poll>(o.polls), fromDb<Approval>(o.approvals), o.races, o.at);
+export function finalOpinion(o: { facts?: Opinion; campanha: unknown; polls: unknown; approvals: unknown; races: Races; at: number; eco?: { config: unknown; shocks: unknown; news: unknown }; gov?: RawGov }): Opinion | undefined {
+  const camp = campaignOpinion(fromDb<LogEntry>(o.campanha), o.races, o.at), pol = pollsOpinion(fromDb<Poll>(o.polls), fromDb<Approval>(o.approvals), o.races, o.at);
   let eco: Opinion | undefined;
   if (o.eco) {
     const cands = [...o.races.presidente, ...Object.values(o.races.governador).flat(), ...Object.values(o.races.senador).flat(), ...Object.values(o.races.deputado ?? {}).flat()], byUid = new Map<string, string>();
     cands.forEach((c) => { if (c?.uid && !byUid.has(c.uid)) byUid.set(c.uid, c.id); });
-    const cfg = (o.eco.config as EcoCfg | null) ?? null, adminShocks = Object.values((o.eco.shocks ?? {}) as Record<string, Shock>);
-    // o governo mexe na economia (choques) e no humor/momento (aprovação): entra aqui, igual para o navegador e para o servidor
-    let govShocks: Shock[] = [];
-    if (o.gov) { const ef = reunirEfeitos(fonteFromDb(o.gov.gabinete, o.gov.mandatos), o.at, o.tick).efeitos; govShocks = shocksFrom(ef, cfg); }
-    eco = economyOpinion(cfg, [...adminShocks, ...govShocks], Object.values((o.eco.news ?? {}) as Record<string, News>), (u) => byUid.get(u), o.at);
+    const cfg0 = (o.eco.config as EcoCfg | null) ?? null, adminShocks = Object.values((o.eco.shocks ?? {}) as Record<string, Shock>), govSh = cfg0 && o.gov ? choquesDoGoverno(parseGov(o.gov), cfg0, o.at) : [];
+    eco = economyOpinion(cfg0, [...adminShocks, ...govSh], Object.values((o.eco.news ?? {}) as Record<string, News>), (u) => byUid.get(u), o.at);
   }
-  let gov: Opinion | undefined;
-  if (o.gov) {
-    const cands = [...o.races.presidente, ...Object.values(o.races.governador).flat(), ...Object.values(o.races.senador).flat(), ...Object.values(o.races.deputado ?? {}).flat()], of = candidateOfUid(cands);
-    const f = fonteFromDb(o.gov.gabinete, o.gov.mandatos), cfg = o.eco ? ((o.eco.config as EcoCfg | null) ?? null) : null, { efeitos, sancionadas } = reunirEfeitos(f, o.at, o.tick);
-    const sh = [...Object.values(((o.eco?.shocks) ?? {}) as Record<string, Shock>), ...shocksFrom(efeitos, cfg)], ind = cfg ? worldAt(cfg, sh, o.at).ind : undefined;
-    gov = govOpinion(efeitos, o.at, { unit: unitOf(cfg), ind, candidateOf: of, governoUid: ((o.gov.governo ?? {}) as { uid?: string }).uid, sancionadas });
-  }
-  const base = mergeOpinion(mergeOpinion(mergeOpinion(o.facts, camp), pol), eco), all = mergeOpinion(base, gov);
-  if (!all || !gov) return all;
-  // humor do país e dos estados: o do governo SOMA com o que já havia (a economia, os fatos), em vez de “quem chegou primeiro vence”
-  const cl = (v: number) => Math.max(-1, Math.min(1, v)), mood: NonNullable<Opinion['mood']> = { ...(base?.mood ?? {}) };
-  Object.entries(gov.mood ?? {}).forEach(([u, v]) => (mood[u as keyof typeof mood] = cl((mood[u as keyof typeof mood] ?? 0) + (v ?? 0))));
-  return { ...all, national: cl((base?.national ?? 0) + (gov.national ?? 0)), ...(Object.keys(mood).length ? { mood } : {}) };
+  let govOp: Opinion | undefined;
+  if (o.gov) { const all = [...o.races.presidente, ...Object.values(o.races.governador).flat(), ...Object.values(o.races.senador).flat()], party = (id: string) => all.find((c) => c.id === id)?.party; govOp = governoOpinion(governosEm(parseGov(o.gov), o.at), o.races, party); }
+  return mergeOpinion(mergeOpinion(mergeOpinion(mergeOpinion(o.facts, camp), pol), eco), govOp);
 }
