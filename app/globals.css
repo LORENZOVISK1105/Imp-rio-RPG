@@ -135,3 +135,54 @@ html[data-tema='claro'] .legado-raiz .input { background: #fff; border-color: va
 html[data-tema='claro'] .legado-raiz :is(.bg-\[\#1c1e21\], .bg-\[\#212427\], .bg-\[\#1d1f22\], .bg-\[\#202225\], .bg-\[\#181a1c\], .bg-\[\#17191b\]) { background-color: var(--cor-superficie); }
 html[data-tema='claro'] .legado-raiz .bg-\[\#33373c\] { background-color: var(--cor-realce); color: var(--cor-texto); }
 html[data-tema='claro'] .legado-raiz :is(.border-\[\#2f3337\], .border-\[\#2c3035\]) { border-color: var(--cor-borda); }
+
+
+/* ───────────────── COMPATIBILIDADE TOTAL COM CELULAR ─────────────────
+   Causa do "tudo cortado": colunas de grid implícitas (auto) crescem até o tamanho do conteúdo e o cartão (.res usa overflow: clip) corta o resto.
+   Regra de ouro: toda coluna de grid é minmax(0, 1fr) e todo filho pode encolher (min-width: 0). Tabelas e matrizes rolam DENTRO do próprio cartão. */
+html, body { max-width: 100%; overflow-x: clip; }
+img, video, canvas { max-width: 100%; }
+.legado-raiz .tela, .legado-raiz .res__pagina { grid-template-columns: minmax(0, 1fr); }
+.legado-raiz .tela > *, .legado-raiz .res__pagina > *, .legado-raiz .res__corpo, .legado-raiz .res__topo { min-width: 0; }
+.legado-raiz .res__topo { flex-wrap: wrap; }
+.legado-raiz .res__marca { flex-shrink: 0; }
+.legado-raiz :is(.tabela, table) { max-width: 100%; }
+.scroll-x { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; max-width: 100%; }
+/* filtros em pílula (cargo, instituto): rolam na horizontal em vez de estourar a tela */
+.pilulas { display: flex; align-items: center; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 999px; border: 1px solid #2c3035; background: #212427; padding: 4px; }
+.pilulas::-webkit-scrollbar { display: none; }
+.pilulas > button { flex: 0 0 auto; white-space: nowrap; }
+/* cartão de pesquisa aberta (você foi sorteado): empilha no celular */
+.pesq-aberta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 16px; }
+@media (max-width: 560px) { .pesq-aberta { grid-template-columns: minmax(0, 1fr); } .pesq-aberta > .botao, .pesq-aberta > span { justify-self: stretch; text-align: center; } }
+/* visão geral das pesquisas: uma coluna de nome + uma por instituto; a trilha só aparece em telas largas */
+.ov-inner { min-width: calc(150px + var(--n, 3) * var(--icw, 46px)); }
+.ov-row { display: grid; align-items: center; gap: 8px; grid-template-columns: minmax(0, 1fr) repeat(var(--n, 3), var(--icw, 46px)); }
+.ov-track { display: none; }
+@media (min-width: 640px) { .ov-row { --icw: 62px; gap: 16px; } }
+@media (min-width: 768px) { .ov-row { grid-template-columns: 230px minmax(0, 1fr) repeat(var(--n, 3), var(--icw, 62px)); } .ov-track { display: block; } .ov-inner { min-width: 0; } }
+/* matriz por grupo/estado: 1ª coluna fixa (sticky) ao rolar */
+.mx-grid { --c1: 128px; display: grid; gap: 5px; min-width: calc(var(--c1) + var(--cols) * 82px); grid-template-columns: var(--c1) repeat(var(--cols), minmax(78px, 1fr)); }
+@media (min-width: 640px) { .mx-grid { --c1: 200px; } }
+.mx-sticky { position: sticky; left: 0; z-index: 2; background: #212427; }
+
+/* ───────────────── Animações de entrada (suaves, respeitam "reduzir movimento") ───────────────── */
+@keyframes popIn { 0% { opacity: 0; transform: scale(.94) translateY(8px); } 100% { opacity: 1; transform: none; } }
+@keyframes softFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes shimmerBg { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.pop-in { animation: popIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+.soft-float { animation: softFloat 4s ease-in-out infinite; }
+.legado-raiz .tela > * { animation: fadeUp .45s cubic-bezier(.2, .8, .2, 1) both; }
+.legado-raiz .tela > *:nth-child(2) { animation-delay: .05s; } .legado-raiz .tela > *:nth-child(3) { animation-delay: .1s; } .legado-raiz .tela > *:nth-child(4) { animation-delay: .15s; } .legado-raiz .tela > *:nth-child(n+5) { animation-delay: .2s; }
+.legado-raiz .lg-card, .legado-raiz .lg-card-in { transition: border-color .2s, transform .2s, box-shadow .2s; }
+.legado-raiz a.lg-card:hover, .legado-raiz button.lg-card:hover { border-color: rgba(52, 211, 153, .45); transform: translateY(-1px); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.legado-raiz .botao:active, .legado-raiz .btn:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .pop-in, .soft-float, .legado-raiz .tela > * { animation: none !important; } }
+
+/* botões nunca estouram a tela; abas rolam na horizontal em vez de quebrar em várias linhas */
+.legado-raiz .botao { max-width: 100%; white-space: normal; }
+@media (max-width: 700px) {
+  .legado-raiz .abas { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .legado-raiz .abas::-webkit-scrollbar { display: none; }
+  .legado-raiz .abas__aba { flex: 0 0 auto; white-space: nowrap; }
+}

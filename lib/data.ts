@@ -91,6 +91,9 @@ export function usePolls(eid: string) {
   return polls;
 }
 
+/** Só as pesquisas do turno em andamento: no 2º turno ninguém quer ver a pesquisa do 1º (o admin apaga/gerencia tudo no painel). Sem evento iniciado, mostra todas. */
+export const pollsDoTurno = <T extends { round: 1 | 2 }>(list: T[], round: 1 | 2 | undefined): T[] => (round ? list.filter((p) => p.round === round) : list);
+
 export function useSurveys(eid: string) {
   const [l, setL] = useState<import('./survey').Survey[]>([]);
   useEffect(() => onValue(ref(db, `elections/${eid}/pesquisas/lista`), (s) => setL(Object.values((s.val() ?? {}) as Record<string, { json: string }>).map((v) => parse<import('./survey').Survey>(v)).filter(Boolean).sort((a, b) => b!.createdAt - a!.createdAt) as import('./survey').Survey[]), () => undefined), [eid]);

@@ -11,7 +11,7 @@ import { INSTITUTE, INSTITUTES, type Block, type Poll } from '@/lib/polls';
 import { bnPct, estimulada, fmtMargin, joinNames, pollDepth, techTie } from '@/lib/pollView';
 import { STATES, type UF } from '@/lib/states';
 import { useApuracao } from '@/lib/store';
-import { usePolls } from '@/lib/data';
+import { pollsDoTurno, usePolls } from '@/lib/data';
 import type { Office } from '@/lib/types';
 import { CandAvatar, Chip, Dot, Eyebrow, InstLogo, PartyTag, VoteBars } from './elections/parts';
 import { PollViewer } from './PollViewer';
@@ -34,17 +34,17 @@ function CountUp({ to, ms = 900 }: { to: number; ms?: number }) {
 function Matrix({ cols, rows, values, bn }: { cols: { id: string; label: string; share: number; margin: number }[]; rows: { id: string; label: string; party?: string; color: string; photo?: string }[]; values: Record<string, number[]>; bn: number[] }) {
   const lead = cols.map((_, ci) => rows.reduce((b, r) => ((values[r.id]?.[ci] ?? 0) > (values[b.id]?.[ci] ?? -1) ? r : b), rows[0]).id);
   return (
-    <div className="overflow-x-auto">
-      <div className="grid min-w-[760px] gap-[5px]" style={{ gridTemplateColumns: `200px repeat(${cols.length}, minmax(78px, 1fr))` }}>
-        <div />
+    <div className="scroll-x -mx-1 px-1 pb-1">
+      <div className="mx-grid" style={{ ['--cols' as string]: cols.length }}>
+        <div className="mx-sticky" />
         {cols.map((c) => <div key={c.id} className="px-1 pb-2 text-center"><p className="text-[10.5px] font-bold leading-tight">{c.label}</p><p className="lg-mono mt-1 !text-[8.5px] !tracking-wide">{c.share}% · ±{c.margin.toFixed(1).replace('.', ',')}</p></div>)}
         {rows.map((r, ri) => (
           <div key={r.id} className="contents">
-            <div className="flex items-center gap-2 pr-2"><CandAvatar name={r.label} color={r.color} photo={r.photo} size={24} /><span className="min-w-0 truncate text-[12px] font-bold">{r.label}</span>{r.party && <PartyTag party={r.party} color={r.color} />}</div>
+            <div className="mx-sticky flex min-w-0 items-center gap-2 pr-2"><CandAvatar name={r.label} color={r.color} photo={r.photo} size={24} /><span className="min-w-0 truncate text-[12px] font-bold">{r.label}</span>{r.party && <span className="hidden shrink-0 sm:inline-flex"><PartyTag party={r.party} color={r.color} /></span>}</div>
             {cols.map((c, ci) => { const v = values[r.id]?.[ci] ?? 0, top = lead[ci] === r.id; return <div key={c.id} className="fade-up flex h-[34px] items-baseline justify-center gap-[1px] rounded-[7px] pt-[7px] font-mono text-[12.5px] font-bold tabular-nums" style={{ background: `color-mix(in srgb, ${r.color} ${Math.min(60, 10 + v * 1.25)}%, #1c1e21)`, boxShadow: top ? `inset 0 0 0 1.5px ${r.color}` : undefined, animationDelay: `${ri * 40 + ci * 20}ms`, color: top ? '#fff' : '#d4d7db' }}>{v}<span className="text-[8px] text-slate-400">%</span></div>; })}
           </div>
         ))}
-        <div className="pl-[34px] text-[12px] text-slate-400">Branco e nulo</div>
+        <div className="mx-sticky pl-[34px] text-[12px] text-slate-400">Branco e nulo</div>
         {cols.map((c, ci) => <div key={c.id} className="flex h-[34px] items-baseline justify-center gap-[1px] rounded-[7px] bg-white/[0.05] pt-[7px] font-mono text-[12.5px] font-bold text-slate-300">{bn[ci] ?? 0}<span className="text-[8px] text-slate-500">%</span></div>)}
       </div>
     </div>
@@ -84,31 +84,32 @@ function Overview({ latest, anchor }: { latest: Poll[]; anchor: number }) {
   const cands = useMemo(() => { const m = new Map<string, { id: string; label: string; party?: string; color: string; photo?: string; avg: number }>(); latest.forEach((p) => estimulada(p)?.items.forEach((i) => { const e = m.get(i.id); m.set(i.id, { id: i.id, label: i.label, party: i.party, color: i.color, photo: i.photo, avg: (e?.avg ?? 0) + i.pct / latest.length }); })); return [...m.values()].sort((a, b) => b.avg - a.avg); }, [latest]);
   const scale = Math.max(40, Math.ceil(Math.max(...latest.flatMap((p) => estimulada(p)?.items.map((i) => i.pct) ?? [0])) / 10) * 10 + 0), val = (p: Poll, id: string) => estimulada(p)?.items.find((i) => i.id === id)?.pct;
   const ties = latest.filter((p) => techTie(p).length >= 2).map((p) => instName(p.instituteId));
+  const vars = { ['--n' as string]: latest.length };
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
-    <div className="min-w-[400px]">
-      <div className="mb-1 flex gap-4 sm:gap-6">
-        <div className="w-[132px] shrink-0 sm:hidden" />
-        <div className="relative hidden flex-1 md:block"><div className="lg-mono mt-[52px] flex justify-between px-[250px] !text-[9px]"><span>0</span><span>{scale / 2}</span><span>{scale}%</span></div></div>
-        <div className="flex shrink-0 gap-2">{latest.map((p) => <div key={p.id} className="w-[48px] text-center sm:w-[62px]"><InstLogo id={p.instituteId} name={instName(p.instituteId)} size={34} /><p className="mt-1 text-[11px] font-bold">{instName(p.instituteId)}</p><p className="lg-mono !text-[8.5px]">dia {dayNumber(anchor, p.createdAt)}</p></div>)}</div>
+    <div className="scroll-x -mx-1 px-1">
+    <div className="ov-inner" style={vars}>
+      <div className="ov-row pb-1">
+        <div />
+        <div className="ov-track relative"><div className="lg-mono mt-[52px] flex justify-between !text-[9px]"><span>0</span><span>{scale / 2}</span><span>{scale}%</span></div></div>
+        {latest.map((p) => <div key={p.id} className="min-w-0 text-center"><span className="mx-auto block w-fit"><InstLogo id={p.instituteId} name={instName(p.instituteId)} size={34} /></span><p className="mt-1 truncate text-[10.5px] font-bold sm:text-[11px]">{instName(p.instituteId)}</p><p className="lg-mono !text-[8.5px]">dia {dayNumber(anchor, p.createdAt)}</p></div>)}
       </div>
       <ul>
         {cands.map((c, ci) => {
           const vs = latest.map((p) => val(p, c.id)).filter((x): x is number => x !== undefined), lo = Math.min(...vs), hi = Math.max(...vs), best = Math.max(...vs);
           return (
-            <li key={c.id} className="flex items-center gap-2 border-t border-white/[0.06] py-3 sm:gap-4">
-              <div className="flex w-[132px] shrink-0 items-center gap-2 sm:w-[230px] sm:gap-2.5"><CandAvatar name={c.label} color={c.color} photo={c.photo} size={30} /><span className="truncate text-[13px] font-bold">{c.label}</span>{c.party && <PartyTag party={c.party} color={c.color} />}</div>
-              <div className="relative hidden h-[6px] flex-1 rounded-full bg-white/[0.07] md:block">
+            <li key={c.id} className="ov-row border-t border-white/[0.06] py-3">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-2.5"><CandAvatar name={c.label} color={c.color} photo={c.photo} size={30} /><span className="min-w-0 flex-1 truncate text-[13px] font-bold">{c.label}</span>{c.party && <span className="hidden shrink-0 sm:inline-flex"><PartyTag party={c.party} color={c.color} /></span>}</div>
+              <div className="ov-track relative h-[6px] rounded-full bg-white/[0.07]">
                 <i className="bar-grow absolute inset-y-0 rounded-full opacity-60" style={{ left: `${(lo / scale) * 100}%`, width: `${Math.max(1.2, ((hi - lo) / scale) * 100)}%`, background: c.color, animationDelay: `${ci * 80}ms` }} />
                 {latest.map((p) => { const v = val(p, c.id); return v === undefined ? null : <i key={p.id} className="fade-in absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#212427]" style={{ left: `${(v / scale) * 100}%`, background: INST_HEX[p.instituteId] ?? '#94a3b8', animationDelay: `${300 + ci * 80}ms` }} title={`${instName(p.instituteId)}: ${v}%`} />; })}
               </div>
-              <div className="flex shrink-0 gap-2">{latest.map((p) => { const v = val(p, c.id); return <div key={p.id} className="w-[48px] text-center sm:w-[62px]">{v === undefined ? <span className="text-slate-600">—</span> : <><Pct v={v} className="text-[17px]" />{v === best && latest.length > 1 && <i className="mx-auto mt-0.5 block h-[2px] w-5 rounded" style={{ background: INST_HEX[p.instituteId] }} />}</>}</div>; })}</div>
+              {latest.map((p) => { const v = val(p, c.id); return <div key={p.id} className="text-center">{v === undefined ? <span className="text-slate-600">—</span> : <><Pct v={v} className="text-[16px] sm:text-[17px]" />{v === best && latest.length > 1 && <i className="mx-auto mt-0.5 block h-[2px] w-5 rounded" style={{ background: INST_HEX[p.instituteId] }} />}</>}</div>; })}
             </li>
           );
         })}
-        <li className="flex items-center gap-2 border-t border-white/[0.06] py-3 sm:gap-4"><div className="w-[132px] shrink-0 pl-[38px] text-[13px] text-slate-400 sm:w-[230px] sm:pl-[40px]">Branco e nulo</div><div className="hidden flex-1 md:block"><div className="relative h-[6px] rounded-full bg-white/[0.07]">{latest.map((p) => <i key={p.id} className="absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#212427]" style={{ left: `${(bnPct(p) / scale) * 100}%`, background: INST_HEX[p.instituteId] ?? '#94a3b8' }} />)}</div></div><div className="flex shrink-0 gap-2">{latest.map((p) => <div key={p.id} className="w-[48px] text-center sm:w-[62px]"><Pct v={bnPct(p)} className="text-[15px] text-slate-300" /></div>)}</div></li>
+        <li className="ov-row border-t border-white/[0.06] py-3"><div className="truncate pl-[38px] text-[13px] text-slate-400 sm:pl-[40px]">Branco e nulo</div><div className="ov-track"><div className="relative h-[6px] rounded-full bg-white/[0.07]">{latest.map((p) => <i key={p.id} className="absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#212427]" style={{ left: `${(bnPct(p) / scale) * 100}%`, background: INST_HEX[p.instituteId] ?? '#94a3b8' }} />)}</div></div>{latest.map((p) => <div key={p.id} className="text-center"><Pct v={bnPct(p)} className="text-[15px] text-slate-300" /></div>)}</li>
       </ul>
-      {ties.length > 0 && <div className="mt-2 flex items-center gap-3 border-t border-white/[0.06] pt-3"><Chip tone="amber">Empate técnico</Chip><span className="text-[13px] text-slate-300">{joinNames(ties)}</span></div>}
+      {ties.length > 0 && <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-white/[0.06] pt-3"><Chip tone="amber">Empate técnico</Chip><span className="text-[13px] text-slate-300">{joinNames(ties)}</span></div>}
     </div>
     </div>
   );
@@ -125,6 +126,33 @@ function PollCard({ p, anchor, onOpen }: { p: Poll; anchor: number; onOpen: () =
         <ul className="mt-1.5 space-y-0.5">{it.map((x) => <li key={x.id} className="flex items-center gap-2 text-[12px] text-slate-300"><Dot color={x.color} size={7} /><span className="min-w-0 flex-1 truncate">{x.label}</span><Pct v={x.pct} className="text-[12px] text-white" /></li>)}</ul></div>
       <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 transition group-hover:translate-x-0.5 group-hover:stroke-emerald-300" strokeWidth={2} strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>
     </button>
+  );
+}
+
+/** A BASE REAL da pesquisa: quem foi entrevistado (jogadores reais × cidadãos simulados) e o que a campanha dos jogadores construiu. Nada sorteado. */
+function BaseReal({ poll }: { poll: Poll }) {
+  const b = poll.basis, src = poll.sources, tot = (src?.forms ?? 0) + (src?.npc ?? 0);
+  return (
+    <Card delay={100}>
+      <H eyebrow="De onde vêm os números">Base real da pesquisa</H>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="lg-card-in p-3"><p className="lg-mono">Jogadores entrevistados</p><p className="mt-1 font-mono text-[26px] font-bold tabular-nums"><CountUp to={src?.forms ?? 0} /></p><p className="text-[11px] text-slate-400">respostas reais ao questionário</p></div>
+        <div className="lg-card-in p-3"><p className="lg-mono">Cidadãos simulados</p><p className="mt-1 font-mono text-[26px] font-bold tabular-nums"><CountUp to={src?.npc ?? 0} /></p><p className="text-[11px] text-slate-400">eleitorado fictício, com o humor atual do país</p></div>
+        <div className="lg-card-in p-3"><p className="lg-mono">Peso dos jogadores</p><p className="mt-1 font-mono text-[26px] font-bold tabular-nums">{tot && src?.forms ? Math.round((src.weight || 0) * 100) : 0}<span className="text-sm text-slate-500">%</span></p><p className="text-[11px] text-slate-400">fatia das respostas reais no resultado</p></div>
+      </div>
+      {b ? (
+        <>
+          <p className="mt-4 text-[12.5px] text-slate-300">Campanha até a pesquisa: <b>{b.acoesTotal}</b> ações registradas por <b>{b.jogadoresAtivos}</b> jogador(es), <b>{b.acoes24h}</b> nas últimas 24 h.{b.governo ? <> Governo avaliado: <b>{b.governo.nome}</b>.</> : null}</p>
+          <div className="scroll-x mt-2">
+            <table className="w-full min-w-[520px] text-left text-[12.5px]">
+              <thead><tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-slate-400"><th className="py-2 pr-2">Candidato</th><th className="px-2 text-right">Ações próprias</th><th className="px-2 text-right">Ações que o afetaram</th><th className="px-2 text-right">Conhece</th><th className="px-2 text-right">Aprovação</th><th className="pl-2 text-right">Rejeição</th></tr></thead>
+              <tbody>{b.cands.map((c) => <tr key={c.id} className="border-b border-white/[0.06]"><td className="py-2 pr-2"><span className="flex items-center gap-2"><Dot color={c.color} size={8} /><span className="font-semibold">{c.name}</span><Chip tone={c.real ? 'mint' : 'grey'}>{c.real ? 'Jogador' : 'Fictício'}</Chip></span></td><td className="px-2 text-right font-mono tabular-nums">{c.proprias}</td><td className="px-2 text-right font-mono tabular-nums">{c.efeitos}<span className="text-slate-500"> ({c.efeitos24h} em 24 h)</span></td><td className="px-2 text-right font-mono tabular-nums">{c.know}%</td><td className="px-2 text-right font-mono tabular-nums">{c.aprovacao}%</td><td className="pl-2 text-right font-mono tabular-nums">{c.rejeicao}%</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-[11px] text-slate-500">Conhecimento, aprovação e rejeição são o termômetro da campanha, calculado só com as ações feitas pelos jogadores (com memória que se apaga com o tempo). O eleitorado simulado reage a esses mesmos números: não há sorteio de “fatos”.</p>
+        </>
+      ) : <p className="mt-3 text-[12px] text-slate-500">Esta pesquisa foi gerada antes do registro da base de campanha. As próximas já saem com ele.</p>}
+    </Card>
   );
 }
 
@@ -165,13 +193,15 @@ export function PollDeepDive({ poll, siblings, onBack, onPick, anchor, admin, pr
         </div>
       </div>
 
+      <BaseReal poll={poll} />
+
       {plus ? (
         <>
           <Card><H>Por grupo de eleitores</H><Matrix cols={plus.groups.filter((g) => GROUPS.includes(g.id as never))} rows={cands} values={plus.byGroup} bn={bn} /></Card>
           {poll.office === 'presidente' && !poll.uf && <Card><H>Por estado</H><Matrix cols={plus.states} rows={cands} values={plus.byState} bn={plus.byState['bn'] ?? []} /></Card>}
           <div className="grid gap-4 lg:grid-cols-2">
             <Card><H eyebrow="Não votaria de jeito nenhum">Rejeição</H><VoteBars items={[...(rej?.items ?? [])].sort((a, b) => b.pct - a.pct)} margin={0} max={Math.max(20, ...(rej?.items.map((i) => i.pct) ?? [0]) .map((v) => Math.ceil(v / 5) * 5))} /></Card>
-            <Card delay={60}><H eyebrow="Conhece o candidato">Conhecimento</H><VoteBars items={cands.map((c) => ({ ...c, pct: plus.knowledge[c.id] ?? 0 })).sort((a, b) => b.pct - a.pct)} margin={0} max={Math.max(40, ...Object.values(plus.knowledge).map((v) => Math.ceil(v / 10) * 10))} /></Card>
+            <Card delay={60}><H eyebrow="Votaria, rejeita ou já tem exposição de campanha">Conhecimento</H><VoteBars items={cands.map((c) => ({ ...c, pct: plus.knowledge[c.id] ?? 0 })).sort((a, b) => b.pct - a.pct)} margin={0} max={Math.max(40, ...Object.values(plus.knowledge).map((v) => Math.ceil(v / 10) * 10))} /></Card>
           </div>
         </>
       ) : <Card><p className="text-sm text-slate-400">Esta pesquisa foi feita só com as respostas dos jogadores (Forms): não há amostra suficiente para cruzar por grupo, estado ou rejeição. Use <b>[Entrevistar Eleitores Fakes]</b> para gerar as matrizes completas.</p></Card>}
@@ -184,7 +214,7 @@ export function PollDeepDive({ poll, siblings, onBack, onPick, anchor, admin, pr
  * Lista: Intenção de voto (visão geral dos institutos) · Evolução (Recharts) · Publicadas. Clique em uma pesquisa: o dashboard massivo.
  */
 export function PollDashboard() {
-  const { role } = useAuth(), admin = role === 'admin', { meta, races, now } = useApuracao(), polls = usePolls(ELECTION_ID), cal = useMemo(() => buildCalendar(meta, now), [meta, now]), anchor = cal?.anchor ?? Date.now();
+  const { role } = useAuth(), admin = role === 'admin', { meta, races, now } = useApuracao(), allPolls = usePolls(ELECTION_ID), polls = useMemo(() => pollsDoTurno(allPolls, meta?.round), [allPolls, meta?.round]), cal = useMemo(() => buildCalendar(meta, now), [meta, now]), anchor = cal?.anchor ?? Date.now();
   const [office, setOffice] = useState<Office>('presidente'), [uf, setUf] = useState<'BR' | UF>('BR'), [inst, setInst] = useState<'todos' | string>('todos'), [open, setOpen] = useState<string | null>(null);
   const inScope = (p: Poll) => p.office === office && (office === 'presidente' ? (uf === 'BR' ? !p.uf : p.uf === uf) : p.uf === uf);
   const ufsWith = useMemo(() => [...new Set(polls.filter((p) => p.office === office && p.uf).map((p) => p.uf as UF))], [polls, office]);
@@ -195,16 +225,16 @@ export function PollDashboard() {
   const cur = open ? polls.find((p) => p.id === open) : null;
   if (cur) {
     const day = (t: number) => new Date(t).toDateString(), sib = polls.filter((p) => p.instituteId === cur.instituteId && day(p.createdAt) === day(cur.createdAt)).sort((a, b) => (a.office === 'presidente' ? -1 : b.office === 'presidente' ? 1 : (a.uf ?? '').localeCompare(b.uf ?? '')));
-    return <div className="mx-auto max-w-[1180px]"><PollDeepDive poll={cur} siblings={sib} onBack={() => setOpen(null)} onPick={(p) => setOpen(p.id)} anchor={anchor} admin={admin} /></div>;
+    return <div className="mx-auto w-full min-w-0 max-w-[1180px]"><PollDeepDive poll={cur} siblings={sib} onBack={() => setOpen(null)} onPick={(p) => setOpen(p.id)} anchor={anchor} admin={admin} /></div>;
   }
   const rounds = (meta?.round ?? 1) === 2;
   return (
-    <div className="mx-auto max-w-[1180px] space-y-4">
-      <div className="fade-up flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 rounded-full border border-[#2c3035] bg-[#212427] p-1" role="tablist">{OFFICES.map(([id, l]) => <button key={id} role="tab" aria-selected={office === id} onClick={() => setOffice(id)} className={`rounded-full px-5 py-2 text-[13px] font-bold transition ${office === id ? 'bg-[#33373c] text-white' : 'text-slate-400 hover:text-slate-200'}`}>{l}</button>)}</div>
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="mx-auto w-full min-w-0 max-w-[1180px] space-y-4">
+      <div className="fade-up flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <div className="pilulas" role="tablist">{OFFICES.map(([id, l]) => <button key={id} role="tab" aria-selected={office === id} onClick={() => setOffice(id)} className={`rounded-full px-5 py-2 text-[13px] font-bold transition ${office === id ? 'bg-[#33373c] text-white' : 'text-slate-400 hover:text-slate-200'}`}>{l}</button>)}</div>
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           {office !== 'presidente' && <select className="input !py-2" value={uf} onChange={(e) => setUf(e.target.value as UF)} aria-label="Estado">{ufsWith.map((u) => <option key={u} value={u}>{STATES[u].name}</option>)}</select>}
-          <div className="flex items-center gap-0.5 rounded-full border border-[#2c3035] bg-[#212427] p-1"><button onClick={() => setInst('todos')} className={`rounded-full px-4 py-1.5 text-[13px] font-bold transition ${inst === 'todos' ? 'bg-[#33373c] text-white' : 'text-slate-400'}`}>Todos</button>{insts.map((i) => <button key={i.id} onClick={() => setInst(i.id)} className={`flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-[13px] font-bold transition ${inst === i.id ? 'bg-[#33373c] text-white' : 'text-slate-400 hover:text-slate-200'}`}><InstLogo id={i.id} name={i.name} size={20} />{i.name}</button>)}</div>
+          <div className="pilulas"><button onClick={() => setInst('todos')} className={`rounded-full px-4 py-1.5 text-[13px] font-bold transition ${inst === 'todos' ? 'bg-[#33373c] text-white' : 'text-slate-400'}`}>Todos</button>{insts.map((i) => <button key={i.id} onClick={() => setInst(i.id)} className={`flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5 text-[13px] font-bold transition ${inst === i.id ? 'bg-[#33373c] text-white' : 'text-slate-400 hover:text-slate-200'}`}><InstLogo id={i.id} name={i.name} size={20} />{i.name}</button>)}</div>
         </div>
       </div>
       {!scoped.length ? <Card className="grid min-h-[260px] place-items-center text-center"><div><p className="text-lg font-bold">Nenhuma pesquisa publicada {office === 'presidente' ? 'para presidente' : 'nesta disputa'}</p><p className="mt-1 text-sm text-slate-400">Os institutos publicam aqui assim que o administrador liberar uma pesquisa.</p></div></Card> : (

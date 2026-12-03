@@ -1,7 +1,7 @@
 'use client';
 import { get, onValue, ref } from 'firebase/database';
 import { useEffect, useMemo, useState } from 'react';
-import { deleteFact, freezePlan, iniciarTemporada, judgeNow, manualVerdict, resetElection, saveCronograma, saveFact, saveOpinion, saveRascunho, startRunoff, type Rascunho } from '@/lib/actions';
+import { saveBrandYear, deleteFact, freezePlan, iniciarTemporada, judgeNow, manualVerdict, resetElection, saveCronograma, saveFact, saveOpinion, saveRascunho, startRunoff, type Rascunho } from '@/lib/actions';
 import { analyzeFact, buildOpinion, type Fact } from '@/lib/analyzer';
 import { useAuth } from '@/lib/auth';
 import { fmtDT, fromLocalInput, toLocalInput } from '@/lib/calendarFmt';
@@ -12,7 +12,7 @@ import { COUNT_HOURS } from '@/lib/engine/ApurationEngine';
 import { ApuracaoConfig } from '@/components/admin/ApuracaoConfig';
 import { db, ELECTION_ID } from '@/lib/firebase';
 import { OFFICE_LABEL, OFFICES, type CandOffice } from '@/lib/seats';
-import { useApuracao, candMap, parseRaces } from '@/lib/store';
+import { useApuracao, candMap, parseRaces, brandYearOf } from '@/lib/store';
 import type { Candidate, Races } from '@/lib/types';
 import { UFS, type UF } from '@/lib/states';
 import { Aviso, Cabecalho, Campo, Cartao, Vazio } from '@/components/ui2/kit';
@@ -32,7 +32,7 @@ export default function Admin() {
   return (
     <>
       <Cabecalho titulo="Painel Admin" />
-      <div className="abas" role="tablist" style={{ marginBottom: 12, flexWrap: 'wrap' }}>{tabs.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="abas__aba" onClick={() => setTab(id)}>{l}</button>)}</div>
+      <div className="abas" role="tablist" style={{ marginBottom: 12 }}>{tabs.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="abas__aba" onClick={() => setTab(id)}>{l}</button>)}</div>
       {tab === 'cronograma' && <Cronograma />}
       {tab === 'candidaturas' && <Candidaturas uid={user?.uid} />}
       {tab === 'anuncios' && <AnunciosAdmin />}
@@ -87,6 +87,7 @@ function Cronograma() {
           </div>
         )}
       </Cartao>
+      <SeloAno />
       <ApuracaoConfig />
       <Cartao titulo="Eventos extras no calendário" rotulo="Debate, entrevista, comício…" acao={<button type="button" className="botao botao--pequeno" onClick={() => setExtras([...extras, { id: Math.random().toString(36).slice(2, 8), title: '', at: now + 24 * H }])}>+ Evento</button>}>
         {extras.length === 0 ? <Vazio icone="i-calendario">Nenhum evento extra.</Vazio> : extras.map((e, i) => <div key={e.id} style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr)) auto', alignItems: 'end', marginBottom: 8 }}>
@@ -213,6 +214,34 @@ function Acesso({ uid }: { uid: string }) {
         <li>O seu UID: <code className="mono">{uid}</code> <button type="button" className="botao botao--pequeno" onClick={() => void navigator.clipboard.writeText(uid)}>Copiar</button></li>
         <li>Para o servidor congelar a contagem sem o seu navegador aberto, defina <code>FIREBASE_DB_SECRET</code> no ambiente do site.</li>
       </ol>
+    </Cartao>
+  );
+}
+
+/** Selo "ELEIÇÕES ____": é sempre a MESMA arte; o admin só escreve o ano (2027, 2028…). Vale no site eleitoral, nas pesquisas e na apuração. */
+function SeloAno() {
+  const { meta, now } = useApuracao(), [v, setV] = useState(''), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => { setV(meta?.brandYear ?? ''); }, [meta?.brandYear]);
+  const atual = brandYearOf(meta, now), previa = v.trim() || atual;
+  const salvar = async (valor: string) => { setBusy(true); setMsg(null); try { await saveBrandYear(ELECTION_ID, valor); setMsg({ t: 'sucesso', s: valor.trim() ? `Selo atualizado: ELEIÇÕES ${valor.trim()}.` : 'Selo voltou ao ano da votação.' }); } catch (e) { setMsg({ t: 'erro', s: (e as Error).message }); } finally { setBusy(false); } };
+  if (!meta) return <Cartao titulo="Selo das eleições (ano)" rotulo="Disponível depois de iniciar a temporada"><p style={{ opacity: 0.8 }}>Inicie a temporada para trocar o ano do selo.</p></Cartao>;
+  return (
+    <Cartao titulo="Selo das eleições (ano)" rotulo={`Hoje: ELEIÇÕES ${atual}`}>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div aria-label={`Prévia do selo: eleições ${previa}`} style={{ background: '#1e2128', borderRadius: 12, padding: '12px 18px', lineHeight: 1, minWidth: 150 }}>
+          <div style={{ fontWeight: 900, letterSpacing: '.04em', fontSize: 20, color: '#fff' }}>EL<span style={{ display: 'inline-block', width: 16, height: 14, margin: '0 1px', background: 'linear-gradient(#2f9e44 0 33%, #f5b301 33% 66%, #2f9e44 66%)', verticalAlign: 'middle' }} />IÇÕES</div>
+          <div style={{ fontWeight: 900, fontSize: 46, letterSpacing: '-.02em', background: 'linear-gradient(#f5b301, #f59e0b)', WebkitBackgroundClip: 'text', color: 'transparent' }}>{previa}</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: '#cbd5e1', letterSpacing: '.04em' }}>#VOTONADEMOCRACIA</div>
+        </div>
+        <div style={{ display: 'grid', gap: 8, flex: 1, minWidth: 220 }}>
+          <Campo rotulo="Ano do selo" ajuda="Escreva o ano (ex.: 2027). A arte é a mesma, só o número muda."><input className="campo__entrada" value={v} maxLength={6} inputMode="numeric" placeholder={String(new Date(meta.voteStart).getFullYear())} onChange={(e) => setV(e.target.value.replace(/[^0-9A-Za-z]/g, ''))} /></Campo>
+          {msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="botao botao--primario" disabled={busy || v.trim().length < 2} onClick={() => void salvar(v)}>Salvar ano</button>
+            <button type="button" className="botao" disabled={busy || !meta.brandYear} onClick={() => { setV(''); void salvar(''); }}>Voltar ao ano da votação</button>
+          </div>
+        </div>
+      </div>
     </Cartao>
   );
 }

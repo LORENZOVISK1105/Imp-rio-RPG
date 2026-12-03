@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buildCalendar } from '@/lib/calendar';
-import { useApuracao } from '@/lib/store';
+import { brandYearOf, useApuracao } from '@/lib/store';
 import { BRAND_LOGO, ORG_NAME } from '@/components/apuracao/ResultsBoard';
 
 /**
@@ -12,7 +12,7 @@ import { BRAND_LOGO, ORG_NAME } from '@/components/apuracao/ResultsBoard';
 export interface SiteItem { label: string; href: string }
 export function SiteEleitoral({ orgao, titulo: tituloProp, direita, menu, atual, filtros, rodape, rodapeDireita, children }: { orgao?: string; titulo?: string; direita?: ReactNode; menu?: SiteItem[]; atual?: string; filtros?: ReactNode; rodape: string; rodapeDireita?: string; children: ReactNode }) {
   const { meta, now } = useApuracao(), cal = buildCalendar(meta, now);
-  const ano = meta ? new Date(meta.voteStart).getFullYear() : new Date(now).getFullYear(), titulo = tituloProp ?? cal?.title ?? 'Eleição';
+  const ano = brandYearOf(meta, now), titulo = tituloProp ?? cal?.title ?? 'Eleição';
   return (
     <div className="res sel">
       <div className="res__faixa">

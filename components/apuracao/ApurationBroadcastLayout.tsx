@@ -15,7 +15,7 @@ import { ELECTION_ID } from '@/lib/firebase';
 import { fmtClock, fmtDur } from '@/lib/format';
 import { scopeKey, useHistory as useMunicipal, type HistScope } from '@/lib/apuracaoHistory';
 import { STATES, UFS, type UF } from '@/lib/states';
-import { officesOf, useApuracao, useBatchSeconds } from '@/lib/store';
+import { brandYearOf, officesOf, useApuracao, useBatchSeconds } from '@/lib/store';
 import { useAnnouncements } from '@/lib/useAnnouncements';
 import type { Candidate, Office, RankRow, Snapshot } from '@/lib/types';
 import { ClimaxBanner } from './ClimaxBanner';
@@ -201,7 +201,7 @@ export function ApurationBroadcastLayout() {
       )}
 
       {dep && !legadoMode && snap && finalSnap && engine ? <DeputadoView opinion={depOpinion} deps={races.deputado ?? {}} snap={snap} finalSnap={finalSnap} seed={engine.seed} real={planData2?.realVotes ?? {}} wPlayers={planData2?.weights?.players ?? 0.2} finished={phase === 'finished'} year={new Date(meta?.voteStart ?? Date.now()).getFullYear()} /> : offices.length === 0 ? <Card className="grid min-h-[360px] place-items-center text-center text-slate-400">Nenhuma eleição configurada. Use o Painel de Controle.</Card> : legadoMode && meta ? (
-        <LegadoResults situacao={phase === 'finished' ? 'encerrada' : phase === 'counting' ? 'apurando' : 'agendada'} races={races} extra={controls} depView={snap && finalSnap && engine ? <DeputadoView opinion={depOpinion} deps={races.deputado ?? {}} snap={snap} finalSnap={finalSnap} seed={engine.seed} real={planData2?.realVotes ?? {}} wPlayers={planData2?.weights?.players ?? 0.2} finished={phase === 'finished'} year={new Date(meta?.voteStart ?? Date.now()).getFullYear()} /> : null} office={office} uf={uf} national={national} title={title} round={meta.round ?? 1} electionTitle={meta.title?.trim() || 'Eleição Geral Ordinária'} endAt={countEnd} year={new Date(meta.voteStart).getFullYear()} offices={offices} ufsWithRace={ufsWithRace} seats={races.senSeats ?? 2}
+        <LegadoResults situacao={phase === 'finished' ? 'encerrada' : phase === 'counting' ? 'apurando' : 'agendada'} races={races} extra={controls} depView={snap && finalSnap && engine ? <DeputadoView opinion={depOpinion} deps={races.deputado ?? {}} snap={snap} finalSnap={finalSnap} seed={engine.seed} real={planData2?.realVotes ?? {}} wPlayers={planData2?.weights?.players ?? 0.2} finished={phase === 'finished'} year={new Date(meta?.voteStart ?? Date.now()).getFullYear()} /> : null} office={office} uf={uf} national={national} title={title} round={meta.round ?? 1} electionTitle={meta.title?.trim() || 'Eleição Geral Ordinária'} endAt={countEnd} year={brandYearOf(meta, Date.now())} offices={offices} ufsWithRace={ufsWithRace} seats={races.senSeats ?? 2}
           cands={cands} cmap={cmap} list={list} decision={decision} snap={snap} st={st} turnout={national ? snap?.turnout : st?.turnout} blank={bn?.blank ?? 0} nul={bn?.nul ?? 0} blankPct={bn?.blankPct ?? 0} nulPct={bn?.nulPct ?? 0} valid={valid} pct={pct} labels={labels} histKey={histKey} now={nowForBanner} setOffice={pickOffice} onDeputado={() => setDep(true)} hasDep={hasDep} setFocus={setFocus} />
       ) : (
         <article className="bc-card overflow-hidden" aria-label={`Apuração · ${title}`}>

@@ -1,14 +1,17 @@
 'use client';
 import { get, ref } from 'firebase/database';
 import { useMemo, useState } from 'react';
-import { deleteSurvey, publishApproval, publishPoll, saveSurvey } from '@/lib/actions';
+import { fmtDay } from '@/lib/format';
+import { INSTITUTE } from '@/lib/polls';
+import { deleteApproval, deletePoll, deleteSurvey, publishApproval, publishPoll, saveSurvey } from '@/lib/actions';
 import { campaignOpinion, mergeOpinion } from '@/lib/campaign';
 import { fromLocalInput, toLocalInput } from '@/lib/calendarFmt';
 import { useGovernos } from '@/lib/govData';
-import { useAnswers, useCampanha, useGoverno, useParticipacao, useSurveys, usePolls } from '@/lib/data';
+import { useAnswers, useApprovals, useCampanha, useGoverno, useParticipacao, useSurveys, usePolls } from '@/lib/data';
 import { db, ELECTION_ID } from '@/lib/firebase';
 import { racesFor } from '@/lib/opinion';
 import { buildPoll } from '@/lib/pollBuild';
+import { buildBasis } from '@/lib/pollBasis';
 import { INSTITUTES } from '@/lib/polls';
 import { OFFICE_LABEL } from '@/lib/seats';
 import { STATES, UFS, type UF } from '@/lib/states';
@@ -21,7 +24,7 @@ import { Aviso, Campo, Cartao, Vazio } from '@/components/ui2/kit';
 const H = 3_600_000, newSid = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 /** PESQUISAS — o admin abre o questionário, acompanha a participação e, quando fecha, gera o resultado (real, com ou sem o eleitorado fictício) e publica. */
 export function AdminPesquisas() {
-  const { user } = useAuth(), { races, meta, now } = useApuracao(), surveys = useSurveys(ELECTION_ID), part = useParticipacao(ELECTION_ID, user?.uid), polls = usePolls(ELECTION_ID), log = useCampanha(ELECTION_ID), gov = useGoverno(ELECTION_ID), govs = useGovernos(Date.now());
+  const { user } = useAuth(), { races, meta, now } = useApuracao(), surveys = useSurveys(ELECTION_ID), part = useParticipacao(ELECTION_ID, user?.uid), polls = usePolls(ELECTION_ID), approvals = useApprovals(ELECTION_ID), log = useCampanha(ELECTION_ID), gov = useGoverno(ELECTION_ID), govs = useGovernos(Date.now());
   const [f, setF] = useState<{ kind: SurveyKind; title: string; instituteId: string; contractor: string; office: Office; uf: UF | ''; round: 1 | 2; opens: number; closes: number; target: number }>({ kind: 'intencao', title: 'Intenção de voto para presidente', instituteId: INSTITUTES[0].id, contractor: 'Jornal Nacional', office: 'presidente', uf: '', round: 1, opens: now, closes: now + 24 * H, target: 100 });
   const [sel, setSel] = useState<string | null>(null), [npcN, setNpcN] = useState(1500), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null), [busy, setBusy] = useState(false);
   const answers = useAnswers(ELECTION_ID, sel), cur = surveys.find((s) => s.id === sel);
@@ -34,7 +37,8 @@ export function AdminPesquisas() {
     if (s.kind === 'aprovacao') { await publishApproval(ELECTION_ID, approvalFrom(s, answers, Date.now())); return; }
     const fo = (await get(ref(db, `elections/${ELECTION_ID}/opinion/json`))).val() as string | null; let op: Opinion | undefined; try { op = fo ? (JSON.parse(fo) as Opinion) : undefined; } catch { /* sem fatos */ }
     const opinion = mergeOpinion(op, campaignOpinion(log, races, Date.now()));
-    const { poll } = buildPoll({ instituteId: s.instituteId, office: s.office, uf: s.uf, n: npcN, contractor: s.contractor }, { races, opinion, round: s.round, now: Date.now(), previous: polls.filter((p) => p.office === s.office && p.uf === s.uf), contractor: s.contractor, transfer: meta ? parseTransfer(meta) : undefined, ...(s.office === 'presidente' && !s.uf ? { governo: govCtx(gov, races, opinion, govs.vivos.find((v) => v.m.cargo === 'presidente')?.e.humor) } : {}) }, { real: answers.length ? realFrom(answers) : null, npcN });
+    const agora = Date.now(), gctx = s.office === 'presidente' && !s.uf ? govCtx(gov, races, opinion, govs.vivos.find((v) => v.m.cargo === 'presidente')?.e.humor) : undefined;
+    const { poll } = buildPoll({ instituteId: s.instituteId, office: s.office, uf: s.uf, n: npcN, contractor: s.contractor }, { races, opinion, basis: buildBasis(log, races, s.office, s.uf, agora, gctx ? { nome: gctx.nome, humor: gctx.mood } : undefined), round: s.round, now: Date.now(), previous: polls.filter((p) => p.office === s.office && p.uf === s.uf), contractor: s.contractor, transfer: meta ? parseTransfer(meta) : undefined, ...(s.office === 'presidente' && !s.uf ? { governo: govCtx(gov, races, opinion, govs.vivos.find((v) => v.m.cargo === 'presidente')?.e.humor) } : {}) }, { real: answers.length ? realFrom(answers) : null, npcN });
     await publishPoll(ELECTION_ID, poll);
   }, 'Resultado publicado na aba Pesquisas.');
   return (
@@ -56,6 +60,8 @@ export function AdminPesquisas() {
         {bad && <Aviso tipo="alerta">{bad}</Aviso>}{msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
         <button type="button" className="botao botao--primario" disabled={!!bad || busy} onClick={() => void run(() => saveSurvey(ELECTION_ID, nova()), 'Pesquisa criada. Ela abre no horário marcado.')}>Criar pesquisa</button>
       </Cartao>
+
+      <PublicadasAdmin polls={polls} approvals={approvals} turnoAtual={meta?.round} />
       <Cartao titulo={`Pesquisas (${surveys.length})`}>
         {surveys.length === 0 ? <Vazio icone="i-grafico">Nenhuma pesquisa criada.</Vazio> : surveys.map((s) => { const n = Object.keys(part[s.id] ?? {}).length, st = now < s.opens ? 'aguardando' : surveyOpen(s, now) ? 'ABERTA' : 'encerrada'; return (
           <div key={s.id} style={{ padding: '10px 0', borderBottom: '1px solid rgba(128,128,128,.25)', display: 'grid', gap: 6 }}>
@@ -72,5 +78,46 @@ export function AdminPesquisas() {
           </div>); })}
       </Cartao>
     </div>
+  );
+}
+
+/** Pesquisas JÁ PUBLICADAS (o que os jogadores veem na aba Pesquisas): o admin escolhe quais apagar, ou limpa por turno. */
+function PublicadasAdmin({ polls, approvals, turnoAtual }: { polls: import('@/lib/polls').Poll[]; approvals: import('@/lib/survey').Approval[]; turnoAtual?: 1 | 2 }) {
+  const [sel, setSel] = useState<Set<string>>(new Set()), [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null);
+  type Linha = { key: string; id: string; kind: 'poll' | 'apv'; titulo: string; sub: string; round?: 1 | 2; at: number };
+  const linhas: Linha[] = useMemo(() => [
+    ...polls.map((p): Linha => ({ key: `p:${p.id}`, id: p.id, kind: 'poll', titulo: `${INSTITUTE[p.instituteId]?.name ?? p.instituteId} · ${p.office === 'presidente' ? 'Presidente' : `${p.office === 'governador' ? 'Governador' : 'Senador'} ${p.uf ?? ''}`}`, sub: `${p.round}º turno · ${p.n.toLocaleString('pt-BR')} entrevistas · ${fmtDay(p.createdAt)}`, round: p.round, at: p.createdAt })),
+    ...approvals.map((a): Linha => ({ key: `a:${a.id}`, id: a.id, kind: 'apv', titulo: `${INSTITUTE[a.instituteId]?.name ?? a.instituteId} · Aprovação do governo`, sub: `${a.n.toLocaleString('pt-BR')} entrevistas · ${fmtDay(a.createdAt)}`, at: a.createdAt })),
+  ].sort((x, y) => y.at - x.at), [polls, approvals]);
+  const toggle = (k: string) => setSel((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const apagar = async (alvo: Linha[], rotulo: string) => {
+    if (!alvo.length) { setMsg({ t: 'erro', s: 'Nada para apagar.' }); return; }
+    if (!confirm(`Apagar ${alvo.length} pesquisa(s) (${rotulo})? Isso não pode ser desfeito.`)) return;
+    setBusy(true); setMsg(null);
+    try { await Promise.all(alvo.map((l) => (l.kind === 'poll' ? deletePoll(ELECTION_ID, l.id) : deleteApproval(ELECTION_ID, l.id)))); setSel(new Set()); setMsg({ t: 'sucesso', s: `${alvo.length} pesquisa(s) apagada(s).` }); } catch (e) { setMsg({ t: 'erro', s: (e as Error).message || 'Falhou.' }); } finally { setBusy(false); }
+  };
+  const escolhidas = linhas.filter((l) => sel.has(l.key)), antigas = linhas.filter((l) => l.kind === 'poll' && turnoAtual && l.round !== turnoAtual);
+  return (
+    <Cartao titulo={`Pesquisas publicadas (${linhas.length})`} rotulo="O que os jogadores veem na aba Pesquisas">
+      <p style={{ fontSize: 13, opacity: 0.85 }}>Os jogadores só veem as pesquisas <b>do turno em andamento</b>{turnoAtual ? ` (${turnoAtual}º turno)` : ''}. Aqui você escolhe quais apagar de vez. Marque uma ou mais e use “Apagar selecionadas”, ou limpe tudo de uma vez.</p>
+      {linhas.length === 0 ? <Vazio icone="i-grafico">Nenhuma pesquisa publicada.</Vazio> : (
+        <div style={{ display: 'grid', gap: 4, maxHeight: 360, overflowY: 'auto' }}>
+          {linhas.map((l) => (
+            <label key={l.key} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 6px', borderRadius: 8, cursor: 'pointer', background: sel.has(l.key) ? 'rgba(239,68,68,.12)' : 'transparent' }}>
+              <input type="checkbox" checked={sel.has(l.key)} onChange={() => toggle(l.key)} style={{ width: 18, height: 18, flex: '0 0 auto' }} />
+              <span style={{ minWidth: 0, flex: 1 }}><b style={{ display: 'block', overflowWrap: 'anywhere' }}>{l.titulo}</b><small style={{ opacity: 0.7 }}>{l.sub}</small></span>
+              {l.round && turnoAtual && l.round !== turnoAtual && <span className="etiqueta">turno anterior</span>}
+            </label>
+          ))}
+        </div>
+      )}
+      {msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="botao botao--pequeno" disabled={busy || !linhas.length} onClick={() => setSel(sel.size === linhas.length ? new Set() : new Set(linhas.map((l) => l.key)))}>{sel.size === linhas.length && linhas.length ? 'Desmarcar tudo' : 'Marcar tudo'}</button>
+        <button type="button" className="botao botao--perigo botao--pequeno" disabled={busy || !escolhidas.length} onClick={() => void apagar(escolhidas, 'selecionadas')}>Apagar selecionadas ({escolhidas.length})</button>
+        {turnoAtual === 2 && <button type="button" className="botao botao--perigo botao--pequeno" disabled={busy || !antigas.length} onClick={() => void apagar(antigas, 'de turnos anteriores')}>Apagar as do 1º turno ({antigas.length})</button>}
+        <button type="button" className="botao botao--perigo botao--pequeno" disabled={busy || !linhas.length} onClick={() => void apagar(linhas, 'todas')}>Apagar todas</button>
+      </div>
+    </Cartao>
   );
 }

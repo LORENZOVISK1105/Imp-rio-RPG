@@ -204,3 +204,10 @@ export async function criarMovimento(eid: string, uid: string, m: { alvo: string
 export const apoiarMovimento = (eid: string, mid: string, uid: string) => set(ref(db, `${base(eid)}/movsApoios/${mid}/${uid}`), serverTimestamp());
 export const encerrarMovimento = (eid: string, mid: string) => update(ref(db, base(eid)), { [`movs/${mid}`]: null, [`movsApoios/${mid}`]: null });
 export const saveGovCfg = (eid: string, c: GovCfg) => set(ref(db, `${base(eid)}/govcfg`), { turnoMs: Math.max(600_000, c.turnoMs), prazoTurnos: Math.max(1, Math.round(c.prazoTurnos)), ativo: c.ativo });
+
+/** Ano do selo "ELEIÇÕES ____": 2 a 6 letras/números (ex.: 2027). Vazio volta ao ano da votação. */
+export async function saveBrandYear(eid: string, year: string) {
+  const y = year.trim();
+  if (y && !/^[0-9A-Za-z]{2,6}$/.test(y)) throw new Error('Use de 2 a 6 caracteres, só letras e números (ex.: 2027).');
+  await update(ref(db, `${base(eid)}/meta`), { brandYear: y || null });
+}

@@ -35,7 +35,7 @@ export function groupOf(p: Profile, r: number): GroupName {
 }
 const mErr = (n: number) => (n > 0 ? Math.round(196 * Math.sqrt(0.25 / n) * 10) / 10 : 0);
 
-export function buildPlus(interviews: { n: number; p: Profile; answer: string }[], cands: Candidate[], T: number[], opinion: Opinion | undefined, instId: string, key: string): PollPlus {
+export function buildPlus(interviews: { n: number; p: Profile; answer: string }[], cands: Candidate[], T: number[], opinion: Opinion | undefined, instId: string, key: string, knowReal?: Record<string, number>): PollPlus {
   const N = interviews.length || 1, ids = cands.map((c) => c.id), col = (a: string) => (ids.includes(a) ? ids.indexOf(a) : ids.length); // última coluna = branco/nulo/não sabe
   const g: Record<string, { n: number; v: number[] }> = {}, st: Record<string, { n: number; v: number[] }> = {};
   GROUPS.forEach((x) => (g[x] = { n: 0, v: new Array(ids.length + 1).fill(0) })); [...SHOW_STATES.map((s) => s[0]), 'OUTROS'].forEach((x) => (st[x] = { n: 0, v: new Array(ids.length + 1).fill(0) }));
@@ -46,7 +46,9 @@ export function buildPlus(interviews: { n: number; p: Profile; answer: string }[
   const byGroup: Record<string, number[]> = {}, byState: Record<string, number[]> = {};
   const toMatrix = (src: Record<string, { n: number; v: number[] }>, out: Record<string, number[]>, order: string[]) => { [...ids, 'bn'].forEach((id, ci) => (out[id] = order.map((k) => pcts(src[k])[ci]))); };
   toMatrix(g, byGroup, [...GROUPS]); toMatrix(st, byState, [...SHOW_STATES.map((s) => s[0]), 'OUTROS']);
-  const kr = mulberry32(hashSeed(`know|${key}`)), knowledge = Object.fromEntries(cands.map((c, i) => [c.id, Math.round(Math.min(98, Math.max(6, (0.12 + 0.95 * Math.pow(Math.max(T[i], 0.001), 0.75)) * 100 + (kr() - 0.5) * 6)))]));
-  const mood = opinion?.national ?? 0, ar = mulberry32(hashSeed(`gov|${instId}|${key}`)), approve = Math.round(Math.min(85, Math.max(15, 50 + 24 * mood + (ar() - 0.5) * 6)));
+  // conhecimento: vem das próprias entrevistas (quem votaria ou rejeita) e da exposição real da campanha; sem sorteio.
+  const knowledge = knowReal ?? Object.fromEntries(cands.map((c, i) => [c.id, Math.round(Math.min(98, Math.max(6, (0.12 + 0.95 * Math.pow(Math.max(T[i], 0.001), 0.75)) * 100)))]));
+  // aprovação do governo (sem governo ativo): só o humor nacional, sem ruído
+  const mood = opinion?.national ?? 0, approve = Math.round(Math.min(85, Math.max(15, 50 + 24 * mood)));
   return { groups: mk(g, (k) => k), byGroup, states: mk(st, (k) => (k === 'OUTROS' ? 'Demais estados' : SHOW_STATES.find((s) => s[0] === k)![1])), byState, knowledge, govApproval: { approve, disapprove: 100 - approve } };
 }

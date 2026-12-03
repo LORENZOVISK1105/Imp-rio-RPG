@@ -30,25 +30,28 @@ export const Chip = ({ children, tone = 'mint' }: { children: ReactNode; tone?: 
 export function VoteBars({ items, margin, extras = [], max, size = 'md', photo = true }: { items: PollItem[]; margin: number; extras?: { label: string; pct: number }[]; max?: number; size?: 'sm' | 'md'; photo?: boolean }) {
   const top = Math.max(...items.map((i) => i.pct), 1), scale = max ?? Math.max(40, Math.ceil((top + margin + 2) / 5) * 5), big = size === 'md';
   const bar = (pct: number, color: string, i: number, band = true) => (
-    <div className="relative h-[7px] flex-1 rounded-full bg-white/[0.07]">
-      <i className="bar-grow absolute inset-y-0 left-0 rounded-full" style={{ width: `${(pct / scale) * 100}%`, background: color, animationDelay: `${i * 90}ms` }} />
+    <div className="relative h-[8px] w-full rounded-full bg-white/[0.07]">
+      <i className="bar-grow absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (pct / scale) * 100)}%`, background: color, animationDelay: `${i * 90}ms` }} />
       {band && margin > 0 && <i className="bar-grow absolute -inset-y-[1px] rounded-[3px]" style={{ left: `${(Math.max(0, pct - margin) / scale) * 100}%`, width: `${((Math.min(scale, pct + margin) - Math.max(0, pct - margin)) / scale) * 100}%`, background: 'rgba(255,255,255,.17)', border: '1px solid rgba(255,255,255,.12)', animationDelay: `${i * 90 + 160}ms` }} />}
     </div>
   );
+  // celular: nome + % na 1ª linha e a barra embaixo, na largura toda. A partir de 640 px: nome | barra | %.
+  const row = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-white/[0.06] py-2.5 last:border-0';
+  const cols = big ? 'sm:grid-cols-[minmax(0,230px)_minmax(0,1fr)_3rem]' : 'sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)_3rem]';
   return (
-    <ul>
+    <ul className="min-w-0">
       {items.map((it, i) => (
-        <li key={it.id} className="flex items-center gap-3 border-b border-white/[0.06] py-2.5 last:border-0">
-          <div className={`flex items-center gap-2.5 overflow-hidden ${big ? 'w-[230px]' : 'w-[215px]'} shrink-0`}>{photo && <CandAvatar name={it.label} color={it.color} photo={it.photo} size={big ? 30 : 26} />}<span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{it.label}</span>{it.party && <span className="shrink-0"><PartyTag party={it.party} color={it.color} /></span>}</div>
-          {bar(it.pct, it.color, i)}
-          <span className="w-12 shrink-0 text-right font-mono text-[19px] font-bold tabular-nums">{Math.round(it.pct)}<span className="text-[10px] text-slate-500">%</span></span>
+        <li key={it.id} className={`${row} ${cols}`}>
+          <div className="order-1 flex min-w-0 items-center gap-2.5">{photo && <CandAvatar name={it.label} color={it.color} photo={it.photo} size={big ? 30 : 26} />}<span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{it.label}</span>{it.party && <span className="shrink-0"><PartyTag party={it.party} color={it.color} /></span>}</div>
+          <span className="order-2 text-right font-mono text-[19px] font-bold tabular-nums sm:order-3">{Math.round(it.pct)}<span className="text-[10px] text-slate-500">%</span></span>
+          <div className="order-3 col-span-2 sm:order-2 sm:col-span-1">{bar(it.pct, it.color, i)}</div>
         </li>
       ))}
       {extras.map((e, k) => (
-        <li key={e.label} className="flex items-center gap-3 border-b border-white/[0.06] py-2.5 last:border-0">
-          <div className={`${big ? 'w-[210px]' : 'w-[170px]'} shrink-0 pl-1 text-[13px] text-slate-400 ${photo ? 'pl-[42px]' : ''}`}>{e.label}</div>
-          {bar(e.pct, '#4b5158', items.length + k, false)}
-          <span className="w-12 shrink-0 text-right font-mono text-[15px] font-bold text-slate-300">{Math.round(e.pct)}<span className="text-[10px] text-slate-500">%</span></span>
+        <li key={e.label} className={`${row} ${cols}`}>
+          <div className={`order-1 min-w-0 truncate text-[13px] text-slate-400 ${photo ? 'pl-[42px]' : 'pl-1'}`}>{e.label}</div>
+          <span className="order-2 text-right font-mono text-[15px] font-bold text-slate-300 sm:order-3">{Math.round(e.pct)}<span className="text-[10px] text-slate-500">%</span></span>
+          <div className="order-3 col-span-2 sm:order-2 sm:col-span-1">{bar(e.pct, '#4b5158', items.length + k, false)}</div>
         </li>
       ))}
     </ul>

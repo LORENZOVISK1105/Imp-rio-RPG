@@ -14,6 +14,7 @@ import type { Candidate, ElectionConfig, ElectionPlan, Office, Opinion, Phase, R
  *  Não existe "fim da apuração": só o início. O fim sai da própria contagem (ver countDurationMs). */
 export interface Meta extends Agenda, CountCfg {
   /** false = modo seguro: só o admin congela o plano (padrão/ausente: qualquer jogador logado congela na hora da apuração) */ autoFreeze?: boolean;
+  /** texto do selo "ELEIÇÕES ____" (o admin escreve: 2026, 2027…); vazio = ano da votação */ brandYear?: string;
   title?: string; round: 1 | 2; /** a temporada foi INICIADA pelo admin (cargos e regras travados) */ started?: number; racesJson?: string; extrasJson?: string; /** quando o motor julgou as candidaturas */ judgedAt?: number; judgeWarnings?: string;
   /** só no 2º turno: de onde vêm os votos dos eliminados e a quem cada um apoiou (o admin pode sobrescrever) */ transferJson?: string;
 }
@@ -172,3 +173,6 @@ export const useApuracao = create<ApuracaoStore>((set, get) => {
 
 /** Duração (s) que contadores e barras levam para rolar = intervalo entre lotes → movimento contínuo. */
 export const useBatchSeconds = () => useApuracao((s) => (s.snap?.finished ? 1 : (s.engine?.config.batchMs ?? 4000) / 1000));
+
+/** o ano mostrado no selo das eleições: o que o admin escreveu, ou o ano da votação */
+export const brandYearOf = (m: Meta | null | undefined, fallbackMs: number): string => (m?.brandYear?.trim() || String(new Date(m?.voteStart ?? fallbackMs).getFullYear()));

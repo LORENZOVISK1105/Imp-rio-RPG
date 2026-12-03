@@ -14,7 +14,7 @@ import { useApuracao } from '@/lib/store';
 import { AtoView } from '@/components/gabinete/AtoView';
 import { EstruturaEditor } from '@/components/gabinete/Estrutura';
 import { DiscordPreview, WhatsAppPreview } from '@/components/gabinete/Previews';
-import { Aviso, Cabecalho, Campo, Cartao, Ico, Vazio, grade } from '@/components/ui2/kit';
+import { Aviso, Cabecalho, Campo, Cartao, GabineteAbas, Ico, Vazio, grade } from '@/components/ui2/kit';
 
 const ORG = process.env.NEXT_PUBLIC_ORG_NAME?.trim() || 'Governo Federal';
 const MODELO: Partial<Record<AtoKind, { title: string; ementa: string; body?: string; articles?: string[]; vigencia?: string }>> = {
@@ -44,7 +44,7 @@ export default function Gabinete() {
   if (!user) return null;
   if (!can || posse) return (
     <>
-      <Cabecalho titulo="Gabinete Presidencial" />
+      <><Cabecalho titulo="Gabinete Presidencial" /><GabineteAbas atual="atos" /></>
       <Cartao rotulo="Acesso restrito" titulo={gov ? `Governa: ${gov.name}` : 'O Gabinete aguarda o eleito'}>
         <Vazio icone="i-cadeado">{gov ? (posse ? 'O eleito ainda não tomou posse: o Gabinete abre na data da posse.' : 'Só o governante eleito entra aqui. Os atos dele aparecem no Diário Oficial.') : 'Quando a apuração terminar com um presidente eleito, o Gabinete é liberado para ele.'}</Vazio>
         <Link className="botao" href="/diario">Ver o Diário Oficial</Link>
@@ -78,7 +78,7 @@ export default function Gabinete() {
 
   return (
     <>
-      <Cabecalho titulo="Gabinete Presidencial" acoes={<Link className="botao" href="/diario"><Ico id="i-documento" /> Diário Oficial</Link>} />
+      <><Cabecalho titulo="Gabinete Presidencial" acoes={<Link className="botao" href="/diario"><Ico id="i-documento" /> Diário Oficial</Link>} /><GabineteAbas atual="atos" /></>
       <div className="abas" role="tablist" style={{ marginBottom: 12 }}>{([['novo', 'Novo ato'], ['publicados', `Publicados (${atos.length})`], ['canais', `Canais (${canais.length})`]] as const).map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="abas__aba" onClick={() => setTab(id)}>{l}</button>)}</div>
       {tab === 'novo' && (
         <>

@@ -27,3 +27,13 @@ export const Retrato = ({ src, nome, tam = 'grande' }: { src?: string; nome: str
   <span className={`retrato retrato--${tam}`}>{src ? <img className="retrato__imagem" src={src} alt={`Foto de ${nome}`} width={200} height={200} referrerPolicy="no-referrer" /> : <span className="retrato__iniciais" aria-hidden="true">{(nome || '?').trim().slice(0, 2).toUpperCase()}</span>}</span>
 );
 export const grade = (min = 260): React.CSSProperties => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))`, gap: 12 });
+
+/** Abas do GABINETE: "Atos e decretos" e "Governar" são duas telas da mesma área (o menu principal só tem o Gabinete). */
+export function GabineteAbas({ atual }: { atual: 'atos' | 'governar' }) {
+  return (
+    <nav className="abas" role="tablist" aria-label="Áreas do Gabinete" style={{ marginBottom: 4, maxWidth: '100%', overflowX: 'auto' }}>
+      <Link role="tab" aria-selected={atual === 'atos'} className="abas__aba" href="/gabinete">🏛️ Atos e decretos</Link>
+      <Link role="tab" aria-selected={atual === 'governar'} className="abas__aba" href="/governar">⚙️ Governar</Link>
+    </nav>
+  );
+}

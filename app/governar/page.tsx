@@ -7,7 +7,7 @@ import { useGovernos } from '@/lib/govData';
 import { AREAS, defDe, movimento, situacoes, type Situacao } from '@/lib/jogo/governo';
 import { useApuracao } from '@/lib/store';
 import { useEco } from '@/lib/useEco';
-import { Aviso, Cabecalho, Cartao, Vazio } from '@/components/ui2/kit';
+import { Aviso, Cabecalho, Cartao, GabineteAbas, Vazio } from '@/components/ui2/kit';
 import { Barra, JOGO_CSS, Cronometro } from '@/components/jogo/kit';
 import { Resolver } from '@/components/governo/Resolver';
 import { CartaoMovimento, NovoMovimento, ResponderMov } from '@/components/governo/Movimentos';
@@ -28,7 +28,7 @@ export default function Governar() {
   return (
     <>
       <style>{JOGO_CSS}</style>
-      <Cabecalho titulo="Governar" acoes={<Link className="botao" href="/gabinete">Gabinete (atos)</Link>} />
+      <><Cabecalho titulo="Governar" /><GabineteAbas atual="governar" /></>
       <div role="tablist" aria-label="Seções" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '4px 0 12px' }}>{([['meu', '🏛️ Meu governo'], ['governos', '📊 Governos'], ['movs', `📣 Movimentos${movs.filter((x) => movimento(x.m, x.v?.e.areas ?? ({} as never), t, jogadores).ativo).length ? ` (${movs.length})` : ''}`]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={atual === k} className="jg-chip" aria-pressed={atual === k} onClick={() => setAba(k)} disabled={k === 'meu' && !meu}>{l}</button>)}</div>
       {!loaded && <Vazio>Carregando os governos…</Vazio>}
       {loaded && !vivos.length && <Aviso tipo="info">Ainda não há governo em exercício. Quando a apuração terminar, os eleitos (presidente, governadores e senadores) tomam posse aqui e precisam governar de verdade: situações chegam com prazo, e quem não responde é punido.</Aviso>}

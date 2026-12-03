@@ -21,9 +21,15 @@ export const profileProblem = (p: Partial<Profile> | null | undefined): string |
 };
 
 export function useProfile(uid: string | undefined) {
-  const [p, setP] = useState<Profile | null | undefined>(undefined); // undefined = carregando
-  useEffect(() => { if (!uid) { setP(null); return; } return onValue(ref(db, `profiles/${uid}`), (s) => setP(s.exists() ? ({ ...emptyProfile({ uid }), ...(s.val() as Partial<Profile>), uid } as Profile) : null), () => setP(null)); }, [uid]);
-  return p;
+  // o perfil só vale para o uid que o carregou: enquanto o do uid atual não chega, devolve undefined (carregando) e NUNCA um "null" velho
+  // (um null velho fazia o Shell mandar o eleitor para /perfil toda vez que ele recarregava a página).
+  const [st, setSt] = useState<{ uid: string | undefined; p: Profile | null }>({ uid: undefined, p: null });
+  useEffect(() => {
+    if (!uid) { setSt({ uid: undefined, p: null }); return; }
+    return onValue(ref(db, `profiles/${uid}`), (s) => setSt({ uid, p: s.exists() ? ({ ...emptyProfile({ uid }), ...(s.val() as Partial<Profile>), uid } as Profile) : null }), () => setSt({ uid, p: null }));
+  }, [uid]);
+  if (!uid) return null;
+  return st.uid === uid ? st.p : undefined;
 }
 /** Todos os perfis (sem as fotos grandes não dá para listar só parte no Realtime Database, então só o admin usa isto — e só com poucos jogadores). */
 export function useProfiles(enabled = true) {

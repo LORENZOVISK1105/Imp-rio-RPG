@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { answerSurvey } from '@/lib/actions';
 import { useAuth } from '@/lib/auth';
 import { buildCalendar, fmtDM } from '@/lib/calendar';
-import { useApprovals, useParticipacao, usePolls, useSurveys } from '@/lib/data';
+import { pollsDoTurno, useApprovals, useParticipacao, usePolls, useSurveys } from '@/lib/data';
 import { ELECTION_ID } from '@/lib/firebase';
 import { fmtDur } from '@/lib/format';
 import { INSTITUTE } from '@/lib/polls';
@@ -17,8 +17,8 @@ import { SiteEleitoral } from '@/components/legado/SiteEleitoral';
 
 /** PESQUISAS — moldura do Legado/V18. No topo: as pesquisas ABERTAS onde você pode ser entrevistado; abaixo, o painel de resultados publicados. */
 export default function Pesquisas() {
-  const { user } = useAuth(), { meta, now, cmap } = useApuracao(), polls = usePolls(ELECTION_ID), surveys = useSurveys(ELECTION_ID), part = useParticipacao(ELECTION_ID, user?.uid), approvals = useApprovals(ELECTION_ID), cal = buildCalendar(meta, now);
-  const [active, setActive] = useState<string | null>(null), s = surveys.find((x) => x.id === active), abertas = surveys.filter((x) => surveyOpen(x, now) || now < x.opens);
+  const { user } = useAuth(), { meta, now, cmap } = useApuracao(), allPolls = usePolls(ELECTION_ID), polls = pollsDoTurno(allPolls, meta?.round), surveys = useSurveys(ELECTION_ID), part = useParticipacao(ELECTION_ID, user?.uid), approvals = useApprovals(ELECTION_ID), cal = buildCalendar(meta, now);
+  const [active, setActive] = useState<string | null>(null), s = surveys.find((x) => x.id === active), abertas = surveys.filter((x) => (surveyOpen(x, now) || now < x.opens) && (x.kind === 'aprovacao' || !meta?.round || x.round === meta.round));
   const ultima = polls.length ? Math.max(...polls.map((p) => p.registeredAt || p.createdAt)) : 0, cands = useMemo(() => (s ? s.cands.map((id) => cmap[id]).filter(Boolean) : []), [s, cmap]);
   const ja = (id: string) => !!user && !!part[id]?.[user.uid];
   return (
@@ -32,8 +32,8 @@ export default function Pesquisas() {
             <section aria-label="Pesquisas abertas" style={{ display: 'grid', gap: 10, margin: '8px 0 18px' }}>
               <p className="lg-mono">VOCÊ FOI SORTEADO PARA SER ENTREVISTADO</p>
               {abertas.map((x) => { const n = Object.keys(part[x.id] ?? {}).length, open = surveyOpen(x, now), inst = INSTITUTE[x.instituteId]; return (
-                <article key={x.id} className="lg-card" style={{ padding: 16, display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'center', border: open && !ja(x.id) ? '1px solid #34d399' : undefined, boxShadow: open && !ja(x.id) ? '0 0 26px rgba(52,211,153,.18)' : undefined }}>
-                  <div><b style={{ fontSize: 17 }}>{x.title}</b><p className="lg-mono" style={{ marginTop: 3 }}>{inst?.name} · {x.kind === 'aprovacao' ? 'Aprovação do governo' : `${OFFICE_LABEL[x.office]}${x.uf ? ' · ' + x.uf : ''} · ${x.round}º turno`} · {open ? `fecha em ${fmtDur(x.closes - now)}` : `abre em ${fmtDur(x.opens - now)}`}</p>
+                <article key={x.id} className="lg-card pesq-aberta" style={{ border: open && !ja(x.id) ? '1px solid #34d399' : undefined, boxShadow: open && !ja(x.id) ? '0 0 26px rgba(52,211,153,.18)' : undefined }}>
+                  <div style={{ minWidth: 0 }}><b style={{ fontSize: 17 }}>{x.title}</b><p className="lg-mono" style={{ marginTop: 3 }}>{inst?.name} · {x.kind === 'aprovacao' ? 'Aprovação do governo' : `${OFFICE_LABEL[x.office]}${x.uf ? ' · ' + x.uf : ''} · ${x.round}º turno`} · {open ? `fecha em ${fmtDur(x.closes - now)}` : `abre em ${fmtDur(x.opens - now)}`}</p>
                     <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.1)', marginTop: 8, overflow: 'hidden' }}><div style={{ width: `${Math.min(100, (n / x.target) * 100)}%`, height: '100%', background: '#34d399', transition: 'width .6s' }} /></div><small className="mono" style={{ opacity: 0.7 }}>{n} de {x.target} entrevistas</small></div>
                   {ja(x.id) ? <span className="etiqueta etiqueta--sucesso">✔ Você respondeu</span> : <button type="button" className="botao botao--primario" disabled={!open || !user} onClick={() => setActive(x.id)}>{open ? 'Participar' : 'Aguarde'}</button>}
                 </article>); })}

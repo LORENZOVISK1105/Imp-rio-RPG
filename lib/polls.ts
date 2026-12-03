@@ -5,6 +5,7 @@ import { expectedShares, nationalExpected, racesFor, stateLean } from './opinion
 import type { UF } from './states';
 import type { Candidate, Office, Opinion, Races, Transfer } from './types';
 import { buildPlus, type PollPlus } from './pollPlus';
+import type { PollBasis } from './pollBasis';
 
 /**
  * PESQUISAS ELEITORAIS — modeladas nas fichas técnicas públicas dos institutos brasileiros (parâmetros abaixo vêm de pesquisas
@@ -36,12 +37,14 @@ export interface Poll {
   registry: string; registeredAt: number; fieldStart: number; fieldEnd: number; contractor: string; municipalities: number; blocks: Block[]; seg: { cols: { id: string; label: string; color: string }[]; tables: SegTable[] };
   certeza: { decided: number; mayChange: number }; trendNote?: string;
   /** matrizes por grupo de eleitores e por estado, conhecimento e avaliação do governo (ausente em pesquisas só com o Forms) */ plus?: PollPlus;
+  /** retrato real do jogo na hora da pesquisa (ações de campanha, governo): ver lib/pollBasis.ts */ basis?: PollBasis;
   /** de onde vieram as respostas: jogadores reais (Forms) e/ou cidadãos simulados (NPCs) */ sources?: { forms: number; npc: number; weight: number; formsUrl?: string };
 }
 export interface Interview { n: number; p: Profile; answer: string; rej: string[]; secs: number }
 export interface PollSpec { instituteId: string; office: Office; uf?: UF; n?: number; contractor?: string }
 export interface PollCtx { races: Races; opinion?: Opinion; round: 1 | 2; now: number; previous?: Poll[]; contractor?: string; /** 2º turno: de onde vêm os votos dos eliminados (mesma base do resultado) */ transfer?: Transfer;
   /** respostas REAIS dos jogadores (Forms): somadas à estimulada com o peso `weight` (0–1 = fatia delas no resultado) */ real?: RealVotes;
+  /** base real (campanha) gravada junto com a pesquisa; o conhecimento dos candidatos nunca fica abaixo do que a campanha já construiu */ basis?: PollBasis;
   /** governo ativo (se houver): a pesquisa passa a avaliar o governo e a “rejeição do governo” */ governo?: GovCtx }
 export interface RealVotes { counts: Record<string, number>; bn: number; ns: number; weight: number; formsUrl?: string }
 
@@ -114,6 +117,8 @@ export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews:
     interviews.push({ n: i + 1, p, answer: ans < K ? cands[ans].id : ans === K ? 'bn' : 'ns', rej: rj, secs: Math.round(60 * inst.minutes * (0.7 + rng() * 0.6)) });
   }
 
+  const estSim = est.slice(), knowSim = Object.fromEntries(cands.map((c, i) => [c.id, Math.round(((estSim[i] + rej[i]) / n) * 100)])); // conhece = votaria nele ou o rejeita (para rejeitar é preciso conhecer)
+
   // 3b) respostas REAIS dos jogadores (Forms) entram na estimulada com o peso escolhido pelo admin
   let realN = 0;
   if (ctx.real) { const rc = cands.map((c) => ctx.real!.counts[c.id] ?? 0); realN = rc.reduce((a, b) => a + b, 0) + ctx.real.bn + ctx.real.ns; if (realN > 0) { const w = Math.min(0.9, Math.max(0.02, ctx.real.weight)), mult = (w / (1 - w)) * n / realN; rc.forEach((v, i) => (est[i] += v * mult)); est[K] += ctx.real.bn * mult; est[K + 1] += ctx.real.ns * mult; } }
@@ -149,7 +154,8 @@ export function runPoll(spec: PollSpec, ctx: PollCtx): { poll: Poll; interviews:
   };
   if (realN > 0) { poll.n = n + realN; poll.margin = marginOf(poll.n); poll.marginText = `${inst.decimals ? poll.margin.toFixed(1).replace('.', ',') : Math.round(poll.margin)} pontos percentuais, para mais ou para menos`; }
   poll.sources = { forms: realN, npc: n, weight: ctx.real ? Math.round(ctx.real.weight * 100) / 100 : 0, ...(ctx.real?.formsUrl ? { formsUrl: ctx.real.formsUrl } : {}) };
-  poll.plus = buildPlus(interviews.map((x) => ({ n: x.n, p: x.p, answer: x.answer })), cands, T, ctx.opinion, inst.id, key);
+  poll.plus = buildPlus(interviews.map((x) => ({ n: x.n, p: x.p, answer: x.answer })), cands, T, ctx.opinion, inst.id, key, Object.fromEntries(cands.map((c) => [c.id, Math.min(99, Math.max(knowSim[c.id] ?? 0, ctx.basis?.cands.find((b) => b.id === c.id)?.know ?? 0))])));
+  if (ctx.basis) poll.basis = ctx.basis;
   if (ctx.governo && poll.plus) { const tot = Math.max(1, govA + govD + govNS), ap = Math.round((govA / tot) * 100); poll.plus.govApproval = { approve: ap, disapprove: Math.round((govD / tot) * 100) }; }
   return { poll, interviews };
 }
