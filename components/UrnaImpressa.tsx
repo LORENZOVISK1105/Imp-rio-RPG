@@ -19,19 +19,25 @@ import { URNA_CSS } from './urna/css';
 import { markedOf, type Race, type Stroke, type Strokes } from './urna/types';
 
 type Step = 'caderno' | 'impressao' | 'cabine' | 'revisao' | 'envelope' | 'scanner' | 'fim';
-const MAX_SPOILED = 2, lockKey = (uid: string) => `voted:${ELECTION_ID}:${uid}`;
+const MAX_SPOILED = 2;
 
 /**
  * URNA DE CÉDULA IMPRESSA (EUA). Caderno de eleitores → impressora → cédula em FOLHAS (um cargo por folha, a folha vira) onde você desenha um X com o mouse →
  * revisão → dobra e envelope de sigilo → scanner que PUXA o papel → urna → animação final. A cédula só tem os cargos em disputa (e que têm candidato no seu estado).
- * TRAVA: só uma cédula por conta. O voto é gravado no momento em que o scanner aceita; depois disso a urna não abre mais para você (banco + trava local + checagem antes de gravar).
+ * TRAVA: uma cédula por conta a cada turno. O comparecimento no Firebase é conferido antes de gravar o voto.
  */
 export function UrnaImpressa() {
+  const { user } = useAuth();
+  const round = useApuracao((s) => s.meta?.round);
+  const testing = useApuracao((s) => s.testing);
+  return <UrnaDoTurno key={`${user?.uid ?? ''}:${round ?? ''}:${testing ?? ''}`} />;
+}
+
+function UrnaDoTurno() {
   const { user } = useAuth(), profile = useProfile(user?.uid), { meta, races, now, phase, testing } = useApuracao();
   const ufDb = useUserState(user?.uid), votedDb = useVoted(ELECTION_ID, user?.uid);
-  const [testVoted, setTestVoted] = useState(false), [localLock, setLocalLock] = useState(false), [done, setDone] = useState(false), [party, setParty] = useState(false);
-  useEffect(() => { if (user) setLocalLock(typeof localStorage !== 'undefined' && localStorage.getItem(lockKey(user.uid)) === '1'); }, [user]);
-  const voted = testing ? testVoted : votedDb === true || done || localLock, uf = (testing ? 'SP' : ufDb) as UF | null | undefined;
+  const [testVoted, setTestVoted] = useState(false), [done, setDone] = useState(false), [party, setParty] = useState(false);
+  const voted = testing ? testVoted : votedDb === true || done, uf = (testing ? 'SP' : ufDb) as UF | null | undefined;
   const [step, setStep] = useState<Step>('caderno'), [signed, setSigned] = useState(false), [page, setPage] = useState(0), [flip, setFlip] = useState<{ from: number; to: number } | null>(null);
   const [strokes, setStrokes] = useState<Strokes>({}), [spoiled, setSpoiled] = useState(0), idc = useRef(1), idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const open = phase === 'voting';
@@ -76,12 +82,16 @@ export function UrnaImpressa() {
   /** depositar: checa de novo (fase, comparecimento no banco) e grava. Depois disso a conta está TRAVADA. */
   const accept = async () => {
     if (!user || !uf || voted) throw new Error('já votou');
-    if (phase !== 'voting') throw new Error('urna fechada');
+    const checkOpen = () => {
+      const current = useApuracao.getState();
+      if (current.phase !== 'voting' || current.meta?.round !== meta?.round || current.testing !== testing) throw new Error('urna fechada');
+    };
+    checkOpen();
     if (testing) { setTestVoted(true); } else {
       if ((await get(ref(db, `elections/${ELECTION_ID}/turnout/${user.uid}`))).exists()) { setDone(true); throw new Error('já votou'); }
+      checkOpen();
       await castVote(ELECTION_ID, user.uid, ballot());
-      try { localStorage.setItem(lockKey(user.uid), '1'); } catch { /* sem storage */ }
-      setLocalLock(true); setDone(true);
+      setDone(true);
     }
     setParty(true);
   };
@@ -104,7 +114,7 @@ export function UrnaImpressa() {
         <div className="grid place-items-center rounded-2xl bg-gradient-to-b from-slate-100 to-slate-300 p-10 text-center">
           <div className="grid h-40 w-40 place-items-center rounded-full border-[6px] border-red-600 bg-white font-black uppercase leading-tight text-red-600 shadow-xl" style={{ transform: 'rotate(-8deg)' }}><span>I VOTED<br /><small className="text-xs tracking-widest">eu votei</small></span></div>
           <h2 className="mt-5 text-2xl font-extrabold">Sua cédula já está na urna.</h2>
-          <p className="mt-1 max-w-md text-sm text-slate-600">A urna está <b>travada para a sua conta</b>: cada eleitor vota uma única vez. O seu voto é secreto e não tem ligação com o seu nome.</p>
+          <p className="mt-1 max-w-md text-sm text-slate-600">Sua conta já registrou uma cédula neste turno. Cada eleitor pode votar uma vez por turno. O seu voto é secreto e não tem ligação com o seu nome.</p>
           <div className="mt-4 flex gap-2"><Link className="botao botao--primario" href="/apuracao">Acompanhar a apuração</Link>{testing && <button className="botao" onClick={() => { setTestVoted(false); setStep('caderno'); clean(); setSigned(false); }}>Votar de novo (só no teste)</button>}</div>
         </div>
       ) : !open ? (
