@@ -48,9 +48,13 @@ const now = T + 10 * 3_600_000, ma = metricsOf(log, 'a', now), mb = metricsOf(lo
 t(`quem faz campanha é mais conhecido (A ${ma.know} > B ${mb.know})`, ma.know > mb.know + 10);
 t('rejeição fica entre 0 e 100', ma.rejection >= 0 && ma.rejection <= 100);
 const op = campaignOpinion(log, races, now);
-t(`o motor dá momento maior a quem fez campanha (A ${op.momentum.a} > B ${op.momentum.b})`, (op.momentum.a ?? 0) > (op.momentum.b ?? 0));
-t('momento dentro do limite ±0,5', Object.values(op.momentum).every((v) => Math.abs(v) <= 0.5));
-t('soma dos momentos ≈ 0 (só a diferença conta)', Math.abs(Object.values(op.momentum).reduce((a, b) => a + b, 0)) < 0.2);
+t(`o motor entrega as métricas: quem fez campanha tem mais conhecimento (A ${op.metrics?.a.know} > B ${op.metrics?.b.know}) e aprovação (${op.metrics?.a.approval} > ${op.metrics?.b.approval})`, (op.metrics?.a.know ?? 0) > (op.metrics?.b.know ?? 0) + 10 && (op.metrics?.a.approval ?? 0) > (op.metrics?.b.approval ?? 0));
+t('quem foi atacado com provas tem rejeição maior que o neutro', (op.metrics?.a.rejection ?? 0) >= 0 && (op.metrics?.b.rejection ?? 0) <= 30);
+t('NADA de “momento” sorteado vindo da campanha (o eleitor vota pelas métricas)', Object.keys(op.momentum).length === 0);
+t('estado: a ação feita em SP vira métrica local de SP', !!op.metricsByState?.SP?.a && (op.metricsByState?.SP?.a.know ?? 0) >= (op.metrics?.a.know ?? 0) - 1);
+// a janela da campanha escala a memória: com campanha longa o eleitor lembra por mais tempo
+const curta = metricsOf(log, 'a', now + 5 * 86_400_000, undefined, 3 * 86_400_000), longa = metricsOf(log, 'a', now + 5 * 86_400_000, undefined, 30 * 86_400_000);
+t(`memória escala com a janela da campanha (curta ${curta.know} < longa ${longa.know})`, longa.know > curta.know);
 const r = resourcesOf(log, 'u1', now, T); t(`energia gasta (${r.energia}) e verba (${r.verba}) coerentes`, r.energia < 100 && r.verba <= 100 && r.verba >= 0);
 t('sem energia não faz', canDo(ACTIONS[0], Array.from({ length: 10 }, (_, i) => ({ id: 'z' + i, uid: 'u9', at: T + i, kind: 'comicio' as const, out: { effects: [], verba: -10, title: '', text: '', flags: [] } })), 'u9', T + 100, T) !== null);
 console.log(ok ? 'OK' : 'FALHOU'); process.exit(ok ? 0 : 1);

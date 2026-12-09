@@ -1,5 +1,5 @@
 /** ECONOMIA DO RP — tipos. Tudo em R$. O estado de cada jogador é UM documento (eco/p/{uid}), atualizado de forma atômica; o mundo (indicadores, bolsa) é DETERMINÍSTICO. */
-export interface EcoCfg { enabled: true; startAt: number; seed: string; /** duração de um "mês" do jogo, em ms (salários, parcelas e juros rodam por mês) */ monthMs: number; /** a bolsa muda a cada tick */ tickMs: number; startCash: number; createdAt: number }
+export interface EcoCfg { enabled: true; startAt: number; seed: string; /** duração de um "mês" do jogo, em ms (salários, parcelas e juros rodam por mês) */ monthMs: number; /** a bolsa muda a cada tick */ tickMs: number; startCash: number; createdAt: number; /** ano e mês de calendário do mês 1 do jogo (só rótulo) */ anoInicial?: number; mesInicial?: number }
 export interface Shock { id: string; month: number; key: 'selic' | 'inflacao' | 'pib' | 'desemprego' | 'cambio'; delta: number; note: string }
 export interface Ind { selic: number; inflacao: number; pib: number; desemprego: number; cambio: number; minimo: number; ibov: number }
 
@@ -35,6 +35,7 @@ export type Act =
   | { t: 'bemComprar'; cat: string; cidade?: string; forma: 'vista' | 'financiado' | 'cartao' } | { t: 'bemVender'; id: string } | { t: 'morar'; tipo: Moradia['tipo']; bem?: string; cat?: string } | { t: 'alugar'; id: string; sim: boolean }
   | { t: 'empresaAbrir'; setor: string; nome: string } | { t: 'empresaAportar'; valor: number } | { t: 'empresaRetirar'; valor: number } | { t: 'empresaFechar' }
   | { t: 'trabalhar'; job: string; score: number }
+  | { t: 'operacao'; resp: import('./mesa').Respostas }
   | { t: 'fundo'; valor: number } | { t: 'posse'; cargo: Cargo } | { t: 'pixIn'; valor: number; memo: string; camp?: boolean } | { t: 'campTransf'; valor: number } | { t: 'campPagar'; valor: number; memo: string } | { t: 'campReceber'; valor: number; memo: string }
   | { t: 'crime'; kind: string } | { t: 'lavar'; via: 'empresa' | 'laranja'; valor: number }
   | { t: 'admin'; valor: number; memo: string } | { t: 'soltar' };

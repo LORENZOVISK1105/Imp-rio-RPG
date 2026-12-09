@@ -92,5 +92,5 @@ const apv = approvalFrom({ ...sv, kind: 'aprovacao' }, [{ ...ans[0], aprova: 'ap
 ok(Math.abs(apv.aprova - 66.7) < 0.1 && apv.desaprova === 33.3, 'aprovação do governo calculada');
 const op = pollsOpinion([], [apv], J.races, T0); ok(!!op && (op.national ?? 0) > 0, 'aprovação alta do governo melhora o humor nacional');
 const fo = finalOpinion({ campanha: { x: { json: JSON.stringify({ id: 'x', uid: 'u', at: T0, kind: 'comicio', actor: a.id, uf: 'SP', out: { effects: [{ id: a.id, exp: 20, apr: 10, rej: 0, uf: 'SP' }], verba: -10, title: '', text: '', flags: [] } }) } }, polls: null, approvals: null, races: J.races, at: T0 + H });
-ok((fo?.momentum[a.id] ?? 0) > (fo?.momentum[b.id] ?? 0), 'a campanha entra na opinião final do motor');
+ok((fo?.metrics?.[a.id]?.know ?? 0) > (fo?.metrics?.[b.id]?.know ?? 0) && (fo?.metrics?.[a.id]?.approval ?? 0) > (fo?.metrics?.[b.id]?.approval ?? 0), 'a campanha entra na opinião final do motor (como métricas)');
 console.log(fails ? `\n${fails} falha(s)` : '\nTudo certo.'); process.exit(fails ? 1 : 0);

@@ -4,7 +4,9 @@ import { CandidatePortrait } from '@/components/CandidatePortrait';
 import { FluidCounter } from '@/components/FluidCounter';
 import { STATES, UFS, type UF } from '@/lib/states';
 import { useBatchSeconds } from '@/lib/store';
-import type { Candidate, Office, RankRow } from '@/lib/types';
+import type { Candidate, Office, Opinion, RankRow } from '@/lib/types';
+import { atribuicao, porQueTexto } from '@/lib/engine/eleitor';
+import { stateLean } from '@/lib/opinion';
 import { climaxText } from './ClimaxBanner';
 import { EvolutionLineChart } from './EvolutionLineChart';
 import { BRAND_LOGO, ORG_NAME, type BoardProps } from './ResultsBoard';
@@ -16,7 +18,7 @@ import { BRAND_LOGO, ORG_NAME, type BoardProps } from './ResultsBoard';
  */
 type Visao = 'resultados' | 'geral' | 'quociente' | 'perfis';
 type RacesLike = { presidente: Candidate[]; governador: Partial<Record<UF, Candidate[]>>; senador: Partial<Record<UF, Candidate[]>> };
-export interface LegadoBoardProps extends BoardProps { situacao: 'agendada' | 'apurando' | 'encerrada'; races: RacesLike; depView: ReactNode; extra?: ReactNode }
+export interface LegadoBoardProps extends BoardProps { situacao: 'agendada' | 'apurando' | 'encerrada'; races: RacesLike; depView: ReactNode; extra?: ReactNode; /** opinião congelada no plano (métricas de campanha etc.): alimenta o "por quê" */ opinion?: Opinion }
 
 const pt = (v: number, d = 2) => v.toFixed(d).replace('.', ',');
 const hhmmss = (t: number) => new Date(t).toLocaleTimeString('pt-BR');
@@ -54,7 +56,11 @@ export function LegadoResults(b: LegadoBoardProps) {
   // o alvo do mapa vale só para a disputa em que foi escolhido
   useEffect(() => { setAlvo(null); setTodos(false); setQ(''); }, [b.office, b.uf]);
 
-  const porQue: Record<string, string> = {}; // as linhas "por quê" vêm do motor do Legado (que não faz parte deste site)
+  // "POR QUÊ": a própria conta do eleitor simulado refeita sem cada força (posição, imagem, rejeição, conhecimento, fatos) — pontos percentuais exatos do modelo
+  const porQue = useMemo<Record<string, string>>(() => {
+    if (!b.opinion || b.cands.length < 2 || b.round === 2) return {};
+    try { return Object.fromEntries(atribuicao(b.cands, b.opinion, stateLean, b.office, b.national ? null : b.uf, b.office === 'senador' ? b.seats : 1).map((a) => [a.id, porQueTexto(a)])); } catch { return {}; }
+  }, [b.opinion, b.cands, b.office, b.uf, b.national, b.round, b.seats]);
 
   const cargos = (['presidente', 'governador', 'senador'] as const).filter((o) => b.offices.includes(o));
   const filtrados = b.list.filter((r) => { const c = b.cmap[r.id]; return !!c && (!q.trim() || fold(`${c.name} ${c.number} ${c.party}`).includes(fold(q.trim()))); });

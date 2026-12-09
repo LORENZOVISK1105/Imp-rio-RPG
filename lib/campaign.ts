@@ -1,4 +1,4 @@
-import type { Opinion, Races } from './types';
+import type { Metrica, Opinion, Races } from './types';
 import { UFS, STATES, type UF } from './states';
 
 /**
@@ -35,14 +35,16 @@ import type { Effect, Outcome } from './jogo/acoes';
 export type { Effect, Outcome };
 export interface LogEntry { id: string; uid: string; at: number; kind: ActionKind; /** quem age (candidato) */ actor?: string; uf?: UF; alvo?: string; tema?: string; out: Outcome; /** o texto que o jogador escreveu (cortado): o motor compara para punir copia-e-cola */ txt?: string; /** id da crise a que esta nota respondeu */ crise?: string }
 export const ENERGY_MAX = 100, ENERGY_REGEN_H = 8, VERBA_START = 100;
-const HL = { exp: 96, apr: 48, rej: 72 }; // meia-vida (horas) da memória do eleitor
+/** Memória do eleitor. As meias-vidas são frações da JANELA da campanha (padrão 14 dias): o nome (conhecimento) dura mais, a rejeição gruda e a aprovação esfria mais rápido. Mínimos = valores antigos. */
+export const JANELA_PADRAO = 14 * 86_400_000;
+const hl = (windowMs = JANELA_PADRAO) => { const h = Math.max(windowMs, 3 * 86_400_000) / 3_600_000; return { exp: Math.max(96, 0.45 * h), apr: Math.max(48, 0.25 * h), rej: Math.max(72, 0.35 * h) }; };
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const fold = (n: number) => Math.round(n * 10) / 10;
 
 export interface Metrics { know: number; approval: number; rejection: number; /** o que ainda vale (sem arredondar) */ raw: { exp: number; apr: number; rej: number } }
 /** conhecimento / aprovação / rejeição de um candidato (0–100) a partir dos efeitos acumulados, com memória que se apaga */
-export function metricsOf(log: LogEntry[], id: string, now: number, uf?: UF): Metrics {
-  let exp = 0, apr = 0, rej = 0;
+export function metricsOf(log: LogEntry[], id: string, now: number, uf?: UF, windowMs?: number): Metrics {
+  let exp = 0, apr = 0, rej = 0; const HL = hl(windowMs);
   for (const l of log) for (const e of l.out.effects) {
     if (e.id !== id) continue;
     const dt = Math.max(0, now - l.at) / 3_600_000, w = e.uf ? (uf && e.uf === uf ? 1 : uf ? 0.2 : 0.35) : 1; // ação de estado pesa pouco fora do estado
@@ -76,16 +78,21 @@ export const mergeOpinion = (a: Opinion | undefined, b: Opinion | undefined): Op
   if (!a && !b) return undefined; if (!a) return b; if (!b) return a;
   const mom: Record<string, number> = { ...a.momentum }; Object.entries(b.momentum).forEach(([k, v]) => (mom[k] = clamp((mom[k] ?? 0) + v, -0.9, 0.9)));
   const bs: Opinion['byState'] = { ...(a.byState ?? {}) }; Object.entries(b.byState ?? {}).forEach(([u, m]) => { const t = (bs[u as UF] = { ...(bs[u as UF] ?? {}) }); Object.entries(m ?? {}).forEach(([k, v]) => (t[k] = clamp((t[k] ?? 0) + v, -0.9, 0.9))); });
-  return { momentum: mom, byState: bs, mood: a.mood ?? b.mood, national: a.national ?? b.national };
+  const mt = { ...(a.metrics ?? {}), ...(b.metrics ?? {}) }, ms: NonNullable<Opinion['metricsByState']> = { ...(a.metricsByState ?? {}) }; Object.entries(b.metricsByState ?? {}).forEach(([u, v]) => (ms[u as UF] = { ...(ms[u as UF] ?? {}), ...(v ?? {}) }));
+  return { momentum: mom, byState: bs, mood: a.mood ?? b.mood, national: a.national ?? b.national, ...(Object.keys(mt).length ? { metrics: mt } : {}), ...(Object.keys(ms).length ? { metricsByState: ms } : {}) };
 };
-/** O momento (em logits) de cada candidato: nacional e por estado. Subtrai a média da disputa: só a DIFERENÇA entre candidatos muda o voto. */
-export function campaignOpinion(log: LogEntry[], races: Races, now: number): Opinion {
-  const groups: { ids: string[]; uf?: UF }[] = [{ ids: races.presidente.map((c) => c.id) }];
-  UFS.forEach((u) => { for (const o of ['governador', 'senador', 'deputado'] as const) { const l = races[o]?.[u]; if (l?.length) groups.push({ ids: l.map((c) => c.id), uf: u }); } });
-  const raw = (id: string, uf?: UF) => { const m = metricsOf(log, id, now, uf); return 0.9 * (m.approval - 50) / 50 + 0.5 * (m.know / 100 - 0.3) - 0.9 * (m.rejection - 15) / 100; };
-  const sq = (x: number) => Math.round(0.5 * Math.tanh(1.2 * x) * 1000) / 1000, momentum: Record<string, number> = {}, byState: NonNullable<Opinion['byState']> = {};
-  groups.forEach((g) => { const mean = g.ids.reduce((a, id) => a + raw(id), 0) / g.ids.length; g.ids.forEach((id) => { const v = sq(raw(id) - mean); if (v) momentum[id] = v; }); });
-  // por estado: o que foi feito LÁ (efeitos com uf) além do nacional
-  UFS.forEach((u) => { const ids = new Set<string>(); log.forEach((l) => l.out.effects.forEach((e) => { if (e.uf === u) ids.add(e.id); })); if (!ids.size) return; const all = [...races.presidente, ...(races.governador[u] ?? []), ...(races.senador[u] ?? [])].map((c) => c.id); const loc = (id: string) => raw(id, u) - raw(id); const mean = all.reduce((a, id) => a + loc(id), 0) / Math.max(1, all.length); all.forEach((id) => { const v = sq(0.6 * (loc(id) - mean)); if (v) (byState[u] ??= {})[id] = v; }); });
-  return { momentum, byState };
+/**
+ * A OPINIÃO DA CAMPANHA. Não existe mais "momento" sorteado: o motor entrega as MÉTRICAS (conhecimento, aprovação, rejeição) de cada candidato — nacionais e,
+ * onde houve ação local, por estado — e o eleitor simulado (lib/engine/eleitor.ts) vota POR ELAS. `windowMs` = duração da campanha (a memória do eleitor escala com ela).
+ */
+export function campaignOpinion(log: LogEntry[], races: Races, now: number, windowMs?: number): Opinion {
+  const metrics: Record<string, Metrica> = {}, metricsByState: NonNullable<Opinion['metricsByState']> = {}, m = (id: string, uf?: UF): Metrica => { const x = metricsOf(log, id, now, uf, windowMs); return { know: x.know, approval: x.approval, rejection: x.rejection }; };
+  const nat = [...races.presidente]; UFS.forEach((u) => { for (const o of ['governador', 'senador', 'deputado'] as const) (races[o]?.[u] ?? []).forEach((c) => nat.push(c)); });
+  nat.forEach((c) => { metrics[c.id] = m(c.id); });
+  UFS.forEach((u) => {
+    if (!log.some((l) => l.out.effects.some((e) => e.uf === u))) return;
+    const local = [...races.presidente, ...(races.governador[u] ?? []), ...(races.senador[u] ?? []), ...(races.deputado?.[u] ?? [])];
+    local.forEach((c) => { (metricsByState[u] ??= {})[c.id] = m(c.id, u); });
+  });
+  return { momentum: {}, byState: {}, metrics, metricsByState };
 }

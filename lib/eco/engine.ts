@@ -1,6 +1,8 @@
 import { hashSeed, mulberry32 } from '../engine/prng';
 import { ACAO, BANCO, CIDADE, CRIME, JOB, MODELO, MAX_VALOR_ACAO, PRISAO_MS, SALARIO, SETOR, clampStartCash, finite, incomeTax } from './catalog';
 import type { Act, Ctx, Entry, Loan, News, P, Result } from './types';
+import { diasDoMes } from '../tempo';
+import { avaliarOperacao, MESA, premio, seedMesa } from './mesa';
 
 /**
  * MOTOR DA ECONOMIA (puro e testável). Dois verbos:
@@ -101,7 +103,7 @@ export function settle(p0: P, ctx: Ctx): Result {
   return { p, entries: led.entries, news: led.news };
 }
 
-const BLOQUEADA_PRESO = new Set(['trabalhar', 'crime', 'lavar', 'bemComprar', 'empresaAbrir', 'acaoComprar', 'campPagar', 'emprestimo']);
+const BLOQUEADA_PRESO = new Set(['trabalhar', 'operacao', 'crime', 'lavar', 'bemComprar', 'empresaAbrir', 'acaoComprar', 'campPagar', 'emprestimo']);
 const fail = (p: P, error: string): Result => ({ p, entries: [], news: [], error });
 /** executa UMA ação (o `p` já deve estar liquidado) */
 export function act(p0: P, a: Act, ctx: Ctx): Result {
@@ -111,7 +113,7 @@ export function act(p0: P, a: Act, ctx: Ctx): Result {
   if ('qtd' in a && (!finite(a.qtd) || a.qtd > MAX_VALOR_ACAO)) return fail(p0, 'Quantidade inválida.');
   if ('valor' in a && !(v > 0) && a.t !== 'admin') return fail(p0, 'Informe um valor maior que zero.');
   const done = (out?: Record<string, unknown>): Result => ({ p, entries: led.entries, news: led.news, ...(out ? { out } : {}) });
-  const dia = Math.floor((ctx.now - ctx.cfg.startAt) / (ctx.cfg.monthMs / 30));
+  const dia = Math.floor((ctx.now - ctx.cfg.startAt) / (ctx.cfg.monthMs / diasDoMes(ctx.cfg.monthMs)));
   switch (a.t) {
     case 'abrirConta': { if (p.banco) return fail(p0, 'Você já tem conta.'); const b = BANCO[a.banco]; if (!b) return fail(p0, 'Banco inválido.'); if (b.minPat > patrimonio(p, ctx)) return fail(p0, `O ${b.nome} exige patrimônio de R$ ${b.minPat.toLocaleString('pt-BR')}.`); p.banco = b.id; return done(); }
     case 'sacar': { const b = BANCO[p.banco]; if (!b) return fail(p0, 'Abra uma conta primeiro.'); if (p.saque.dia !== dia) p.saque = { dia, total: 0 }; if (p.saque.total + v > SAQUE_DIA) return fail(p0, `Limite de saque do dia: R$ ${SAQUE_DIA.toLocaleString('pt-BR')}.`); const tot = v + b.saque; if (p.conta < tot) return fail(p0, 'Saldo insuficiente.'); p.conta = r2(p.conta - tot); p.esp = r2(p.esp + v); p.saque.total = r2(p.saque.total + v); led.e('saque', -v, 'conta', 'Saque'); if (b.saque) led.e('tarifa', -b.saque, 'conta', 'Tarifa de saque'); return done(); }
@@ -144,6 +146,18 @@ export function act(p0: P, a: Act, ctx: Ctx): Result {
     case 'empresaAportar': { if (!p.empresa) return fail(p0, 'Você não tem empresa.'); if (p.conta < v) return fail(p0, 'Saldo insuficiente.'); p.conta = r2(p.conta - v); p.empresa.capital = r2(p.empresa.capital + v); p.empresa.nivel = 1 + Math.floor(Math.log2(Math.max(1, p.empresa.capital / SETOR[p.empresa.setor].capital))); led.e('empresa', -v, 'conta', 'Aporte na empresa'); return done(); }
     case 'empresaRetirar': { if (!p.empresa) return fail(p0, 'Você não tem empresa.'); if (p.empresa.caixa < v) return fail(p0, 'O caixa da empresa não tem isso.'); p.empresa.caixa = r2(p.empresa.caixa - v); p.conta = r2(p.conta + v); led.e('empresa', v, 'conta', 'Distribuição de lucros'); return done(); }
     case 'empresaFechar': { if (!p.empresa) return fail(p0, 'Você não tem empresa.'); const liq = r2(Math.max(0, (p.empresa.capital + p.empresa.caixa) * 0.7)); led.credit(liq, 'empresa', `Encerramento de ${p.empresa.nome}`); p.empresa = null; return done({ valor: liq }); }
+    case 'operacao': {
+      // MESA DE OPERAÇÕES: o motor refaz a pontuação a partir das respostas e da semente (nome + última operação) e cobra/paga o líquido
+      if (nivelOf(p.xp) < MESA.nivel) return fail(p0, `A Mesa de Operações exige o nível ${MESA.nivel} (você está no ${nivelOf(p.xp)}).`);
+      const last = p.trab.mesa ?? 0; if (ctx.now - last < MESA.cd * 1000) return fail(p0, `A mesa reabre em ${Math.ceil((MESA.cd * 1000 - (ctx.now - last)) / 60000)} min.`);
+      const rs = a.resp; if (!rs || !Array.isArray(rs.dd) || !Array.isArray(rs.neg) || !Array.isArray(rs.fech) || rs.dd.length > 9 || rs.neg.length > 5 || rs.fech.length > 5 || ![...rs.dd, ...rs.neg, ...rs.fech, rs.oferta].every((x) => typeof x === 'number' && Number.isFinite(x))) return fail(p0, 'Resposta inválida.');
+      if (p.conta < MESA.margem) return fail(p0, `Para operar você precisa de R$ ${MESA.margem.toLocaleString('pt-BR')} de margem na conta.`);
+      const av = avaliarOperacao(seedMesa(p.name, last), ctx.w.ind.selic, rs), pr = premio(av.total, ctx.w.ind), liq = r2(pr.liquido);
+      p.trab.mesa = ctx.now; p.conta = r2(p.conta + liq); p.xp += liq > 0 ? (pr.faixa === 'perfeito' ? 6 : 3) : 1;
+      led.e('operacao', liq, 'conta', `Mesa de Operações: ${pr.rotulo}`);
+      if (pr.faixa === 'perfeito' || pr.faixa === 'bom') led.n('empresa', `${p.name} fechou uma aquisição de alto nível na Mesa de Operações (+R$ ${liq.toLocaleString('pt-BR')}).`);
+      return done({ ...av, ...pr, liquido: liq });
+    }
     case 'trabalhar': { const j = JOB[a.job]; if (!j) return fail(p0, 'Trabalho inválido.'); if (nivelOf(p.xp) < j.nivel) return fail(p0, `Precisa do nível ${j.nivel} (você está no ${nivelOf(p.xp)}).`); const last = p.trab[j.id] ?? 0; if (ctx.now - last < j.cd * 1000) return fail(p0, `Aguarde ${Math.ceil((j.cd * 1000 - (ctx.now - last)) / 1000)} s.`); const s = clamp(a.score, 0, 1), pay = r2(j.base * (0.6 + 0.8 * s) * (1 + (ctx.w.ind.pib - 2) * 0.03)); p.trab[j.id] = ctx.now; p.xp += s > 0.85 ? 2 : 1; led.credit(pay, 'trabalho', `Turno: ${j.nome}`); return done({ pay }); }
     case 'fundo': { if (p.fundo) return fail(p0, 'Você já recebeu o fundo eleitoral.'); p.fundo = true; p.camp = r2(p.camp + v); led.e('fundo', v, 'camp', 'Fundo eleitoral'); led.n('fundo', `${p.name} recebeu o fundo eleitoral.`); return done(); }
     case 'posse': { if (!p.cargo) p.cargo = a.cargo; return done(); }

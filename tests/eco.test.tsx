@@ -34,7 +34,7 @@ describe('Economia: páginas', () => {
   it('Admin: ativar a economia cria a configuração no banco', async () => {
     await act(async () => { render(<EconomiaAdmin />); }); fireEvent.click(screen.getByText('Ativar economia'));
     await waitFor(() => expect(h.db.peek('elections/e1/eco/config')).toBeTruthy());
-    expect((h.db.peek('elections/e1/eco/config') as { monthMs: number }).monthMs).toBe(24 * 3_600_000);
+    expect((h.db.peek('elections/e1/eco/config') as { monthMs: number }).monthMs).toBe(7 * 86_400_000);
   });
 });
 describe('Economia: fluxo do jogador', () => {

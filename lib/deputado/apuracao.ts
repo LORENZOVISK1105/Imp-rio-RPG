@@ -1,6 +1,7 @@
+import { campanhaLogit } from '../engine/eleitor';
 import { gaussian, hashSeed, mulberry32 } from '../engine/prng';
 import { UFS, type UF } from '../states';
-import type { Candidate, Opinion, Snapshot } from '../types';
+import type { Candidate, Office, Opinion, Snapshot } from '../types';
 import { allocateSeats, type DepCandidate, type PartyResult } from './engine';
 import { DEP_SEATS } from '../seats';
 
@@ -21,7 +22,7 @@ export function deputySnapshot(deps: Partial<Record<UF, Candidate[]>>, snap: Sna
   for (const uf of UFS) {
     const cands = deps[uf]; const st = snap.states[uf], fin = finalSnap.states[uf]; if (!cands?.length || !st || !fin) continue;
     const rng = mulberry32(hashSeed(`${seed}|dep|${uf}`)), cast = fin.turnout?.turnout ?? 0, valid = Math.round(cast * 0.955), blank = Math.round(cast * 0.018), nul = Math.max(0, cast - valid - blank);
-    const raw = cands.map((c) => Math.exp(gaussian(rng) * 1.05 + 0.8 * ((opinion?.momentum[c.id] ?? 0) + (opinion?.byState?.[uf]?.[c.id] ?? 0))) * (0.5 + (c.ideology === undefined ? 0.5 : 0.5 + Math.abs(c.ideology) * 0.2))), rs = raw.reduce((a, b) => a + b, 0) || 1;
+    const raw = cands.map((c) => Math.exp(gaussian(rng) * 0.35 + 0.8 * ((opinion?.momentum[c.id] ?? 0) + (opinion?.byState?.[uf]?.[c.id] ?? 0)) + 1.6 * campanhaLogit(c, { office: 'deputado' as Office, uf, opinion })) * (0.5 + (c.ideology === undefined ? 0.5 : 0.5 + Math.abs(c.ideology) * 0.2))), rs = raw.reduce((a, b) => a + b, 0) || 1;
     const realTotal = cands.reduce((a, c) => a + (real[c.id] ?? 0), 0), w = realTotal ? Math.min(0.5, wPlayers) : 0;
     const finalVotes = cands.map((c, i) => Math.round(valid * ((1 - w) * (raw[i] / rs) + w * ((real[c.id] ?? 0) / (realTotal || 1))))), pace = cands.map(() => 0.9 + rng() * 0.2);
     const p = st.done ? 1 : Math.min(1, Math.max(0, st.apurado)), counted = cands.map((c, i) => (st.done ? finalVotes[i] : Math.floor(finalVotes[i] * Math.pow(p, pace[i]))));

@@ -100,4 +100,9 @@ ok(!canWrite(rules, { auth: U, now: T, db: ddb(), path: `${D}/resultado`, value:
 ok(canWrite(rules, { auth: U, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3/offer`, value: 'sdp' }) && !canWrite(rules, { auth: U3, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3/offer`, value: 'sdp' }) && canWrite(rules, { auth: U3, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3/answer`, value: 'sdp' }) && !canWrite(rules, { auth: U, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3/answer`, value: 'sdp' }), 'voz: só o orador envia a oferta e só o ouvinte responde');
 ok(canRead(rules, { auth: U, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3` }) && canRead(rules, { auth: U3, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3` }) && !canRead(rules, { auth: U2, now: T, db: ddb(), path: `${E}/rtc/d1/u1/u3` }), 'sinalização de voz só é lida pelos dois lados');
 ok(canWrite(rules, { auth: U, now: T, db: ddb(), path: `${E}/avatares/u1`, value: { json: '{}' } }) && !canWrite(rules, { auth: U, now: T, db: ddb(), path: `${E}/avatares/u2`, value: { json: '{}' } }), 'cada um personaliza só o próprio avatar');
+// ───── PESQUISAS: o admin apaga tudo (pesquisa publicada, aprovação e questionário com respostas); jogador não apaga nada
+{
+  const pdb = () => db({ polls: { p1: { at: 1, json: '{}' } }, approvals: { a1: { at: 1, json: '{}' } }, pesquisas: { lista: { s1: { at: 1, opens: 1, closes: 2, json: '{}' } }, respostas: { s1: { u1: { json: '{}' } } }, participantes: { s1: { u1: true } } } });
+  for (const p of ['polls/p1', 'approvals/a1', 'pesquisas/lista/s1', 'pesquisas/respostas/s1', 'pesquisas/participantes/s1']) { ok(canWrite(rules, { auth: A, now: T + 5, db: pdb(), path: `${E}/${p}`, value: undefined }), `admin apaga ${p}`); ok(!canWrite(rules, { auth: U, now: T + 5, db: pdb(), path: `${E}/${p}`, value: undefined }), `jogador não apaga ${p}`); }
+}
 console.log(fails ? `\n${fails} falha(s)` : '\nTudo certo.'); process.exit(fails ? 1 : 0);

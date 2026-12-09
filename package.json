@@ -12,7 +12,7 @@
     "preview": "cross-env PREVIEW=1 next dev -p 3100",
     "test:deputado": "tsx scripts/test-deputado.ts",
     "test:eleicao": "tsx scripts/test-eleicao.ts",
-    "test": "npm run -s test:eleicao && npm run -s test:campanha && npm run -s test:eco && npm run -s test:pesquisa && npm run -s test:jogo && npm run -s test:rules && npm run -s test:debate && npm run -s test:cena && npm run -s test:governo && npm run -s test:jobs && npm run -s test:apuracao && npm run -s test:ui && npm run -s test:engine",
+    "test": "npm run -s test:realismo && npm run -s test:eleicao && npm run -s test:campanha && npm run -s test:eco && npm run -s test:pesquisa && npm run -s test:jogo && npm run -s test:rules && npm run -s test:debate && npm run -s test:cena && npm run -s test:governo && npm run -s test:jobs && npm run -s test:mesa && npm run -s test:tempo && npm run -s test:contagem && npm run -s test:apuracao && npm run -s test:ui && npm run -s test:engine",
     "test:campanha": "tsx scripts/test-campanha.ts",
     "test:ui": "vitest run",
     "test:eco": "tsx scripts/test-eco.ts",
@@ -23,7 +23,11 @@
     "test:jobs": "tsx scripts/test-jobs.ts",
     "test:apuracao": "tsx scripts/test-apuracao.ts",
     "test:debate": "tsx scripts/test-debate.ts",
-    "test:cena": "tsx scripts/test-cena.ts"
+    "test:cena": "tsx scripts/test-cena.ts",
+    "test:realismo": "tsx scripts/test-realismo.ts",
+    "test:mesa": "tsx scripts/test-mesa.ts",
+    "test:tempo": "tsx scripts/test-tempo.ts",
+    "test:contagem": "tsx scripts/test-contagem.ts"
   },
   "dependencies": {
     "d3-geo": "^3.1.1",

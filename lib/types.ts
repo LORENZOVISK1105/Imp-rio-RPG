@@ -39,8 +39,12 @@ export interface ElectionConfig {
 
 export interface Weights { players: number; fakes: number }
 /** Momento de cada candidato (em "logits"), vindo do registro de fatos: nacional e, se o fato for local, por estado. */
+/** Termômetro de um candidato (0–100), vindo SÓ do que ele fez na campanha: conhecimento, aprovação e rejeição. */
+export interface Metrica { know: number; approval: number; rejection: number }
 export interface Opinion {
   momentum: Record<string, number>; byState?: Partial<Record<UF, Record<string, number>>>;
+  /** Métricas de campanha por candidato (nacional) e, quando houve ação local, por estado. O eleitor simulado vota POR ELAS. */
+  metrics?: Record<string, Metrica>; metricsByState?: Partial<Record<UF, Record<string, Metrica>>>;
   /** Humor social (-1 pessimista … +1 otimista) por estado e no país, vindo do tom dos fatos: alimenta pesquisas e votos simulados. */
   mood?: Partial<Record<UF, number>>; national?: number;
 }

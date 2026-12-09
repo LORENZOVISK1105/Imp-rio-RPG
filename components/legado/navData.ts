@@ -22,7 +22,7 @@ export const NAV_GROUPS: { titulo: string; items: NavItem[] }[] = [
     { to: '/eco/trabalho', label: 'Trabalho e negócios', use: 'i-engrenagem' }, { to: '/eco/submundo', label: 'Submundo', use: 'i-cadeado' }, { to: '/eco/mercado', label: 'Mercado e ranking', use: 'i-trofeu' },
   ] },
   { titulo: 'Governo', items: [{ to: '/gabinete', label: 'Gabinete', use: 'i-predio' }, { to: '/diario', label: 'Diário Oficial', use: 'i-documento' }] },
-  { titulo: 'Temporada', items: [{ to: '/temporada/calendario', label: 'Calendário', use: 'i-calendario' }] },
+  { titulo: 'Temporada', items: [{ to: '/temporada/calendario', label: 'Calendário', use: 'i-calendario' }, { to: '/governanca', label: 'Governança', use: 'i-predio' }] },
 ];
 export const NAV_RODAPE: NavItem[] = [{ to: '/perfil', label: 'Sua conta', use: 'i-engrenagem' }];
 export const BUSCA: { to: string; use: string | null; label: string; hint: string; busca: string }[] = [

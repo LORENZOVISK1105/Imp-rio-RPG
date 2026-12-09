@@ -11,12 +11,13 @@ import { brl, brlK, useRank } from '@/lib/useEco';
 import { useApuracao } from '@/lib/store';
 import { Aviso, Campo, Cartao, Vazio } from '@/components/ui2/kit';
 import { Spark } from '@/components/eco/kit';
+import { alinharAoTick, DIA, MESES, relogio } from '@/lib/tempo';
 
 const base = `elections/${ELECTION_ID}/eco`;
 /** ECONOMIA (admin): ativar o relógio econômico, aplicar choques nos indicadores, auditar jogadores e ajustar saldos. */
 export function EconomiaAdmin() {
   const { now } = useApuracao(), [cfg, setCfg] = useState<EcoCfg | null | undefined>(undefined), [shocks, setShocks] = useState<Shock[]>([]), [players, setPlayers] = useState<Record<string, unknown>>({}), rank = useRank();
-  const [f, setF] = useState({ horas: 24, tick: 30, cash: 20000 }), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null);
+  const [f, setF] = useState({ dias: 7, tick: 30, cash: 20000, alinhar: true, ano: new Date().getFullYear() + 1, mes: 0 }), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null);
   const [sh, setSh] = useState<{ off: number; key: Shock['key']; delta: number; note: string }>({ off: 1, key: 'selic', delta: 1, note: '' }), [adj, setAdj] = useState<{ uid: string; valor: string; memo: string }>({ uid: '', valor: '', memo: 'Ajuste do administrador' });
   useEffect(() => onValue(ref(db, `${base}/config`), (s) => setCfg((s.val() as EcoCfg | null) ?? null), () => setCfg(null)), []);
   useEffect(() => onValue(ref(db, `${base}/shocks`), (s) => setShocks(Object.values((s.val() ?? {}) as Record<string, Shock>).sort((a, b) => a.month - b.month)), () => undefined), []);
@@ -28,11 +29,14 @@ export function EconomiaAdmin() {
     <Cartao titulo="Ativar a economia do RP" rotulo="Ainda desativada">
       <p>Liga o relógio econômico: indicadores (PIB, Selic, inflação…), bolsa, banco, bens, trabalho, submundo e o ranking. Os jogadores passam a ver o menu “Economia”.</p>
       <div className="formulario" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', margin: '10px 0' }}>
-        <Campo rotulo="Duração de um MÊS do jogo (horas reais)" ajuda="Salário, parcelas e juros rodam por mês. 24 = um mês por dia."><input type="number" min={1} className="campo__entrada" value={f.horas} onChange={(e) => setF({ ...f, horas: Number(e.target.value) || 24 })} /></Campo>
+        <Campo rotulo="Duração de um MÊS do jogo (dias reais)" ajuda="Como no Legado: o mês dura alguns dias da vida real e o site conta dia 1, dia 2… Salário, parcelas e juros rodam na virada do mês."><input type="number" min={1} max={30} className="campo__entrada" value={f.dias} onChange={(e) => setF({ ...f, dias: Math.min(30, Math.max(1, Math.round(Number(e.target.value)) || 7)) })} /></Campo>
+        <Campo rotulo="Mês do calendário em que o jogo começa"><select className="campo__selecao" value={f.mes} onChange={(e) => setF({ ...f, mes: Number(e.target.value) })}>{MESES.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></Campo>
+        <Campo rotulo="Ano do mês 1"><input type="number" min={2000} max={2200} className="campo__entrada" value={f.ano} onChange={(e) => setF({ ...f, ano: Number(e.target.value) || f.ano })} /></Campo>
+        <Campo rotulo="Início alinhado ao tick" ajuda="Começa no próximo 08:00 (Brasília): os dias do jogo viram sempre às 08:00."><select className="campo__selecao" value={f.alinhar ? 's' : 'n'} onChange={(e) => setF({ ...f, alinhar: e.target.value === 's' })}><option value="s">Sim, no próximo 08:00</option><option value="n">Não, começar agora</option></select></Campo>
         <Campo rotulo="Bolsa atualiza a cada (segundos)"><input type="number" min={5} className="campo__entrada" value={f.tick} onChange={(e) => setF({ ...f, tick: Number(e.target.value) || 30 })} /></Campo>
         <Campo rotulo="Dinheiro inicial de cada jogador (R$)"><input type="number" min={0} max={MAX_START_CASH} step={1000} className="campo__entrada" value={f.cash} onChange={(e) => setF({ ...f, cash: clampStartCash(Number(e.target.value)) })} /></Campo>
       </div>
-      <button type="button" className="botao botao--primario" onClick={() => void ecoAtivar(ELECTION_ID, { monthMs: f.horas * 3_600_000, tickMs: f.tick * 1000, startCash: f.cash }).then(() => setMsg({ t: 'sucesso', s: 'Economia ativada.' }))}>Ativar economia</button>
+      <button type="button" className="botao botao--primario" onClick={() => void ecoAtivar(ELECTION_ID, { monthMs: f.dias * DIA, tickMs: f.tick * 1000, startCash: f.cash, startAt: f.alinhar ? alinharAoTick(Date.now()) : Date.now(), anoInicial: f.ano, mesInicial: f.mes }).then(() => setMsg({ t: 'sucesso', s: 'Economia ativada.' }))}>Ativar economia</button>
       {msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
     </Cartao>
   );
@@ -40,7 +44,7 @@ export function EconomiaAdmin() {
   const ajustar = async () => { const v = Number(adj.valor.replace(',', '.')); if (!adj.uid || !v || !Number.isFinite(v) || Math.abs(v) > 1_000_000_000) return setMsg({ t: 'erro', s: 'Escolha o jogador e o valor (negativo tira).' }); const r = await ecoRun(ELECTION_ID, adj.uid, '?', { t: 'admin', valor: v, memo: adj.memo || 'Ajuste do administrador' }, ctx!); setMsg(r.ok ? { t: 'sucesso', s: 'Ajuste feito (fica no extrato do jogador).' } : { t: 'erro', s: r.error ?? 'Falhou' }); };
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <Cartao titulo="Relógio econômico" rotulo={`Mês ${m + 1} · 1 mês = ${cfg.monthMs / 3_600_000} h · bolsa a cada ${cfg.tickMs / 1000} s`}>
+      <Cartao titulo="Relógio econômico" rotulo={`${relogio(cfg, now || Date.now()).label} · ${relogio(cfg, now || Date.now()).mesAnoLabel} · 1 mês = ${Math.round((cfg.monthMs / DIA) * 10) / 10} dia(s) · bolsa a cada ${cfg.tickMs / 1000} s`}>
         <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))' }}>{([['Selic', i.selic, '%', 'selic'], ['Inflação', i.inflacao, '%', 'inflacao'], ['PIB', i.pib, '%', 'pib'], ['Desemprego', i.desemprego, '%', 'desemprego'], ['Dólar', i.cambio, '', 'cambio']] as const).map(([n, v, u, k]) => <div key={n}><small className="rotulo">{n.toUpperCase()}</small><br /><b className="mono" style={{ fontSize: 22 }}>{v.toFixed(2).replace('.', ',')}{u}</b><br /><Spark data={serie.map((s) => s[k])} w={140} h={30} color="#60a5fa" /></div>)}</div>
       </Cartao>
       <Cartao titulo="Choques na economia" rotulo="Eventos que mexem nos indicadores">

@@ -1,7 +1,8 @@
 'use client';
 import { get, onValue, ref } from 'firebase/database';
 import { useEffect, useMemo, useState } from 'react';
-import { saveBrandYear, deleteFact, freezePlan, iniciarTemporada, judgeNow, manualVerdict, resetElection, saveCronograma, saveFact, saveOpinion, saveRascunho, startRunoff, type Rascunho } from '@/lib/actions';
+import { iniciarNovoCiclo, saveBrandYear, deleteFact, freezePlan, iniciarTemporada, judgeNow, manualVerdict, resetElection, saveCronograma, saveFact, saveOpinion, saveRascunho, startRunoff, type Rascunho } from '@/lib/actions';
+import { ImagemApuracao } from '@/components/admin/ImagemApuracao';
 import { analyzeFact, buildOpinion, type Fact } from '@/lib/analyzer';
 import { useAuth } from '@/lib/auth';
 import { fmtDT, fromLocalInput, toLocalInput } from '@/lib/calendarFmt';
@@ -41,7 +42,7 @@ export default function Admin() {
       {tab === 'economia' && <EconomiaAdmin />}
       {tab === 'governo' && <GovernoAdmin />}
       {tab === 'debate' && <DebateAdmin />}
-      {tab === 'apuracao' && <Apuracao />}
+      {tab === 'apuracao' && <><Apuracao /><div style={{ marginTop: 12 }}><ImagemApuracao /></div></>}
       {tab === 'eleitores' && <Eleitores />}
       {tab === 'fatos' && <Fatos />}
       {tab === 'acesso' && <Acesso uid={user?.uid ?? ''} />}
@@ -49,12 +50,23 @@ export default function Admin() {
   );
 }
 
-const FIELDS: [keyof Agenda, string, string][] = [['regStart', 'Registro abre', 'registro'], ['regEnd', 'Registro fecha', 'registro'], ['campStart', 'Campanha começa', 'campanha'], ['campEnd', 'Campanha termina', 'campanha'], ['voteStart', 'Urnas abrem', 'votação'], ['voteEnd', 'Urnas fecham', 'votação'], ['countStart', 'Apuração COMEÇA', 'apuração'], ['posse', 'Posse (opcional)', 'posse']];
+const FIELDS: [keyof Agenda, string, string][] = [['regStart', 'Registro abre', 'registro'], ['regEnd', 'Registro fecha', 'registro'], ['campStart', 'Campanha começa', 'campanha'], ['campEnd', 'Campanha termina', 'campanha'], ['voteStart', 'Urnas abrem', 'votação'], ['voteEnd', 'Urnas fecham', 'votação'], ['countStart', 'Apuração COMEÇA', 'apuração'], ['posse', 'Posse (opcional)', 'posse'], ['govEnd', 'Fim da governança · próximas eleições (opcional)', 'governança']];
+/** Encerra o ciclo atual SEM resetar o RP: governo, gabinete, economia e perfis ficam; datas, cargos, urna e plano da apuração saem para o novo ciclo. */
+function NovoCiclo() {
+  const { meta, now, engine } = useApuracao(), st = stageAt(meta, now, engine?.config.schedule.countEnd), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null), pronto = st === 'governanca' || st === 'novo_ciclo' || st === 'encerrada';
+  return (
+    <Cartao titulo="Novo ciclo eleitoral" rotulo={pronto ? 'Pronto quando você quiser' : 'Só depois da eleição acabar'}>
+      <p style={{ opacity: 0.85 }}>Quando o hiato (governança) acabar, abra o novo ciclo: as datas, os cargos, a urna, a apuração, as candidaturas, as pesquisas e a campanha da eleição anterior saem do ar. <b>Ficam:</b> o governo e o Gabinete, a economia, os perfis e o Diário Oficial. Depois é só marcar as novas datas aqui em cima.</p>
+      {msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
+      <button type="button" className="botao botao--perigo" disabled={!pronto} onClick={() => { if (prompt('Digite NOVO CICLO para confirmar') === 'NOVO CICLO') void iniciarNovoCiclo(ELECTION_ID).then(() => setMsg({ t: 'sucesso', s: 'Novo ciclo aberto. Marque as novas datas e inicie a temporada.' })).catch((e: Error) => setMsg({ t: 'erro', s: e.message })); }}>Abrir novo ciclo eleitoral</button>
+    </Cartao>
+  );
+}
 function Cronograma() {
   const { meta, offices: locked, now, engine } = useApuracao(), [a, setA] = useState<Partial<Agenda>>({}), [title, setTitle] = useState(''), [extras, setExtras] = useState<Extra[]>([]), [sel, setSel] = useState<CandOffice[]>(['presidente']), [msg, setMsg] = useState<{ t: 'sucesso' | 'erro'; s: string } | null>(null), [loaded, setLoaded] = useState(false), [draftDone, setDraftDone] = useState(false);
   const started = !!meta && !!locked;
   useEffect(() => { // temporada já iniciada: carrega do que está publicado
-    if (meta && !loaded) { setLoaded(true); setA({ regStart: meta.regStart, regEnd: meta.regEnd, campStart: meta.campStart, campEnd: meta.campEnd, voteStart: meta.voteStart, voteEnd: meta.voteEnd, countStart: meta.countStart, posse: meta.posse }); setTitle(meta.title ?? ''); setExtras(parseExtras(meta.extrasJson)); }
+    if (meta && !loaded) { setLoaded(true); setA({ regStart: meta.regStart, regEnd: meta.regEnd, campStart: meta.campStart, campEnd: meta.campEnd, voteStart: meta.voteStart, voteEnd: meta.voteEnd, countStart: meta.countStart, posse: meta.posse, govEnd: meta.govEnd }); setTitle(meta.title ?? ''); setExtras(parseExtras(meta.extrasJson)); }
   }, [meta, loaded]);
   useEffect(() => { // ainda não iniciada: recupera o rascunho
     if (meta || draftDone) return; setDraftDone(true);
@@ -75,10 +87,10 @@ function Cronograma() {
       <Cartao titulo="Datas do evento" rotulo={started ? `${round}º turno · ${STAGE_LABEL[stageAt(meta, now, engine?.config.schedule.countEnd)]}` : 'Rascunho — os jogadores ainda não veem nada'} acao={!started && <button className="botao botao--pequeno" type="button" onClick={exemplo}>Preencher exemplo</button>}>
         <div className="formulario" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))' }}>
           <Campo rotulo="Nome do evento"><input className="campo__entrada" value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Eleição 2026" /></Campo>
-          {FIELDS.filter(([k]) => round === 1 || (k !== 'regStart' && k !== 'regEnd')).map(([k, l, g]) => <Campo key={k} rotulo={`${l}`} ajuda={g === 'apuração' ? 'Só o início. A duração você define logo abaixo (ou deixa o motor decidir).' : undefined}><input type="datetime-local" className="campo__entrada" value={toLocalInput(a[k] as number | undefined)} disabled={voteLocked && k !== 'countStart' && k !== 'posse'} onChange={(e) => setA({ ...a, [k]: fromLocalInput(e.target.value) || undefined })} /></Campo>)}
+          {FIELDS.filter(([k]) => round === 1 || (k !== 'regStart' && k !== 'regEnd')).map(([k, l, g]) => <Campo key={k} rotulo={`${l}`} ajuda={g === 'apuração' ? 'Só o início. A duração você define logo abaixo (ou deixa o motor decidir).' : g === 'governança' ? 'O hiato entre eleições: até esta data o RP segue ativo (governo, cidadãos, notícias). Quando acabar, abra o novo ciclo e marque as novas datas.' : undefined}><input type="datetime-local" className="campo__entrada" value={toLocalInput(a[k] as number | undefined)} disabled={voteLocked && k !== 'countStart' && k !== 'posse' && k !== 'govEnd'} onChange={(e) => setA({ ...a, [k]: fromLocalInput(e.target.value) || undefined })} /></Campo>)}
         </div>
         {bad ? <Aviso tipo="alerta">{bad}</Aviso> : <Aviso tipo="sucesso">Datas em ordem.</Aviso>}
-        {voteLocked && <Aviso>A urna já abriu: só a apuração e a posse podem mudar.</Aviso>}
+        {voteLocked && <Aviso>A urna já abriu: só a apuração, a posse e o fim da governança podem mudar.</Aviso>}
         {msg && <Aviso tipo={msg.t}>{msg.s}</Aviso>}
         {started ? <button type="button" className="botao botao--primario" disabled={!!bad} onClick={() => void run(() => saveCronograma(ELECTION_ID, { title, round, agenda: a as Agenda, extras }), 'Datas salvas.')}>Salvar datas</button> : (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -87,6 +99,7 @@ function Cronograma() {
           </div>
         )}
       </Cartao>
+      {started && <NovoCiclo />}
       <SeloAno />
       <ApuracaoConfig />
       <Cartao titulo="Eventos extras no calendário" rotulo="Debate, entrevista, comício…" acao={<button type="button" className="botao botao--pequeno" onClick={() => setExtras([...extras, { id: Math.random().toString(36).slice(2, 8), title: '', at: now + 24 * H }])}>+ Evento</button>}>

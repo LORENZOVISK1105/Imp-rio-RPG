@@ -72,3 +72,13 @@ O arquivo `database.rules.json` mudou (plano, governo, movimentos, debate, limit
 
 ### Testes
 `npm test` roda tudo, incluindo um **simulador das regras do Firebase** (`scripts/rules-sim.ts` + `scripts/test-rules.ts`): se alguém alterar as regras e quebrar a apuração ou abrir uma brecha, o teste falha. A voz (WebRTC), o reconhecimento de fala e o render 3D dependem do navegador: teste-os numa sala real com 2+ aparelhos. Para redes restritivas configure TURN (`NEXT_PUBLIC_TURN_URL`, `NEXT_PUBLIC_TURN_USER`, `NEXT_PUBLIC_TURN_CRED`).
+
+
+## Atualização grande (dezembro)
+- **Motor do eleitor novo** (`MOTOR_ELEITOR.md`): o NPC vota pela campanha (conhecimento, aprovação, rejeição), calibrado com as eleições presidenciais reais; "por quê?" calculado pelo motor na tela de resultados.
+- **Admin → Urna & Apuração → Imagem da apuração**: arte 1280×720 (PNG ×2) para baixar, copiar ou enviar direto a um webhook do Discord.
+- **Trabalho → Mesa de Operações**: aquisição de empresas em 4 fases (alto risco, prêmio de até ~R$ 400 mil conforme a economia).
+- **Calendário do jogo**: mês = N dias reais, "Mês X · dia Y", tick às 08:00, fechamento do mês.
+- **Governança + Novo ciclo eleitoral** e contagens regressivas redesenhadas (Resumo).
+- **Pesquisas**: apagar passou a funcionar (regras do banco corrigidas) e mostra o erro se o Firebase recusar. **Publique de novo o `database.rules.json`.**
+- Camada de animações (`app/epic.css`), com `prefers-reduced-motion` respeitado.

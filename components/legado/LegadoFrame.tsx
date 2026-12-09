@@ -6,6 +6,8 @@ import type { Role } from '@/lib/auth';
 import { nextMark, STAGE_LABEL, stageAt } from '@/lib/cronograma';
 import { fmtDur } from '@/lib/format';
 import { useApuracao } from '@/lib/store';
+import { RelogioJogo } from '@/components/RelogioJogo';
+import { ViradaMes } from '@/components/ViradaMes';
 import { LegadoCss } from './LegadoCss';
 import { BLUE_CIRCLE, BLUE_PATH, BUSCA, NAV_GROUPS, NAV_RODAPE, NAV_TOP, type NavItem } from './navData';
 import { SPRITE_INNER } from './spriteHtml';
@@ -89,6 +91,7 @@ export function LegadoFrame({ children, path, uid, name, photo, role, logout, te
             <span className="sistema__tick mono"><span className="sistema__pulso" aria-hidden="true" />{STAGE_LABEL[estagio]}</span>
             <span className="sistema__data">{data}</span>
             {prox && <span className="sistema__contagem mono" title={prox.label}>{prox.label} em {fmtDur(prox.at - t)}</span>}
+            <RelogioJogo now={t} />
           </div>
           <div className="sistema__acoes">
             <button type="button" className="sistema__botao" title="Avisos" aria-label="Avisos" onClick={() => setDlg('avisos')}><Ico id="i-sino" /></button>
@@ -126,7 +129,7 @@ export function LegadoFrame({ children, path, uid, name, photo, role, logout, te
               {NAV_RODAPE.map((i) => <Link key={i.label} className="lateral__link" href={i.to}>{i.use && <Ico id={i.use} />}<span>{i.label}</span></Link>)}
             </div>
           </nav>
-          <div className="jogo__principal" id="principal-do-jogo"><div className="tela">{children}</div></div>
+          <div className="jogo__principal" id="principal-do-jogo"><div className="tela">{children}</div><ViradaMes /></div>
         </div>
         <nav className="abas-do-jogo" aria-label="Atalhos do jogo" style={tv ? { display: 'none' } : undefined}>
           {NAV_TOP.filter((i) => i.to !== '/em-breve/indicadores').map((i) => (

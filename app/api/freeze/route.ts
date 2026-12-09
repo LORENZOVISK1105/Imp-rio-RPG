@@ -22,7 +22,7 @@ export async function POST() {
   const [campanha, polls, approvals] = await Promise.all([get<unknown>(`${E}/campanha`), get<unknown>(`${E}/polls`), get<unknown>(`${E}/approvals`)]);
   const [ecoCfg, ecoShocks, ecoNews] = await Promise.all([get<unknown>(`${E}/eco/config`), get<unknown>(`${E}/eco/shocks`), get<unknown>(`${E}/eco/news`)]);
   const [mandatos, gov, movs, apoios, gcfg] = await Promise.all(['mandatos', 'gov', 'movs', 'movsApoios', 'govcfg'].map((k) => get<unknown>(`${E}/${k}`)));
-  const doc = planDoc({ races: R, ballots, opinion: finalOpinion({ facts, campanha, polls, approvals, races: R, at: meta.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { mandatos, gov, movs, apoios, cfg: gcfg } }), playersTotal: users, salt: Date.now(), countMs: manualCountMs(meta) });
+  const doc = planDoc({ races: R, ballots, opinion: finalOpinion({ facts, campanha, polls, approvals, races: R, at: meta.voteStart ?? Date.now(), campaignMs: (meta as { campStart?: number }).campStart && meta.voteStart ? meta.voteStart - (meta as { campStart?: number }).campStart! : undefined, eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { mandatos, gov, movs, apoios, cfg: gcfg } }), playersTotal: users, salt: Date.now(), countMs: manualCountMs(meta) });
   const r = await fetch(`${E}/plan.json?${q}`, { method: 'PUT', headers: { 'if-match': etag ?? 'null_etag', 'content-type': 'application/json' }, body: JSON.stringify(doc) });
   return NextResponse.json({ ok: r.ok });
 }

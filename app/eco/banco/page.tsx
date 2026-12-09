@@ -9,6 +9,7 @@ import { Aviso, Campo, Cartao, Vazio } from '@/components/ui2/kit';
 import { EcoPage, Num, parseNum, useOp, Valor } from '@/components/eco/kit';
 import { useFx } from '@/lib/eco/fx';
 import { useToasts } from '@/lib/eco/store';
+import { diasDoMes } from '@/lib/tempo';
 
 type Tab = 'pix' | 'caixa' | 'credito' | 'cartao' | 'investir';
 /** BANCO — Pix, caixa eletrônico, empréstimo, cartão e investimentos de renda fixa. */
@@ -54,7 +55,7 @@ function Pix({ e }: { e: E }) {
 }
 
 function Caixa({ e }: { e: E }) {
-  const op = useOp(e), [cv, setCv] = useState(''), [v, setV] = useState(''), p = e.p!, ctx = e.ctx!, dia = Math.floor((ctx.now - ctx.cfg.startAt) / (ctx.cfg.monthMs / 30)), usado = p.saque.dia === dia ? p.saque.total : 0, val = parseNum(v), b = BANCO[p.banco];
+  const op = useOp(e), [cv, setCv] = useState(''), [v, setV] = useState(''), p = e.p!, ctx = e.ctx!, dia = Math.floor((ctx.now - ctx.cfg.startAt) / (ctx.cfg.monthMs / diasDoMes(ctx.cfg.monthMs))), usado = p.saque.dia === dia ? p.saque.total : 0, val = parseNum(v), b = BANCO[p.banco];
   return (
     <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))' }}>
       <Cartao titulo="Caixa eletrônico" rotulo={b.nome}>

@@ -38,8 +38,8 @@ const fromDb = <T,>(v: unknown): T[] => Object.values((v ?? {}) as Record<string
  * A OPINIÃO FINAL que o motor usa nos 80% simulados = fatos do admin + o que os jogadores FIZERAM na campanha + o que as pesquisas publicadas mostraram
  * (e a aprovação do governo). Tudo medido no começo do dia da votação, com a memória de cada fonte já apagada pelo tempo.
  */
-export function finalOpinion(o: { facts?: Opinion; campanha: unknown; polls: unknown; approvals: unknown; races: Races; at: number; eco?: { config: unknown; shocks: unknown; news: unknown }; gov?: RawGov }): Opinion | undefined {
-  const camp = campaignOpinion(fromDb<LogEntry>(o.campanha), o.races, o.at), pol = pollsOpinion(fromDb<Poll>(o.polls), fromDb<Approval>(o.approvals), o.races, o.at);
+export function finalOpinion(o: { facts?: Opinion; campanha: unknown; polls: unknown; approvals: unknown; races: Races; at: number; eco?: { config: unknown; shocks: unknown; news: unknown }; gov?: RawGov; /** duração da campanha (ms): a memória do eleitor escala com ela */ campaignMs?: number }): Opinion | undefined {
+  const camp = campaignOpinion(fromDb<LogEntry>(o.campanha), o.races, o.at, o.campaignMs), pol = pollsOpinion(fromDb<Poll>(o.polls), fromDb<Approval>(o.approvals), o.races, o.at);
   let eco: Opinion | undefined;
   if (o.eco) {
     const cands = [...o.races.presidente, ...Object.values(o.races.governador).flat(), ...Object.values(o.races.senador).flat(), ...Object.values(o.races.deputado ?? {}).flat()], byUid = new Map<string, string>();

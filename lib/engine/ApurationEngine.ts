@@ -1,10 +1,11 @@
 import { STATES, UFS, type UF } from '../states';
 import { REGION, REGIONS, type Region } from '../regions';
-import { fromPrior, momentumOf, publicBase, publicWave, stateLean, transferPrior } from '../opinion';
-import { PARTIES, blocOf, partyColor } from '../parties';
+import { fromPrior, momentumOf, stateLean, transferPrior } from '../opinion';
+import { voterShares } from './eleitor';
+import { blocOf, partyColor } from '../parties';
 import type { Bloc, Candidate, Turnout, ElectionConfig, ElectionPlan, GovSummary, Office, Outcome, PartyCount, Phase, RaceState, RankRow, Races, Schedule, SeatSlot, SenSummary, Snapshot, StateSnap, Tag } from '../types';
 import { clamp, largestRemainder, norm, rec, sum } from './math';
-import { capShares, leadCap, mix3, sharesOf, softmax, TUNE, votoUtil } from './shares';
+import { capShares, leadCap, mix3 } from './shares';
 import { gaussian, hashSeed, mulberry32, seedTag } from './prng';
 
 /* ════════════════════════════ 1. TEMPO ════════════════════════════
@@ -176,18 +177,19 @@ export class ApurationEngine {
     const sections = largestRemainder(c.totalSections, w).map((n) => Math.max(1, n));
     // eleitorado e comparecimento por estado (a abstenção é o que sobra): o comparecimento varia um pouco de estado para estado
     const electorate = largestRemainder(c.electorate, w), comp = electorate.map((e) => Math.round(e * clamp(c.turnout + gaussian(rng) * 0.02, 0.25, 0.95)));
-    const mom = (id: string, k: number) => momentumOf(op, id, UFS[k]);
 
     // clima da eleição: tendência de cada estado e onda de cada partido — BASE PÚBLICA (a mesma das pesquisas) + um pouco de ruído sorteado só agora
-    const shock = Object.fromEntries(REGIONS.map((r) => [r, gaussian(rng) * 0.06])) as Record<string, number>;
-    const lean = UFS.map((uf) => clamp(stateLean(uf) + shock[REGION[uf]] + gaussian(rng) * 0.08, -1, 1));
-    const wave = Object.fromEntries(PARTIES.map((p) => [p.acronym, publicWave(p.acronym) + gaussian(rng) * 0.08])) as Record<string, number>;
+    const shock = Object.fromEntries(REGIONS.map((r) => [r, gaussian(rng) * 0.04])) as Record<string, number>;
+    const lean = UFS.map((uf) => clamp(stateLean(uf) + shock[REGION[uf]] + gaussian(rng) * 0.04, -1, 1));
+    // ruído de apuração (NÃO é popularidade inventada): erro de amostragem das urnas, de ≈1 ponto no país e ≈3 pontos num estado. Quem decide é a campanha.
+    const natNoise = (n: number) => Array.from({ length: n }, () => gaussian(rng) * 0.05), regNoise = Object.fromEntries(REGIONS.map((r) => [r, (n: number) => Array.from({ length: n }, () => gaussian(rng) * 0.04)])) as Record<string, (n: number) => number[]>;
+    const withNoise = (sh: number[], ...ns: number[][]) => norm(sh.map((s, i) => s * Math.exp(ns.reduce((a, n) => a + (n[i] ?? 0), 0))));
 
     // presidente: os 80% (nacional) + os 20% reais (nacionais, iguais em todos os estados)
-    const P = R.presidente, pIds = P.map((x) => x.id), pBase = P.map((x) => publicBase(x.id, TUNE.presBaseSd) + gaussian(rng) * 0.06);
-    const pCap = c.round === 2 || P.length === 2 ? 0.74 : 0.69;
+    const P = R.presidente, pIds = P.map((x) => x.id), pNat = natNoise(P.length), pReg = Object.fromEntries(REGIONS.map((r) => [r, regNoise[r](P.length)])) as Record<string, number[]>;
+    const pCap = c.round === 2 || P.length === 2 ? 0.76 : 0.72;
     const tf = c.transfer && c.round === 2 ? c.transfer : undefined; // 2º turno: a base de cada estado vem do 1º turno + apoios
-    const pSim = P.length ? UFS.map((_, k) => { const tp = tf && transferPrior(tf, `presidente|${UFS[k]}`, P); return tp && sum(Object.values(tp)) > 0 ? fromPrior(P, tp, { opinion: op, uf: UFS[k] }, pCap, () => gaussian(rng) * 0.1) : capShares(votoUtil(sharesOf(P.map((cd, i) => pBase[i] + mom(cd.id, k) - TUNE.presId * Math.abs((cd.ideology ?? 0) - lean[k]) + gaussian(rng) * 0.14), P.length === 2 || c.round === 2 ? TUNE.presSharp2 : TUNE.presSharp, TUNE.presPen), 1), leadCap(rng, pCap, 0.04)); }) : [];
+    const pSim = P.length ? UFS.map((_, k) => { const tp = tf && transferPrior(tf, `presidente|${UFS[k]}`, P); const noise = P.map(() => gaussian(rng) * 0.12); return tp && sum(Object.values(tp)) > 0 ? fromPrior(P, tp, { opinion: op, uf: UFS[k], office: 'presidente' }, pCap, (i) => noise[i] + pNat[i] + pReg[REGION[UFS[k]]][i]) : capShares(withNoise(voterShares(P, { office: 'presidente', uf: UFS[k], lean: lean[k], opinion: op }), noise, pNat, pReg[REGION[UFS[k]]]), leadCap(rng, pCap, 0.02)); }) : [];
     const simNational = P.map((_, i) => sum(pSim.map((s, k) => w[k] * s[i])));
 
     // pausas "aguardando precincts": scanner travado, recontagem, cédula provisória, conferência manual. Longas (de 2 a 30 min numa contagem de horas); no máximo 30% do tempo
@@ -211,9 +213,9 @@ export class ApurationEngine {
       if (!cands?.length) return null;
       const ids = cands.map((x) => x.id), seats = office === 'senador' ? Math.min(R.senSeats, cands.length) : 1;
       // governador: 2 fortes + resto pulverizado, líder entre ~45% e ~70%; Senado (2 votos por eleitor): disputa espalhada, 1º colocado raramente passa de ~40% dos votos totais
-      const gov = office === 'governador', sharp = gov ? (cands.length === 2 ? TUNE.govSharp2 : TUNE.govSharp) : TUNE.senSharp, base = seats > 1 ? 0.33 : cands.length === 2 ? 0.74 : 0.7, cap = leadCap(rng, base, seats > 1 ? 0.03 : 0.08);
+      const base = seats > 1 ? 0.33 : cands.length === 2 ? 0.76 : 0.72, cap = leadCap(rng, base, seats > 1 ? 0.03 : 0.04);
       const gp = office === 'governador' && tf ? transferPrior(tf, `governador|${UFS[k]}`, cands) : undefined;
-      const sim = gp && sum(Object.values(gp)) > 0 ? fromPrior(cands, gp, { opinion: op, uf: UFS[k] }, cap, () => gaussian(rng) * 0.1) : capShares(votoUtil(sharesOf(cands.map((cd) => (wave[cd.party] ?? 0) + publicBase(cd.id, 0.5) + gaussian(rng) * 0.15 + mom(cd.id, k) - TUNE.govId * Math.abs((cd.ideology ?? 0) - lean[k]) + gaussian(rng) * 0.25), sharp, gov ? TUNE.govPen : TUNE.senPen), seats > 1 ? 0 : gov ? 0.55 : 0.5), cap);
+      const noise = cands.map(() => gaussian(rng) * 0.16), sim = gp && sum(Object.values(gp)) > 0 ? fromPrior(cands, gp, { opinion: op, uf: UFS[k], office }, cap, (i) => noise[i]) : capShares(withNoise(voterShares(cands, { office, uf: UFS[k], lean: lean[k], opinion: op, seats }), noise), cap);
       const cast = seats * comp[k], key = `${office}-${UFS[k]}`, [blank, nul] = blankNull(key, ids, k, office === 'senador' ? 2.2 : 1.15, office === 'senador' ? 1.6 : 1.1, cast), total = cast - blank - nul;
       return { office, key, ids, seats, total, voters: comp[k], blank, nul, votes: largestRemainder(total, capShares(mix3(ids, sim, real, fake, wP, wF), cap + 0.03)), pace: cands.map((cd) => paceOf(cd)) };
     };

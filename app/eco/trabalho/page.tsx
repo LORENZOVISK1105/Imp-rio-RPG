@@ -6,6 +6,8 @@ import { brl, brlK } from '@/lib/useEco';
 import { Aviso, Cartao } from '@/components/ui2/kit';
 import { EcoPage, Num, parseNum, useOp, Valor } from '@/components/eco/kit';
 import { Turno } from '@/components/eco/Jobs';
+import { Mesa } from '@/components/eco/Mesa';
+import { MESA, premioMaximo, macroMesa } from '@/lib/eco/mesa';
 
 const mmss = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 /** TRABALHO E NEGÓCIOS — turnos com minigame (rende XP e dinheiro) e a sua empresa (abrir, aportar, retirar lucro, fechar). */
@@ -20,10 +22,21 @@ export default function Trabalho() {
 }
 function Corpo({ e, job, setJob }: { e: ReturnType<typeof import('@/lib/useEco').useEco>; job: string | null; setJob: (s: string | null) => void }) {
   const op = useOp(e), p = e.p!, ctx = e.ctx!, niv = nivelOf(p.xp), prox = (niv + 1) ** 2 - p.xp, preso = p.presoAte > ctx.now, J = JOBS.find((j) => j.id === job);
-  const [nome, setNome] = useState(''), [ap, setAp] = useState(''), [re, setRe] = useState('');
+  const [nome, setNome] = useState(''), [ap, setAp] = useState(''), [re, setRe] = useState(''), [mesaAberta, setMesaAberta] = useState(false), mesaEspera = Math.max(0, Math.ceil(((p.trab.mesa ?? 0) + MESA.cd * 1000 - ctx.now) / 1000)), mesaBloq = niv < MESA.nivel, mesaOff = mesaBloq || mesaEspera > 0 || preso;
   return (
     <>
       {preso && <Aviso tipo="erro">Você está preso e não pode trabalhar.</Aviso>}
+      <section className={`mesa-hero${mesaOff ? ' off' : ''}`} aria-label="Mesa de Operações">
+        <div className="mesa-hero__brilho" aria-hidden="true" />
+        <div className="mesa-hero__txt">
+          <small>ALTO RISCO · ALTA RECOMPENSA</small>
+          <h3>🏦 Mesa de Operações</h3>
+          <p>Compre empresas em 4 fases: due diligence, valuation, negociação e fechamento. Uma fase fraca derruba tudo — e você arrisca {brl(MESA.margem, 0)} de margem.</p>
+          <div className="mesa-hero__nums"><span>Prêmio de até <b>{brl(premioMaximo(ctx.w.ind), 0)}</b></span><span>Mercado {macroMesa(ctx.w.ind.pib, ctx.w.ind.selic) >= 1 ? '🔥 aquecido' : '❄️ frio'}</span><span>Reabre a cada {MESA.cd / 3600} h</span></div>
+        </div>
+        <button type="button" className="btn-primary mesa-hero__go" disabled={mesaOff} onClick={() => setMesaAberta(true)}>{mesaBloq ? `🔒 Nível ${MESA.nivel}` : mesaEspera > 0 ? `⏳ ${Math.floor(mesaEspera / 3600)}h${String(Math.floor((mesaEspera % 3600) / 60)).padStart(2, '0')}` : 'Abrir a mesa'}</button>
+      </section>
+      {mesaAberta && <Mesa nome={p.name} ultimo={p.trab.mesa ?? 0} selic={ctx.w.ind.selic} pib={ctx.w.ind.pib} conta={p.conta} onCancel={() => setMesaAberta(false)} onSubmit={async (resp) => { const r = await op({ t: 'operacao', resp }, { text: 'Operação concluída', kind: 'coins' }); return { ok: r.ok, error: r.error, out: r.out }; }} />}
       <Cartao titulo="Turnos" rotulo={`Nível ${niv} · faltam ${prox} turno(s) para o ${niv + 1}`}>
         <div style={{ height: 8, borderRadius: 4, background: 'rgba(128,128,128,.25)', overflow: 'hidden', marginBottom: 10 }}><div style={{ width: `${((p.xp - niv * niv) / ((niv + 1) ** 2 - niv * niv)) * 100}%`, height: '100%', background: '#a855f7', transition: 'width .6s' }} /></div>
         <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill,minmax(210px,1fr))' }}>

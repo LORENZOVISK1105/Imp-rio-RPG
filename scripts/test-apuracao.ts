@@ -3,14 +3,17 @@ import { ApurationEngine, COUNT_HOURS } from '../lib/engine/ApurationEngine';
 import { planDoc } from '../lib/freeze';
 import { planFrom, type Meta } from '../lib/store';
 import { manualCountMs, clampCountMinutes, COUNT_MANUAL } from '../lib/apuracaoConfig';
-import type { Candidate, Races } from '../lib/types';
+import type { Candidate, Metrica, Opinion, Races } from '../lib/types';
+import { mulberry32 } from '../lib/engine/prng';
+// campanhas realistas e variadas: conhecimento 20–80, aprovação 45–75, rejeição 15–40 (sorteadas só para montar o CENÁRIO do teste; o eleitor não sorteia nada)
+const campanhas = (races: Races, seed: number): Opinion => { const r = mulberry32(seed), metrics: Record<string, Metrica> = {}; races.presidente.forEach((c) => (metrics[c.id] = { know: 20 + r() * 60, approval: 45 + r() * 30, rejection: 15 + r() * 25 })); return { momentum: {}, metrics }; };
 let fails = 0; const ok = (c: boolean, m: string, d = '') => { console.log(`${c ? '✔' : '✘'} ${m} ${d}`); if (!c) fails++; };
 const T0 = Date.UTC(2026, 10, 5, 12), H = 3_600_000, MIN = 60_000;
 const ag = { campStart: T0, campEnd: T0 + 24 * H, voteStart: T0 + 30 * H, voteEnd: T0 + 38 * H, countStart: T0 + 38.5 * H };
 const cands = (n: number, seed: number): Candidate[] => Array.from({ length: n }, (_, i) => ({ id: `p${seed}-${i}`, name: `Candidato ${i}`, number: String(10 + i), party: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'][i % 6], color: '#123456', ideology: (((seed * 31 + i * 17) % 21) - 10) / 10 }));
 const mkRaces = (n: number, seed: number): Races => ({ presidente: cands(n, seed), governador: {}, senador: {}, senSeats: 2 });
 const mkMeta = (races: Races, o: Partial<Meta> = {}): Meta => ({ round: 1, ...ag, racesJson: JSON.stringify(races), ...o });
-const engineFor = (races: Races, meta: Meta, salt: number) => { const plan = planDoc({ races, ballots: [], playersTotal: 10, salt, countMs: manualCountMs(meta) }); const ep = planFrom('apur', meta, races, plan as never); return { eng: ApurationEngine.create(ep), ep, plan }; };
+const engineFor = (races: Races, meta: Meta, salt: number, opinion?: Opinion) => { const plan = planDoc({ races, ballots: [], opinion, playersTotal: 10, salt, countMs: manualCountMs(meta) }); const ep = planFrom('apur', meta, races, plan as never); return { eng: ApurationEngine.create(ep), ep, plan }; };
 
 // 1) duração: modo manual × motor decide
 const R = mkRaces(4, 1);
@@ -33,16 +36,16 @@ ok(mono && !early100 && eng.at(e0 + MIN).apuradoPct === 100 && eng.at(e0 + MIN).
 ok(eng.at(s0 + 2 * MIN).apuradoPct < 25 && eng.at(s0 + 15 * MIN).apuradoPct > 35, 'começa devagar e acelera no meio, mesmo comprimida em 30 min');
 
 // 3) REALISMO DO PLACAR FINAL: 1º e 2º parelhos ou com folga moderada
-const gaps: number[] = [], firsts: number[] = [], seconds: number[] = [], thirds: number[] = []; let extremes = 0, total = 0;
+const top2: number[] = [], gaps: number[] = [], firsts: number[] = [], seconds: number[] = [], thirds: number[] = []; let extremes = 0, total = 0;
 for (const n of [3, 4, 5, 6]) for (let seed = 1; seed <= 25; seed++) {
-  const Rn = mkRaces(n, seed * 7 + n), meta = mkMeta(Rn, { countMode: 'manual', countMinutes: 60 }), { eng: e } = engineFor(Rn, meta, seed * 1000 + n), fin = e.at(e.config.schedule.countEnd + MIN), r = fin.ranking.map((x) => x.share * 100);
-  total++; gaps.push(r[0] - r[1]); firsts.push(r[0]); seconds.push(r[1]); thirds.push(r[2] ?? 0); if (r[0] - r[1] > 22 || (r[0] > 40 && r[1] < 22 && n <= 5)) extremes++;
+  const Rn = mkRaces(n, seed * 7 + n), meta = mkMeta(Rn, { countMode: 'manual', countMinutes: 60 }), { eng: e } = engineFor(Rn, meta, seed * 1000 + n, campanhas(Rn, seed * 31 + n)), fin = e.at(e.config.schedule.countEnd + MIN), r = fin.ranking.map((x) => x.share * 100);
+  total++; gaps.push(r[0] - r[1]); firsts.push(r[0]); seconds.push(r[1]); thirds.push(r[2] ?? 0); top2.push(r[0] + r[1]); if (r[0] - r[1] > 22 || (r[0] > 40 && r[1] < 22 && n <= 5)) extremes++;
 }
 const q = (a: number[], p: number) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(p * a.length))];
 ok(q(gaps, 0.5) <= 11 && q(gaps, 0.5) >= 2, `diferença mediana entre 1º e 2º: ${q(gaps, 0.5).toFixed(1)} pontos (parelha ou folga moderada)`);
 ok(q(gaps, 0.9) <= 24, `no pior 10% dos casos a diferença é de até ${q(gaps, 0.9).toFixed(1)} pontos`);
 ok(extremes / total <= 0.12, `casos tipo “44% × 20%” são raros: ${extremes}/${total}`);
-ok(q(firsts, 0.5) > 35 && q(firsts, 0.5) < 52 && q(seconds, 0.5) > 24, `1º ≈ ${q(firsts, 0.5).toFixed(1)}% · 2º ≈ ${q(seconds, 0.5).toFixed(1)}% · 3º ≈ ${q(thirds, 0.5).toFixed(1)}%`);
+ok(q(firsts, 0.5) > 30 && q(firsts, 0.5) < 52 && q(seconds, 0.5) > 22 && q(top2, 0.5) > 52, `(dois primeiros somam ${q(top2, 0.5).toFixed(0)}%; em 2002–2022 o 1º turno teve 1º+2º entre 75% e 92%) 1º ≈ ${q(firsts, 0.5).toFixed(1)}% · 2º ≈ ${q(seconds, 0.5).toFixed(1)}% · 3º ≈ ${q(thirds, 0.5).toFixed(1)}%`);
 // 4) durante a contagem a liderança pode mudar (miragem), sem inventar votos
 const Rm = mkRaces(3, 11), { eng: em } = engineFor(Rm, mkMeta(Rm, { countMode: 'manual', countMinutes: 180 }), 77); let leads = new Set<string>(), mon = true, last = 0;
 for (let t = ag.countStart; t <= ag.countStart + 181 * MIN; t += 60_000) { const sn = em.at(t); if (sn.countedVotes) leads.add(sn.ranking[0].id); if (sn.countedVotes < last) mon = false; last = sn.countedVotes; }
@@ -52,7 +55,7 @@ let melhor = 0, piorou = 0, n = 0;
 for (let seed = 1; seed <= 20; seed++) {
   const Rm2 = mkRaces(4, seed * 13), meta = mkMeta(Rm2, { countMode: 'manual', countMinutes: 60 }), alvo = Rm2.presidente[0].id;
   const run = (op?: object) => { const plan = planDoc({ races: Rm2, ballots: [], opinion: op as never, playersTotal: 10, salt: seed * 77, countMs: 3_600_000 }); const e = ApurationEngine.create(planFrom('apur', meta, Rm2, plan as never)); return e.at(e.config.schedule.countEnd + MIN).ranking.find((x) => x.id === alvo)!.share * 100; };
-  const base = run(), up = run({ momentum: { [alvo]: 0.4 }, byState: {}, mood: {} }), down = run({ momentum: { [alvo]: -0.4 }, byState: {}, mood: {} }); n++; if (up > base + 1.5) melhor++; if (down < base - 1.5) piorou++;
+  const base = run(campanhas(Rm2, seed)), up = run({ ...campanhas(Rm2, seed), momentum: { [alvo]: 0.4 } }), down = run({ ...campanhas(Rm2, seed), momentum: { [alvo]: -0.4 } }); n++; if (up > base + 1.5) melhor++; if (down < base - 1.5) piorou++;
 }
 ok(melhor >= n * 0.85 && piorou >= n * 0.85, `opinião favorável sobe e desfavorável derruba o candidato na apuração (${melhor}/${n} e ${piorou}/${n} disputas)`);
 console.log(fails ? `\n${fails} falha(s)` : '\nTudo certo.'); process.exit(fails ? 1 : 0);

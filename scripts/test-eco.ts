@@ -2,6 +2,7 @@ import { ACOES, CRIMES } from '../lib/eco/catalog';
 import { act, custoVida, limiteEmprestimo, newPlayer, patrimonio, run, settle, valorBem } from '../lib/eco/engine';
 import type { Act, Ctx, P } from '../lib/eco/types';
 import { defaultCfg, indSeries, worldAt } from '../lib/eco/world';
+import { dueDiligence, janelas, MESA, pisoRodada, seedMesa, valorJusto, vendedor } from '../lib/eco/mesa';
 
 let fails = 0; const ok = (c: boolean, m: string) => { console.log(`${c ? '✔' : '✘'} ${m}`); if (!c) fails++; };
 const T0 = Date.UTC(2026, 10, 5), cfg = defaultCfg(T0, { seed: 'teste', startCash: 20_000 }), M = cfg.monthMs;
@@ -64,6 +65,19 @@ const bem = casaRico.bens[0], pat0 = patrimonio(doit(rich, { t: 'admin', valor: 
 ok(valorBem(bem, ctxAt(T0 + 24 * M)) > 0, 'valor da casa acompanha o índice imobiliário');
 const vend = act(casaRico, { t: 'bemVender', id: bem.id }, ctxAt(T0)); ok(!vend.error && vend.p.bens.length === 0 && vend.p.loans.length === 0, 'vender quita o financiamento');
 ok(!!act(poor, { t: 'bemComprar', cat: 'cobertura', cidade: 'sp', forma: 'vista' }, ctxAt(T0)).error, 'sem dinheiro não compra a cobertura');
+
+// 9b) MESA DE OPERAÇÕES: nível, margem, cooldown, pontuação feita pelo motor e pagamento líquido
+{
+  const cx = ctxAt(T0 + 5000), base0 = { ...doit(doit(newPlayer('Ana', ctxAt(T0)), { t: 'abrirConta', banco: 'bb' }, T0), { t: 'admin', valor: 100_000, memo: 'teste' }, T0) };
+  const resp = (nome: string, ultimo: number, selic: number) => { const sd = seedMesa(nome, ultimo), d = dueDiligence(sd), j = valorJusto(d.alvo, selic), v = vendedor(sd, j); return { dd: d.linhas.filter((l) => l.bandeira).map((l) => l.id), oferta: j, neg: [0, 1, 2, 3].map((k) => Math.ceil(pisoRodada(v, k) * 0.86)).concat(v.reserva), fech: janelas(sd).map((x) => x.alvo) }; };
+  ok(!!act(base0, { t: 'operacao', resp: resp('Ana', 0, cx.w.ind.selic) }, cx).error, 'Mesa exige o nível 8');
+  const lv = { ...base0, xp: 64 }, r1 = act(lv, { t: 'operacao', resp: resp('Ana', 0, cx.w.ind.selic) }, cx);
+  ok(!r1.error && r1.p.conta > lv.conta + 100_000 && r1.p.trab.mesa === cx.now, 'operação perfeita paga mais de R$ 100 mil e marca o cooldown');
+  ok(!!act(r1.p, { t: 'operacao', resp: resp('Ana', 0, cx.w.ind.selic) }, ctxAt(T0 + 6000)).error, 'cooldown de 6 h na mesa');
+  const r2 = act(lv, { t: 'operacao', resp: { dd: [], oferta: 1, neg: [], fech: [] } }, cx); ok(!r2.error && Math.abs(r2.p.conta - (lv.conta - MESA.margem)) < 1, 'resposta em branco perde exatamente a margem');
+  ok(!!act({ ...lv, conta: 1000 }, { t: 'operacao', resp: resp('Ana', 0, cx.w.ind.selic) }, cx).error, 'sem margem na conta não opera');
+  ok(!!act(lv, { t: 'operacao', resp: { dd: [1e9, NaN as unknown as number], oferta: 1, neg: [], fech: [] } }, cx).error && !!act(lv, { t: 'operacao', resp: { dd: Array(50).fill(1), oferta: 1, neg: [], fech: [] } }, cx).error, 'respostas malformadas são recusadas');
+}
 
 // 9) trabalho: nível, cooldown e pagamento
 let tp = doit(poor, { t: 'trabalhar', job: 'entrega', score: 1 }, T0 + 1000); ok(tp.conta > poor.conta && tp.xp === 2, 'turno paga e dá XP');

@@ -1,4 +1,5 @@
-import { capShares, sharesOf, softmax, TUNE, votoUtil } from './engine/shares';
+import { capShares, softmax } from './engine/shares';
+import { campanhaLogit, voterShares } from './engine/eleitor';
 import { clamp, norm, sum } from './engine/math';
 import { gaussian, hashSeed, mulberry32 } from './engine/prng';
 import { REGION, REGION_LEAN } from './regions';
@@ -36,8 +37,8 @@ export function transferPrior(t: Transfer, key: string, finalists: Candidate[]):
   }
   return prior;
 }
-const fromPrior = (cands: Candidate[], pr: Record<string, number>, o: { opinion?: Opinion; uf?: UF }, cap: number, noise?: (i: number) => number) =>
-  capShares(softmax(cands.map((c, i) => 0.85 * Math.log(Math.max(pr[c.id] ?? 0, 1e-3)) + momentumOf(o.opinion, c.id, o.uf) + (noise?.(i) ?? 0))), cap);
+const fromPrior = (cands: Candidate[], pr: Record<string, number>, o: { opinion?: Opinion; uf?: UF; office?: Office }, cap: number, noise?: (i: number) => number) =>
+  capShares(softmax(cands.map((c, i) => 0.85 * Math.log(Math.max(pr[c.id] ?? 0, 1e-3)) + campanhaLogit(c, { office: o.office ?? 'presidente', uf: o.uf, opinion: o.opinion }) * 0.8 + (noise?.(i) ?? 0))), cap);
 export { fromPrior };
 
 /** Fatias esperadas (sem ruído) de uma disputa num estado — a "verdade" por trás das pesquisas e do voto das contas fictícias. */
@@ -45,12 +46,9 @@ export function expectedShares(cands: Candidate[], o: { office: Office; uf: UF; 
   if (!cands.length) return [];
   if (o.transfer && o.round === 2 && o.office !== 'senador') { const pr = transferPrior(o.transfer, `${o.office}|${o.uf}`, cands); if (pr && sum(Object.values(pr)) > 0) return fromPrior(cands, pr, o, o.office === 'presidente' ? 0.74 : 0.76); }
   const lean = o.lean ?? stateLean(o.uf), seats = o.seats ?? 1, two = cands.length === 2 || o.round === 2;
-  if (o.office === 'presidente') {
-    const cap = two ? 0.74 : 0.69;
-    return capShares(votoUtil(sharesOf(cands.map((c) => publicBase(c.id, TUNE.presBaseSd) + momentumOf(o.opinion, c.id, o.uf) - TUNE.presId * Math.abs((c.ideology ?? 0) - lean)), two ? TUNE.presSharp2 : TUNE.presSharp, TUNE.presPen), 1), cap);
-  }
-  const gov = o.office === 'governador', sharp = gov ? (cands.length === 2 ? TUNE.govSharp2 : TUNE.govSharp) : TUNE.senSharp, cap = seats > 1 ? 0.33 : cands.length === 2 ? 0.74 : 0.7;
-  return capShares(votoUtil(sharesOf(cands.map((c) => publicWave(c.party) + publicBase(c.id, 0.5) + momentumOf(o.opinion, c.id, o.uf) - TUNE.govId * Math.abs((c.ideology ?? 0) - lean)), sharp, gov ? TUNE.govPen : TUNE.senPen), seats > 1 ? 0 : gov ? 0.55 : 0.5), cap);
+  /* O eleitor simulado vota pela campanha (lib/engine/eleitor.ts). Os tetos abaixo são os recordes reais: estado com mais de ~75% para um presidenciável é exceção (PI, SC), governador raramente passa de 70%. */
+  const cap = o.office === 'presidente' ? (two ? 0.76 : 0.72) : seats > 1 ? 0.33 : cands.length === 2 ? 0.76 : 0.72;
+  return capShares(voterShares(cands, { office: o.office, uf: o.uf, lean, opinion: o.opinion, seats }), cap);
 }
 
 /** Presidente no Brasil inteiro: média das fatias de cada estado ponderada pelo eleitorado. */

@@ -17,7 +17,7 @@ const j = async <T,>(eid: string, path: string): Promise<T | null> => { const v 
 
 /* ───────────── Cronograma (admin) ───────────── */
 export interface Rascunho { title?: string; round: 1 | 2; agenda: Agenda; extras: Extra[]; offices: CandOffice[]; senSeats?: 1 | 2 }
-const dbOf = (o: Rascunho) => { const a = o.agenda, n = (v: number | undefined) => (v ? v : null); return { title: o.title?.trim() || null, round: o.round, regStart: o.round === 1 ? n(a.regStart) : null, regEnd: o.round === 1 ? n(a.regEnd) : null, campStart: a.campStart, campEnd: a.campEnd, voteStart: a.voteStart, voteEnd: a.voteEnd, countStart: a.countStart, posse: n(a.posse), extrasJson: o.extras.length ? JSON.stringify(o.extras) : null, ...(o.senSeats ? { senSeats: o.senSeats } : {}) }; };
+const dbOf = (o: Rascunho) => { const a = o.agenda, n = (v: number | undefined) => (v ? v : null); return { title: o.title?.trim() || null, round: o.round, regStart: o.round === 1 ? n(a.regStart) : null, regEnd: o.round === 1 ? n(a.regEnd) : null, campStart: a.campStart, campEnd: a.campEnd, voteStart: a.voteStart, voteEnd: a.voteEnd, countStart: a.countStart, posse: n(a.posse), govEnd: n(a.govEnd), extrasJson: o.extras.length ? JSON.stringify(o.extras) : null, ...(o.senSeats ? { senSeats: o.senSeats } : {}) }; };
 /** guarda o rascunho (só o admin vê; os jogadores ainda não enxergam nada) */
 export const saveRascunho = (eid: string, o: Rascunho) => set(ref(db, `${base(eid)}/draft`), { json: JSON.stringify(o) });
 /**
@@ -95,7 +95,7 @@ async function planSources(eid: string, m: { racesJson?: string; voteStart?: num
   const [campanha, polls, approvals] = await Promise.all(['campanha', 'polls', 'approvals'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
   const [ecoCfg, ecoShocks, ecoNews] = await Promise.all(['eco/config', 'eco/shocks', 'eco/news'].map(async (k) => (await get(ref(db, `${base(eid)}/${k}`))).val()));
   const [mandatos, gov, movs, apoios, gcfg] = await Promise.all(['mandatos', 'gov', 'movs', 'movsApoios', 'govcfg'].map(async (k) => (await safe(async () => (await get(ref(db, `${base(eid)}/${k}`))).val(), null))));
-  const opinion = finalOpinion({ facts, campanha, polls, approvals, races: R, at: m.voteStart ?? Date.now(), eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { mandatos, gov, movs, apoios, cfg: gcfg } });
+  const opinion = finalOpinion({ facts, campanha, polls, approvals, races: R, at: m.voteStart ?? Date.now(), campaignMs: (m as { campStart?: number }).campStart && m.voteStart ? m.voteStart - (m as { campStart?: number }).campStart! : undefined, eco: { config: ecoCfg, shocks: ecoShocks, news: ecoNews }, gov: { mandatos, gov, movs, apoios, cfg: gcfg } });
   return { races: R, ballots, opinion, playersTotal };
 }
 /**
@@ -136,6 +136,11 @@ export async function startRunoff(eid: string, o: { title?: string; prev: Races;
 }
 export const saveTransfer = (eid: string, transferJson: string) => set(ref(db, `${base(eid)}/meta/transferJson`), transferJson);
 /** Reset total: zera o evento inteiro (candidaturas, agenda, cédulas, resultado, Gabinete). Os perfis dos jogadores ficam. */
+/**
+ * NOVO CICLO ELEITORAL (sem resetar o RP): apaga só o que é DA ELEIÇÃO que acabou — datas, cargos, candidaturas, cédulas, plano da apuração, pesquisas, campanha e fatos —
+ * e MANTÉM o governo e o gabinete (o eleito segue governando até a próxima posse), a economia, os perfis e o Diário Oficial. Depois é só marcar as novas datas.
+ */
+export const iniciarNovoCiclo = (eid: string) => update(ref(db, base(eid)), { meta: null, offices: null, draft: null, plan: null, ballots: null, turnout: null, archive: null, facts: null, opinion: null, candidacies: null, campanha: null, pesquisas: null, polls: null, approvals: null, live: null, liveCfg: null, anuncios: null, banners: null });
 export const resetElection = (eid: string) => update(ref(db, base(eid)), { meta: null, offices: null, draft: null, plan: null, ballots: null, turnout: null, archive: null, facts: null, opinion: null, candidacies: null, governo: null, gabinete: null, anuncios: null, banners: null, live: null, liveCfg: null, campanha: null, pesquisas: null, polls: null, approvals: null });
 
 /* ───────────── Fatos da campanha (o "momento" dos candidatos) ───────────── */
@@ -151,15 +156,24 @@ export const deleteAnuncio = (eid: string, id: string) => remove(ref(db, `${base
 /* ───────────── Pesquisas ───────────── */
 import type { Poll } from './polls';
 export const publishPoll = (eid: string, p: Poll) => set(ref(db, `${base(eid)}/polls/${p.id}`), { at: p.createdAt, json: JSON.stringify(p) });
-export const deletePoll = (eid: string, id: string) => remove(ref(db, `${base(eid)}/polls/${id}`));
+/** apaga e CONFERE: se o banco recusar (regras antigas publicadas), o erro aparece em vez de sumir em silêncio */
+async function apagarConferindo(caminho: string, quando = 'apagar') {
+  await remove(ref(db, caminho));
+  if ((await get(ref(db, caminho))).exists()) throw new Error(`O Firebase não deixou ${quando}. Publique o arquivo database.rules.json (Realtime Database → Regras) e tente de novo.`);
+}
+export const deletePoll = (eid: string, id: string) => apagarConferindo(`${base(eid)}/polls/${id}`, 'apagar a pesquisa');
 
 import type { Survey, Answer, Approval } from './survey';
 export const saveSurvey = (eid: string, s: Survey) => set(ref(db, `${base(eid)}/pesquisas/lista/${s.id}`), { at: s.createdAt, opens: s.opens, closes: s.closes, json: JSON.stringify(s) });
-export const deleteSurvey = (eid: string, id: string) => update(ref(db, base(eid)), { [`pesquisas/lista/${id}`]: null, [`pesquisas/respostas/${id}`]: null, [`pesquisas/participantes/${id}`]: null });
+export async function deleteSurvey(eid: string, id: string) {
+  // 1) a pesquisa some da lista (é o que importa para os jogadores); 2) respostas e participantes saem junto — se as regras antigas recusarem, a pesquisa já foi apagada
+  await apagarConferindo(`${base(eid)}/pesquisas/lista/${id}`, 'apagar a pesquisa');
+  await Promise.allSettled([remove(ref(db, `${base(eid)}/pesquisas/respostas/${id}`)), remove(ref(db, `${base(eid)}/pesquisas/participantes/${id}`))]);
+}
 /** a resposta e a marca de “já respondeu” entram juntas (uma resposta por conta; as rules recusam a segunda) */
 export const answerSurvey = (eid: string, sid: string, uid: string, a: Answer) => update(ref(db, base(eid)), { [`pesquisas/participantes/${sid}/${uid}`]: true, [`pesquisas/respostas/${sid}/${uid}`]: { json: JSON.stringify(a) } });
 export const publishApproval = (eid: string, a: Approval) => set(ref(db, `${base(eid)}/approvals/${a.id}`), { at: a.createdAt, json: JSON.stringify(a) });
-export const deleteApproval = (eid: string, id: string) => remove(ref(db, `${base(eid)}/approvals/${id}`));
+export const deleteApproval = (eid: string, id: string) => apagarConferindo(`${base(eid)}/approvals/${id}`, 'apagar a pesquisa');
 
 /* ───────────── Campanha ───────────── */
 import type { LogEntry } from './campaign';
